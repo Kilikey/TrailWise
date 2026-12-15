@@ -63,6 +63,17 @@ New-Item -ItemType Junction -Path D:\dev\travel -Target "D:\Backup\Documents\Fil
 windeployqt --release --no-translations --no-opengl-sw --dir dist dist\travel.exe
 ```
 
+**四、打包分发（应用 + 交接文档 + 源代码）**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\package_release.ps1
+```
+
+产物在上一级目录（默认 `D:\Backup\Documents\File\Homework\数据结构\`）：`行迹-个性化旅游系统-v0.3-<日期>.zip`（约 21 MB）。
+压缩包内容：`应用\`（= `dist\`，含 Qt 运行库与 data）、`交接文档\`（README、TEAM、计划书 v2、决策记录、截图、各类模板）、
+`源代码\`（CMake 工程，不含 build/dist/docs）和根目录的 `00-先读我.txt`。
+输出目录可用 `-OutDir` 覆盖；脚本会先清理同名临时目录与旧 zip。
+
 > 注意 `--no-compiler-runtime` 别加，否则会缺 `libgcc_s_seh-1.dll` 等运行库，双击闪退。
 
 ## 目录结构
