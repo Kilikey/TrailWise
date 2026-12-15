@@ -14,6 +14,7 @@
 #include <QScrollArea>
 #include <QTimer>
 #include <QVBoxLayout>
+#include "ui/LoginDialog.h"
 #include "ui/MapCanvas.h"
 #include "ui/Theme.h"
 #include "ui/Widgets.h"
@@ -110,6 +111,14 @@ void MainWindow::buildUi() {
     sceneBtn_->setCheckable(false);
     sceneBtn_->setFixedHeight(32);
     applyShadow(sceneBtn_, 20, 5, 26);
+
+    // ---- 账号入口（F15）
+    userBtn_ = new ChipButton(QStringLiteral("未登录 ▾"), host_);
+    userBtn_->setCheckable(false);
+    userBtn_->setFixedHeight(32);
+    userBtn_->setToolTip(QStringLiteral("点击登录 / 注册 / 切换用户"));
+    applyShadow(userBtn_, 16, 4, 20);
+    connect(userBtn_, &QAbstractButton::clicked, this, [this] { openLoginDialog(); });
 
     // ---- 搜索框
     search_ = new SearchBox(host_);
@@ -394,6 +403,7 @@ void MainWindow::relayout() {
 
     brand_->move(M, M);
     sceneBtn_->move(M + brand_->width() + 8, M + 6);
+    if (userBtn_) userBtn_->move(sceneBtn_->x() + sceneBtn_->width() + 8, M + 6);
 
     const int searchY = M + 44 + 10;
     search_->move(M, searchY);
@@ -481,6 +491,17 @@ void MainWindow::openNearbyForDemo(int centerPoi, int cat) {
 }
 
 void MainWindow::openRecommendForDemo() { showRecommend(); }
+
+void MainWindow::openLoginForDemo(bool startRegister) { openLoginDialog(startRegister); }
+
+void MainWindow::loginUserForDemo(int oneBased) {
+    const int idx = oneBased - 1;
+    if (idx < 0 || idx >= svc_.userCount()) return;
+    currentUser_ = idx;
+    recMask_ = -1;
+    hidePanel();
+    updateUserChip();
+}
 
 void MainWindow::applyScene(int index) {
     if (index < 0 || index >= svc_.sceneCount()) return;
@@ -713,7 +734,9 @@ void MainWindow::showNearby(int centerPoi, int cat) {
 void MainWindow::showRecommend() {
     if (sceneIdx_ < 0) return;
     if (recMask_ < 0) {
-        recMask_ = (svc_.userCount() > 0) ? svc_.user(0).interests : 0;
+        recMask_ = (currentUser_ >= 0 && currentUser_ < svc_.userCount())
+                       ? svc_.user(currentUser_).interests
+                       : 0;
     }
 
     ds::Vector<int> ids;
@@ -721,7 +744,11 @@ void MainWindow::showRecommend() {
     const ds::SceneData& sc = svc_.scene(sceneIdx_);
 
     clearPanel();
-    QString title = QStringLiteral("为你推荐 · Top 10");
+    QString title = QStringLiteral("为你推荐");
+    if (currentUser_ >= 0 && currentUser_ < svc_.userCount()) {
+        title += QStringLiteral(" · ") + qs(svc_.user(currentUser_).name);
+    }
+    title += QStringLiteral(" · Top 10");
     if (filterCat_ != 0) title += QStringLiteral(" · ") + qs(ds::AppService::catName(filterCat_));
     if (recMask_ == 0) title += QStringLiteral(" · 全部");
     showPanelTitle(title);
@@ -769,6 +796,43 @@ void MainWindow::showRecommend() {
     relayout();
     scenePanel_->hide();
     layersPanel_->hide();
+}
+
+void MainWindow::openLoginDialog(bool startRegister) {
+    LoginDialog dlg(&svc_, currentUser_, startRegister, this);
+    if (dlg.exec() == QDialog::Accepted && dlg.changed()) {
+        currentUser_ = dlg.selectedUser();
+        recMask_ = -1;
+        updateUserChip();
+        hidePanel();
+        scenePanel_->hide();
+        layersPanel_->hide();
+        if (currentUser_ >= 0 && currentUser_ < svc_.userCount()) {
+            const QString name = qs(svc_.user(currentUser_).name);
+            if (dlg.registered()) {
+                showToast(QStringLiteral("注册成功，已登录：%1").arg(name));
+            } else {
+                showToast(QStringLiteral("已登录：%1").arg(name));
+            }
+        } else {
+            showToast(QStringLiteral("已退出登录"));
+        }
+    }
+}
+
+void MainWindow::updateUserChip() {
+    if (!userBtn_) return;
+    if (currentUser_ >= 0 && currentUser_ < svc_.userCount()) {
+        const ds::User& u = svc_.user(currentUser_);
+        userBtn_->setLabelText(qs(u.name) + QStringLiteral(" ▾"));
+        userBtn_->setToolTip(QString("当前用户：%1（%2）；点击切换 / 退出")
+                                 .arg(qs(u.name))
+                                 .arg(qs(u.role)));
+    } else {
+        userBtn_->setLabelText(QStringLiteral("未登录 ▾"));
+        userBtn_->setToolTip(QStringLiteral("点击登录 / 注册"));
+    }
+    relayout();
 }
 
 // ---------------------------------------------------------------- 路线

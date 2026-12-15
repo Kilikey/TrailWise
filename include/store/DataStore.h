@@ -80,6 +80,7 @@ public:
 
     Vector<SceneData>& scenes() { return scenes_; }
     const Vector<SceneData>& scenes() const { return scenes_; }
+    Vector<User>& users() { return users_; }
     const Vector<User>& users() const { return users_; }
 
 private:

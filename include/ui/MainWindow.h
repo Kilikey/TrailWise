@@ -38,6 +38,8 @@ public:
     void setSearchSortForDemo(int sortKey);
     void openNearbyForDemo(int centerPoi = -1, int cat = 0);
     void openRecommendForDemo();
+    void openLoginForDemo(bool startRegister = false);
+    void loginUserForDemo(int oneBased);
 
 protected:
     void resizeEvent(QResizeEvent*) override;
@@ -58,6 +60,8 @@ private:
     void hideDetail();
     void showNearby(int centerPoi, int cat);
     void showRecommend();
+    void openLoginDialog(bool startRegister = false);
+    void updateUserChip();
     void requestRoute(int poiIndex);
     void applyMode(int mode);
     void clearRoute();
@@ -75,6 +79,7 @@ private:
     int routePoi_ = -1;
     int mode_ = 0;
     int filterCat_ = 0;
+    int currentUser_ = -1;
     bool navigating_ = false;
 
     QWidget* host_ = nullptr;
@@ -89,6 +94,7 @@ private:
     int searchSort_ = 0;
     ChipButton* recommendBtn_ = nullptr;
     int recMask_ = -1;
+    ChipButton* userBtn_ = nullptr;
 
     Card* panel_ = nullptr;
     QVBoxLayout* panelLay_ = nullptr;

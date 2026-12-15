@@ -67,8 +67,12 @@ int main(int argc, char** argv) {
         const int sceneQueryIdx = args.indexOf("--scene-query");
         const QString sceneQuery = (sceneQueryIdx >= 0 && sceneQueryIdx + 1 < args.size())
                                        ? args.at(sceneQueryIdx + 1) : QString();
+        const int demoUserIdx = args.indexOf("--demo-user");
+        const int demoUser = (demoUserIdx >= 0 && demoUserIdx + 1 < args.size())
+                                 ? args.at(demoUserIdx + 1).toInt() : 0;
         QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu, sceneQuery,
-                                         sortKey, nearby, nearbyPoi, nearbyCat, recommend]() {
+                                         sortKey, nearby, nearbyPoi, nearbyCat, recommend, demoUser]() {
+            if (demoUser > 0) window.loginUserForDemo(demoUser);
             if (demo) window.runDemo();
             if (mode >= 0) window.setModeForDemo(mode);
             if (!search.isEmpty()) window.setSearchText(search);
@@ -82,6 +86,14 @@ int main(int argc, char** argv) {
                 window.grab().save(path);
                 QCoreApplication::quit();
             });
+        });
+    }
+
+    // 调试：直接打开登录 / 注册对话框（配合外部截图或人工点验；不要与 --shot 同时用）
+    if (args.contains("--login") && shotIdx < 0) {
+        const bool registerMode = args.contains("--register");
+        QTimer::singleShot(900, &window, [&window, registerMode]() {
+            window.openLoginForDemo(registerMode);
         });
     }
 

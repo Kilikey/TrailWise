@@ -1,6 +1,9 @@
 // 核心层自测：容器、堆、top-K、最短路、数据装载
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 
 #include "algo/Dijkstra.h"
@@ -9,6 +12,7 @@
 #include "core/Graph.h"
 #include "core/Heap.h"
 #include "core/HashMap.h"
+#include "core/Sha256.h"
 #include "core/Vector.h"
 #include "index/SceneIndex.h"
 #include "service/AppService.h"
@@ -683,6 +687,110 @@ static void testRecommend() {
     std::printf("  recommend: 兴趣过滤/类别/top-K/动态热度 OK（user0 mask=%d）\n", userMask);
 }
 
+// ---------------------------------------------------------------- SHA-256 / 登录注册（F15）
+
+static void testSha256() {
+    CHECK(sha256Hex("") ==
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+    CHECK(sha256Hex("abc") ==
+          "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    CHECK(sha256Hex("The quick brown fox jumps over the lazy dog") ==
+          "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592");
+}
+
+static void testAuth() {
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / "trailwise_auth_test";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    CHECK(!ec);
+
+    auto writeText = [&dir](const char* name, const std::string& text) {
+        std::ofstream f(dir / name, std::ios::binary);
+        f << text;
+    };
+    writeText("scenes.csv",
+              "id,name,type,startNode,heat,rating,viewMinX,viewMinY,viewMaxX,viewMaxY\n"
+              "1,测试场景,景区,1,100,4.5,0,0,1,1\n");
+    writeText("nodes.csv", "id,sceneId,x,y,kind\n1,1,0,0,0\n");
+    writeText("edges.csv", "sceneId,from,to,len,v0,cong,vehMask,roadType\n");
+    writeText("poi.csv",
+              "id,sceneId,name,cat,x,y,heat,rating,tags,nodeId,w,h\n"
+              "1,1,测试点,1,0,0,100,4.5,1,1,0,0\n");
+    fs::copy_file("data/users.csv", dir / "users.csv", fs::copy_options::overwrite_existing, ec);
+    CHECK(!ec);
+
+    AppService svc;
+    std::string err;
+    const bool ok = svc.load(dir.string(), &err);
+    CHECK(ok);
+    if (!ok) {
+        std::printf("  auth test load failed: %s\n", err.c_str());
+        fs::remove_all(dir, ec);
+        return;
+    }
+    CHECK(svc.userCount() >= 10);
+    if (svc.userCount() > 0) {
+        const User& u = svc.user(0);
+        CHECK(sha256Hex(u.salt + "TrailWise@2026") == u.hash);
+    }
+
+    // 登录：正确 / 错误 / 未知用户 / 空输入
+    CHECK(svc.login("闭君耀", "TrailWise@2026", &err) == 0);
+    CHECK(svc.login("石同学", "wrong-pass", &err) == -1);
+    CHECK(!err.empty());
+    CHECK(svc.login("石同学", "TrailWise@2026", &err) >= 0);
+    CHECK(svc.login("不存在的人", "TrailWise@2026", &err) == -1);
+    CHECK(svc.login("", "", &err) == -1);
+
+    // 连续 5 次失败 → 锁定；其他账号不受影响
+    for (int i = 0; i < AppService::kMaxLoginAttempts; ++i) {
+        CHECK(svc.login("测试账号08", "bad-pass", &err) == -1);
+    }
+    CHECK(svc.login("测试账号08", "TrailWise@2026", &err) == -1);
+    CHECK(err.find("尝试次数过多") != std::string::npos);
+    CHECK(svc.login("王同学", "TrailWise@2026", &err) >= 0);
+
+    // 注册校验
+    const int before = svc.userCount();
+    CHECK(svc.registerUser("", "secret123", 0, &err) == -1);
+    CHECK(svc.registerUser("闭君耀", "secret123", 0, &err) == -1);
+    CHECK(svc.registerUser("新用户A", "123", 0, &err) == -1);
+    CHECK(svc.registerUser("新,用户", "secret123", 0, &err) == -1);
+
+    // 注册成功：写文件、不加盐明文、重新加载后可登录、兴趣保留
+    const int mask = (1 << 2) | (1 << 7);
+    const int newIdx = svc.registerUser("新用户A", "secret123", mask, &err);
+    CHECK(newIdx >= 0);
+    CHECK(svc.userCount() == before + 1);
+    if (newIdx >= 0) {
+        const User& nu = svc.user(newIdx);
+        CHECK(nu.name == "新用户A");
+        CHECK(nu.interests == mask);
+        CHECK(nu.role == "user");
+        CHECK(nu.salt.size() == 16);
+        CHECK(sha256Hex(nu.salt + "secret123") == nu.hash);
+    }
+    {
+        std::ifstream f(dir / "users.csv");
+        const std::string all((std::istreambuf_iterator<char>(f)),
+                              std::istreambuf_iterator<char>());
+        CHECK(all.find("新用户A") != std::string::npos);
+        CHECK(all.find("secret123") == std::string::npos);
+    }
+    AppService svc2;
+    CHECK(svc2.load(dir.string(), &err));
+    CHECK(svc2.userCount() == before + 1);
+    const int again = svc2.login("新用户A", "secret123", &err);
+    CHECK(again >= 0);
+    if (again >= 0) CHECK(svc2.user(again).interests == mask);
+    CHECK(svc2.login("闭君耀", "TrailWise@2026", &err) >= 0);
+
+    fs::remove_all(dir, ec);
+    std::printf("  auth: SHA-256 / 登录失败限制 / 注册写盘与重载 OK\n");
+}
+
 int main() {
     testVector();
     testHeap();
@@ -695,6 +803,8 @@ int main() {
     testSearchSort();
     testNearbyFilter();
     testRecommend();
+    testSha256();
+    testAuth();
     std::printf("pass=%d fail=%d\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

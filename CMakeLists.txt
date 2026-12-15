@@ -15,6 +15,7 @@ qt_standard_project_setup()
 
 # 核心库：不依赖 Qt（可在无界面环境下单测 / 基准测试）
 add_library(ds_core STATIC
+  src/core/Sha256.cpp
   src/store/DataStore.cpp
   src/index/SceneIndex.cpp
   src/service/AppService.cpp
@@ -27,7 +28,9 @@ qt_add_executable(travel WIN32
   src/ui/Icons.cpp
   src/ui/Widgets.cpp
   src/ui/MapCanvas.cpp
+  src/ui/LoginDialog.cpp
   src/ui/MainWindow.cpp
+  include/ui/LoginDialog.h
   include/ui/MainWindow.h
   include/ui/MapCanvas.h
   include/ui/Widgets.h

@@ -4,6 +4,7 @@
 #include <string>
 
 #include "algo/Dijkstra.h"
+#include "core/HashMap.h"
 #include "index/SceneIndex.h"
 #include "store/DataStore.h"
 
@@ -48,6 +49,15 @@ public:
     // F2 动态热度（仅内存修改；重启恢复）。版本号自增，使推荐缓存在下次调用时惰性重算。
     void bumpHeat(int sceneIndex, int poiIndex, double delta);
 
+    // F15 登录 / 注册：users.csv 保存 salt + sha256(salt + password)
+    static constexpr int kMaxLoginAttempts = 5;
+    static constexpr int kLoginLockSeconds = 30;
+    // 成功返回 users 下标；失败返回 -1，err 给出中文原因；连续失败 5 次锁 30 秒
+    int login(const std::string& name, const std::string& password, std::string* err = nullptr);
+    // 新账号追加写入 data/users.csv 并加入内存；成功返回新用户下标
+    int registerUser(const std::string& name, const std::string& password, int interests,
+                     std::string* err = nullptr);
+
     // mode: 0 步行 / 1 自行车 / 2 电瓶车
     RouteResult route(int sceneIndex, int fromNode, int toNode, int mode, bool byTime = true) const;
 
@@ -58,6 +68,8 @@ public:
 
 private:
     void buildIndexes();
+    void buildUserIndex();
+    bool appendUserRow(const User& u, std::string* err) const;
 
     struct RecommendCache {
         bool valid = false;
@@ -67,11 +79,18 @@ private:
         int k = -1;
         Vector<int> ids;
     };
+    struct LoginState {
+        int fails = 0;
+        long long lockUntilMs = 0;
+    };
 
     DataStore store_;
     Vector<SceneIndex> indexes_;
     mutable Vector<RecommendCache> recommendCache_;
     mutable Vector<int> heatVersion_;
+    std::string dataDir_;
+    StrMap<int> userIndex_;
+    StrMap<LoginState> loginStates_;
 };
 
 }  // namespace ds

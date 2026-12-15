@@ -1,9 +1,13 @@
 #include "service/AppService.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <fstream>
+#include <random>
 
 #include "algo/TopK.h"
+#include "core/Sha256.h"
 
 namespace ds {
 
@@ -27,11 +31,53 @@ std::uint8_t maskOfMode(int mode) {
     }
 }
 
+std::string trimCopy(const std::string& s) {
+    std::size_t a = 0, b = s.size();
+    while (a < b && (s[a] == ' ' || s[a] == '\t' || s[a] == '\r' || s[a] == '\n')) ++a;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == '\t' || s[b - 1] == '\r' || s[b - 1] == '\n')) --b;
+    return s.substr(a, b - a);
+}
+
+long long nowMs() {
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+std::string randomSaltHex() {
+    std::random_device rd;
+    const auto seed = static_cast<unsigned long long>(rd()) ^
+                      static_cast<unsigned long long>(
+                          std::chrono::high_resolution_clock::now().time_since_epoch().count());
+    std::mt19937_64 gen(seed);
+    static const char* kHex = "0123456789abcdef";
+    std::string s;
+    s.reserve(16);
+    for (int i = 0; i < 16; ++i) s.push_back(kHex[gen() & 0x0fu]);
+    return s;
+}
+
+std::string interestsToText(int mask) {
+    std::string out;
+    for (int b = 0; b < kInterestCount; ++b) {
+        if ((mask & (1 << b)) == 0) continue;
+        if (!out.empty()) out.push_back(';');
+        out += interestName(b);
+    }
+    return out;
+}
+
 }  // namespace
 
 bool AppService::load(const std::string& dir, std::string* err) {
+    dataDir_.clear();
+    userIndex_.clear();
+    loginStates_.clear();
     const bool ok = store_.load(dir, err);
-    if (ok) buildIndexes();
+    if (ok) {
+        dataDir_ = dir;
+        buildIndexes();
+        buildUserIndex();
+    }
     return ok;
 }
 
@@ -47,6 +93,13 @@ void AppService::buildIndexes() {
     recommendCache_.resize(store_.scenes().size());
     heatVersion_.clear();
     heatVersion_.resize(store_.scenes().size(), 0);
+}
+
+void AppService::buildUserIndex() {
+    userIndex_.clear();
+    for (std::size_t i = 0; i < store_.users().size(); ++i) {
+        userIndex_[store_.users()[i].name] = static_cast<int>(i);
+    }
 }
 
 void AppService::search(int sceneIndex, const std::string& query, int cat, int k,
@@ -164,6 +217,140 @@ void AppService::bumpHeat(int sceneIndex, int poiIndex, double delta) {
     if (sceneIndex < static_cast<int>(heatVersion_.size())) {
         ++heatVersion_[static_cast<std::size_t>(sceneIndex)];
     }
+}
+
+int AppService::login(const std::string& rawName, const std::string& password, std::string* err) {
+    if (err) err->clear();
+    const std::string name = trimCopy(rawName);
+    if (name.empty() || password.empty()) {
+        if (err) *err = "请输入用户名和密码";
+        return -1;
+    }
+    const int* idxPtr = userIndex_.find(name);
+    if (!idxPtr) {
+        if (err) *err = "用户名或密码错误";
+        return -1;
+    }
+    const int idx = *idxPtr;
+    const User& u = store_.users()[static_cast<std::size_t>(idx)];
+
+    LoginState& st = loginStates_[name];
+    const long long now = nowMs();
+    if (st.lockUntilMs > now) {
+        const long long remain = (st.lockUntilMs - now + 999) / 1000;
+        if (err) *err = "尝试次数过多，请 " + std::to_string(remain) + " 秒后再试";
+        return -1;
+    }
+    if (st.lockUntilMs != 0 && st.lockUntilMs <= now) {
+        st.fails = 0;
+        st.lockUntilMs = 0;
+    }
+
+    if (sha256Hex(u.salt + password) != u.hash) {
+        ++st.fails;
+        if (st.fails >= kMaxLoginAttempts) {
+            st.fails = 0;
+            st.lockUntilMs = now + static_cast<long long>(kLoginLockSeconds) * 1000LL;
+            if (err) *err = "尝试次数过多，请 " + std::to_string(kLoginLockSeconds) + " 秒后再试";
+        } else if (err) {
+            *err = "用户名或密码错误";
+        }
+        return -1;
+    }
+
+    st.fails = 0;
+    st.lockUntilMs = 0;
+    return idx;
+}
+
+bool AppService::appendUserRow(const User& u, std::string* err) const {
+    if (dataDir_.empty()) {
+        if (err) *err = "用户数据目录未加载";
+        return false;
+    }
+    const std::string path = dataDir_ + "/users.csv";
+    bool newFile = true;
+    bool needNewline = false;
+    {
+        std::ifstream in(path, std::ios::binary);
+        if (in) {
+            in.seekg(0, std::ios::end);
+            const std::streamoff sz = in.tellg();
+            newFile = sz <= 0;
+            if (!newFile) {
+                in.seekg(-1, std::ios::end);
+                char last = 0;
+                in.get(last);
+                needNewline = last != '\n';
+            }
+        }
+    }
+    std::ofstream out(path, std::ios::binary | std::ios::app);
+    if (!out) {
+        if (err) *err = "无法写入 users.csv";
+        return false;
+    }
+    if (newFile) out << "id,name,salt,hash,interests,role\n";
+    else if (needNewline) out << "\n";
+    out << u.id << ',' << u.name << ',' << u.salt << ',' << u.hash << ','
+        << interestsToText(u.interests) << ',' << u.role << '\n';
+    out.flush();
+    if (!out) {
+        if (err) *err = "写入 users.csv 失败";
+        return false;
+    }
+    return true;
+}
+
+int AppService::registerUser(const std::string& rawName, const std::string& password, int interests,
+                             std::string* err) {
+    if (err) err->clear();
+    const std::string name = trimCopy(rawName);
+    if (name.empty()) {
+        if (err) *err = "用户名不能为空";
+        return -1;
+    }
+    if (name.size() > 60) {
+        if (err) *err = "用户名过长";
+        return -1;
+    }
+    for (char c : name) {
+        if (c == ',' || c == '"' || c == '\n' || c == '\r') {
+            if (err) *err = "用户名不能包含逗号、引号或换行";
+            return -1;
+        }
+    }
+    if (userIndex_.contains(name)) {
+        if (err) *err = "用户名已存在";
+        return -1;
+    }
+    if (password.size() < 6) {
+        if (err) *err = "密码至少 6 位";
+        return -1;
+    }
+    if (dataDir_.empty()) {
+        if (err) *err = "用户数据目录未加载";
+        return -1;
+    }
+    const int mask = (interests < 0 ? 0 : interests) & ((1 << kInterestCount) - 1);
+    int newId = 1;
+    for (const User& u : store_.users()) {
+        if (u.id >= newId) newId = u.id + 1;
+    }
+
+    User u;
+    u.id = newId;
+    u.name = name;
+    u.salt = randomSaltHex();
+    u.hash = sha256Hex(u.salt + password);
+    u.interests = mask;
+    u.role = "user";
+    if (!appendUserRow(u, err)) return -1;
+
+    store_.users().push_back(u);
+    const int idx = userCount() - 1;
+    userIndex_[name] = idx;
+    return idx;
 }
 
 int AppService::categoryForName(const std::string& name) {
