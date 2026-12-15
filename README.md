@@ -15,6 +15,10 @@
 > 数据是否达标用 `python tools/check_scenes.py` 检查；
 > 模板文件：`tools/scenes_meta_template.csv`、`tools/scene_names_start.csv`、`.github/pull_request_template.md`、
 > `docs/weekly/TEMPLATE.md`、`docs/experiments/TEMPLATE.md`、`docs/llm-log/TEMPLATE.md`、`docs/report/TEMPLATE.md`。
+>
+> **协作约定（2026-12-15）**：每次更新完成并本地提交后，都要 `git push origin main` 到
+> https://github.com/Kilikey/TrailWise ；本机若因 DNS/代理问题推不上去，运行
+> `powershell -NoProfile -ExecutionPolicy Bypass -File tools\push_github.ps1`。
 
 ## 先看效果
 

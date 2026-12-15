@@ -51,6 +51,8 @@ git clone https://github.com/<你的账号>/travel-plan.git D:\dev\travel
 - 合并：走 Pull Request，**至少 1 人看**；PR 描述写清“改了什么、怎么测的”。
 - 提交信息：`feat|fix|refactor|test|docs|bench(scope): 描述`，一次提交只做一件事。
 - 每天 22:00 前把自己的分支合到 `main`（小步合并，避免最后大冲突）；每周打 tag（`w1`、`w2`…）。
+- **每次合并/更新后必须 push 到 GitHub**（与队友约定，2026-12-15）：`git push origin main`；
+  本机若推不上去，用 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\push_github.ps1`。
 - 冲突处理：`git pull --rebase`，小步改；**禁止 force push main**。
 
 ## 4. 分工（按计划书 7.2 的三条线）
