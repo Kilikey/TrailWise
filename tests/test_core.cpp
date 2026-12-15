@@ -403,6 +403,122 @@ static void testIndex() {
     }
 }
 
+// ---------------------------------------------------------------- 搜索排序 / 周边过滤
+
+static void testSearchSort() {
+    AppService svc;
+    std::string err;
+    if (!svc.load("data", &err)) {
+        std::printf("  sort test skipped: %s\n", err.c_str());
+        return;
+    }
+
+    int campusIdx = -1;
+    for (int i = 0; i < svc.sceneCount(); ++i) {
+        if (svc.scene(i).meta.type == "校园") {
+            campusIdx = i;
+            break;
+        }
+    }
+    CHECK(campusIdx >= 0);
+    if (campusIdx < 0) return;
+    const SceneData& sc = svc.scene(campusIdx);
+
+    Vector<int> byHeat, byRating, byRelevance, byDefault;
+    svc.searchSort(campusIdx, "楼", 0, 1, 10, byHeat);
+    svc.searchSort(campusIdx, "楼", 0, 2, 10, byRating);
+    svc.searchSort(campusIdx, "楼", 0, 0, 10, byRelevance);
+    svc.search(campusIdx, "楼", 0, 10, byDefault);
+    CHECK(!byHeat.empty());
+    CHECK(byHeat.size() <= 10);
+    CHECK(byRelevance.size() == byDefault.size());
+
+    for (std::size_t i = 0; i < byHeat.size(); ++i) {
+        const Poi& p = sc.pois[static_cast<std::size_t>(byHeat[i])];
+        CHECK(norm(p.name).find("楼") != std::string::npos ||
+              std::string(categoryName(p.cat)).find("楼") != std::string::npos);
+        if (i > 0) {
+            const Poi& prev = sc.pois[static_cast<std::size_t>(byHeat[i - 1])];
+            CHECK(prev.heat >= p.heat);
+        }
+    }
+    for (std::size_t i = 0; i < byRating.size(); ++i) {
+        const Poi& p = sc.pois[static_cast<std::size_t>(byRating[i])];
+        if (i > 0) {
+            const Poi& prev = sc.pois[static_cast<std::size_t>(byRating[i - 1])];
+            CHECK(prev.rating >= p.rating);
+        }
+    }
+    // 默认（综合）与显式 sortKey=0 相同
+    for (std::size_t i = 0; i < byRelevance.size() && i < byDefault.size(); ++i) {
+        CHECK(byRelevance[i] == byDefault[i]);
+    }
+
+    CHECK(AppService::categoryForName("洗手间") == 8);
+    CHECK(AppService::categoryForName("咖啡") == 7);
+    CHECK(AppService::categoryForName("图书馆") == 9);
+    CHECK(AppService::categoryForName("不存在这个类别") == 0);
+    std::printf("  search sort: 热度/评分有序，类别名查找 OK\n");
+}
+
+static void testNearbyFilter() {
+    AppService svc;
+    std::string err;
+    if (!svc.load("data", &err)) {
+        std::printf("  nearby test skipped: %s\n", err.c_str());
+        return;
+    }
+
+    // 从最后一个场景往前找一个附近有服务设施的场景（同时能抓住 global id / local index 混用）
+    int sceneIdx = -1;
+    Vector<NearbyHit> all;
+    for (int si = svc.sceneCount() - 1; si >= 0 && sceneIdx < 0; --si) {
+        const SceneData& sc = svc.scene(si);
+        svc.nearby(si, sc.meta.startNode, 800.0, 20, 0, all);
+        if (!all.empty()) sceneIdx = si;
+    }
+    CHECK(sceneIdx >= 0);
+    if (sceneIdx < 0) return;
+    const SceneData& sc = svc.scene(sceneIdx);
+    CHECK(!all.empty());
+
+    double last = -1.0;
+    for (const NearbyHit& h : all) {
+        CHECK(h.poi >= 0 && h.poi < static_cast<int>(sc.pois.size()));
+        if (h.poi >= 0 && h.poi < static_cast<int>(sc.pois.size())) {
+            CHECK(sc.pois[static_cast<std::size_t>(h.poi)].cat > 4);  // 默认只列服务设施
+        }
+        CHECK(h.dist <= 800.0 + 1e-6);
+        CHECK(h.dist >= last - 1e-9);                                   // 图距离升序
+        last = h.dist;
+    }
+
+    int cat = -1;
+    for (const NearbyHit& h : all) {
+        if (h.poi >= 0 && h.poi < static_cast<int>(sc.pois.size())) {
+            const int c = sc.pois[static_cast<std::size_t>(h.poi)].cat;
+            if (c > 4) {
+                cat = c;
+                break;
+            }
+        }
+    }
+    CHECK(cat > 0);
+    if (cat > 0) {
+        Vector<NearbyHit> filtered;
+        svc.nearby(sceneIdx, sc.meta.startNode, 800.0, 20, cat, filtered);
+        CHECK(!filtered.empty());
+        for (const NearbyHit& h : filtered) {
+            CHECK(h.poi >= 0 && h.poi < static_cast<int>(sc.pois.size()));
+            if (h.poi >= 0 && h.poi < static_cast<int>(sc.pois.size())) {
+                CHECK(sc.pois[static_cast<std::size_t>(h.poi)].cat == cat);
+            }
+        }
+    }
+    std::printf("  nearby: scene %d 命中 %d 个，类别 %d 过滤 OK\n", sceneIdx,
+                static_cast<int>(all.size()), cat);
+}
+
 int main() {
     testVector();
     testHeap();
@@ -412,6 +528,8 @@ int main() {
     testBitmap();
     testData();
     testIndex();
+    testSearchSort();
+    testNearbyFilter();
     std::printf("pass=%d fail=%d\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

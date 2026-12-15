@@ -5,7 +5,7 @@
 没有一行 Qt 代码混进算法层。
 
 > 当前状态：可运行。场景数据为 **OpenStreetMap 真实数据**：7 套真实模板（北邮、颐和园、圆明园、天坛、清华、奥森、北海），
-> 已按模板实例化出 **210 个场景**（`data/`），场景菜单可搜索。
+> 已按模板实例化出 **210 个场景**（`data/`），场景菜单可搜索；搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）。
 > 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
 > 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
 >
@@ -49,7 +49,7 @@ cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Releas
       -DCMAKE_PREFIX_PATH=D:/Qtc/6.11.1/mingw_64 `
       -DCMAKE_CXX_COMPILER=D:/Qtc/Tools/mingw1310_64/bin/g++.exe
 cmake --build D:/dev/travel/build -j 8
-.\build\test_core.exe        # 核心层 482 项断言（含索引对拍、210 场景检查）
+.\build\test_core.exe        # 核心层 630 项断言（含索引对拍、210 场景检查、搜索排序/周边）
 .\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
 ```
 
@@ -108,7 +108,7 @@ travel/
 ├── tools/scene_names_start.csv 210 个场景名单（每人 70，owner 列）
 ├── tools/scenes_meta_*.csv     每个场景的 template/heat/rating
 ├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
-├── tests/test_core.cpp         核心层断言（当前 482 项，含索引与朴素实现对拍）
+├── tests/test_core.cpp         核心层断言（当前 630 项，含索引与朴素实现对拍）
 └── docs/                       截图、决策记录
 ```
 
@@ -133,19 +133,20 @@ ui  →  service  →  algo  →  core
 - `ds::topK`：**小顶堆只维护 K 个**，不做全排序（计划书 5.1）
 - `ds::route`：Dijkstra，支持交通方式掩码、距离/时间两种权重、`maxDist` 截断
 - `ds::SceneIndex`（**新**）：名称哈希（完全匹配）、UTF-8 前缀 Trie、名称字节 bigram 倒排（子串检索）、
-  类别位图；多关键字空格分隔按 AND 求交；候选集上再做 top-K。**查询不再扫描全表**
-- `AppService`：名称/类别/关键字搜索、周边设施（截断 Dijkstra + 距离堆）、三种方式的路线
+  类别位图；多关键字空格分隔按 AND 求交；候选集上再做 top-K；支持综合 / 热度 / 评分三种排序键（F4）。**查询不再扫描全表**
+- `AppService`：名称/类别/关键字搜索（`search` / `searchSort`）、周边设施（截断 Dijkstra + 距离堆 + 类别过滤，F9）、三种方式的路线
 
 **界面**（自绘，无第三方 UI 库）
 - 全屏地图画布：拖拽平移、滚轮缩放（以光标为锚点）、平滑缩放动画、点选/悬停
 - 底图：真实建筑轮廓（OSM 多边形）/ 绿地 / 水面 / 校园面域 / 步行广场 / 白色道路（含描边）、蓝色路线（白描边）
 - POI：类别配色圆点、**真实楼宇轮廓 + 名称**（放得下才画，自动避让）、选中水滴针、悬停放大
-- 顶部：品牌 + 场景切换（210 项，可搜索、可滚动）、搜索框（实时结果列表）、7 个类别 chip
-- 左下：POI 详情卡（评分/热度/步行距离）+「到这里」「周边」
+- 顶部：品牌 + 场景切换（210 项，可搜索、可滚动）、搜索框（实时结果列表）、7 个类别 chip、排序按钮（综合/热度/评分）
+- 左下：POI 详情卡（评分/热度/步行距离）+「到这里」「周边」（周边面板支持类别下拉/输入类别名过滤）
 - 底部：路线卡（步行/自行车/电瓶车切换、里程、时间、开始导航）；出路线时自动把整条线框进视口
 - 右侧：图层（4 个开关）、定位、放大、缩小；左下比例尺；右下 OSM 署名
 
-**交互**：点击 POI 或搜索结果 → 详情卡；「到这里」→ 出路线；「周边」→ 300 米内设施按图距离排序；
+**交互**：点击 POI 或搜索结果 → 详情卡；「到这里」→ 出路线；「周边」→ 300 米内设施按图距离排序，
+面板内可按类别过滤或直接输入类别名（如“洗手间”“咖啡”）；顶部排序按钮切换搜索结果的综合/热度/评分排序；
 类别 chip 过滤；场景切换；Esc/点击空白处收起弹层（弹层在点击地图时收起）。
 
 **调试开关**（做文档截图用，不影响正常使用）
@@ -154,6 +155,8 @@ ui  →  service  →  algo  →  core
 .\build\travel.exe --shot out.png --demo            # 选中“最远建筑”并画路线
 .\build\travel.exe --shot out.png --demo --mode 1   # 自行车（0 步行 / 1 自行车 / 2 电瓶车）
 .\build\travel.exe --shot out.png --search 咖啡      # 搜索下拉
+.\build\travel.exe --shot out.png --search 楼 --sort 1   # 搜索排序（0 综合 / 1 热度 / 2 评分）
+.\build\travel.exe --shot out.png --scene 178 --nearby --nearby-poi 45 --nearby-cat 5  # 周边面板 + 类别过滤
 .\build\travel.exe --shot out.png --layers          # 图层面板
 .\build\travel.exe --shot out.png --scene 178 --demo  # 切到第 178 个场景（1-based）
 .\build\travel.exe --shot out.png --scene-menu --scene-query 大学   # 场景菜单 + 搜索词
@@ -196,7 +199,7 @@ ui  →  service  →  algo  →  core
 - 7 套模板的起点到 POI 的可达比例实测 93%～100%（奥森 195/210 最低，北邮 150/151、颐和园 105/108、清华 946/948、北海 122/122）。
 - 颐和园服务设施原来只有 32 个/10 种，补充 OSM 里无名的厕所/小卖部/停车场/游客服务等节点后达标；
   仍不足时 `fetch_osm.py` 会沿主连通分量补通用设施（模板先达标，实例化才有意义）。
-- 性能：210 个场景全部在启动时载入，冷启动约 9 秒、内存约 330 MB；`test_core` 约 19 秒。
+- 性能：210 个场景全部在启动时载入，冷启动约 9 秒、内存约 330 MB；`test_core`（630 项）约 29 秒。
   数据体积主要来自“每个场景复制一份模板数据”；后续可做模板共享/懒加载来降低（不影响当前功能验收）。
 
 抓取要点（踩过的坑都写进脚本注释和 `docs/decision-log.md`）：
@@ -233,8 +236,9 @@ ui  →  service  →  algo  →  core
 
 - [x] 210 个场景（模板实例化 + 场景搜索菜单；7 套模板）
 - [x] 7 套真实模板（圆明园 / 天坛 / 清华 / 奥森 / 北海）抓取、体检与均衡分配
-- [ ] 推荐入口 + 兴趣位图 + 热度动态更新 + 多关键字排序（F1/F2/F4）
-- [ ] 周边类别过滤（F9）
+- [ ] 推荐入口 + 兴趣位图 + 热度动态更新（F1/F2）
+- [x] 搜索排序策略：综合 / 热度 / 评分（F4）
+- [x] 周边类别过滤 + 类别名输入（F9）
 - [ ] 时变拥挤度（96 时间片）与多交通状态扩展（F6/F7）
 - [ ] 多点闭环（Held-Karp + 2-opt + gap，F8）
 - [ ] 日记模块（编辑器、哈希精确查找、bigram 倒排、Huffman 压缩，F10–F14）

@@ -45,7 +45,9 @@ public:
     void candidates(const std::string& text, int catFilter, Bitmap& out) const;
 
     // 按 评分/热度 + 名称命中加权 取 top-K（K 以外的候选不参与排序）
+    // sortKey：0 综合（评分/热度/名称命中）；1 热度优先；2 评分优先
     void query(const std::string& text, int catFilter, int k, Vector<int>& out) const;
+    void query(const std::string& text, int catFilter, int k, int sortKey, Vector<int>& out) const;
 
     const SceneData* scene() const { return scene_; }
 

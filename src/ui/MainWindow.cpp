@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include <QComboBox>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
@@ -125,6 +126,19 @@ void MainWindow::buildUi() {
     chips_.first()->setChecked(true);
     applyShadow(chips_.first(), 16, 4, 20);
 
+    // ---- 搜索排序（综合 / 热度 / 评分）
+    sortBtn_ = new ChipButton(QStringLiteral("综合排序 ▾"), host_);
+    sortBtn_->setFixedHeight(32);
+    sortBtn_->setToolTip(QStringLiteral("点击切换搜索排序：综合 → 热度 → 评分"));
+    applyShadow(sortBtn_, 16, 4, 20);
+    connect(sortBtn_, &QAbstractButton::clicked, this, [this] {
+        static const char* kSortNames[] = {"综合排序 ▾", "按热度 ▾", "按评分 ▾"};
+        searchSort_ = (searchSort_ + 1) % 3;
+        sortBtn_->setLabelText(QString::fromUtf8(kSortNames[searchSort_]));
+        const QString q = search_->edit()->text().trimmed();
+        if (!q.isEmpty()) hidePopovers();
+    });
+
     // ---- 搜索结果 / 周边设施面板
     panel_ = new Card(host_);
     panel_->setFixedWidth(440);
@@ -171,31 +185,7 @@ void MainWindow::buildUi() {
     bNear->setCursor(Qt::PointingHandCursor);
     connect(bNear, &QPushButton::clicked, this, [this] {
         if (selectedPoi_ < 0 || sceneIdx_ < 0) return;
-        const ds::SceneData& sc = svc_.scene(sceneIdx_);
-        const ds::Poi& poi = sc.pois[static_cast<std::size_t>(selectedPoi_)];
-        if (poi.nodeId < 0) return;
-
-        ds::Vector<ds::NearbyHit> hits;
-        svc_.nearby(sceneIdx_, poi.nodeId, 300.0, 6, hits);
-
-        clearPanel();
-        if (hits.empty()) {
-            showPanelTitle(QStringLiteral("300 米内没有找到服务设施"));
-        } else {
-            showPanelTitle(QStringLiteral("附近设施 · 300 米内"));
-            for (const ds::NearbyHit& h : hits) {
-                const ds::Poi& p = sc.pois[static_cast<std::size_t>(h.poi)];
-                addResultRow(qs(p.name),
-                             QString("%1 · %2")
-                                 .arg(qs(ds::AppService::catName(p.cat)))
-                                 .arg(fmtDist(h.dist)),
-                             theme::catColor(p.cat), h.poi);
-            }
-        }
-        panel_->adjustSize();
-        panel_->show();
-        panel_->raise();
-        relayout();
+        showNearby(selectedPoi_, filterCat_);
     });
     dBtns->addWidget(bGo, 1);
     dBtns->addWidget(bNear, 1);
@@ -384,6 +374,7 @@ void MainWindow::relayout() {
         c->move(x, chipY);
         x += c->width() + 8;
     }
+    if (sortBtn_) sortBtn_->move(x + 8, chipY);
 
     const int panelY = chipY + 32 + 10;
     panel_->move(M, panelY);
@@ -431,6 +422,30 @@ void MainWindow::setSceneSearchForDemo(const QString& text) {
     if (sceneSearch_) sceneSearch_->setText(text);
 }
 
+void MainWindow::setSearchSortForDemo(int sortKey) {
+    if (sortKey < 0 || sortKey > 2) return;
+    searchSort_ = sortKey;
+    static const char* kSortNames[] = {"综合排序 ▾", "按热度 ▾", "按评分 ▾"};
+    if (sortBtn_) sortBtn_->setLabelText(QString::fromUtf8(kSortNames[searchSort_]));
+    if (!search_->edit()->text().trimmed().isEmpty()) hidePopovers();
+}
+
+void MainWindow::openNearbyForDemo(int centerPoi, int cat) {
+    if (sceneIdx_ < 0) return;
+    const ds::SceneData& sc = svc_.scene(sceneIdx_);
+    int idx = centerPoi >= 0 ? centerPoi : selectedPoi_;
+    if (idx < 0) {
+        for (std::size_t i = 0; i < sc.pois.size(); ++i) {
+            const int c = sc.pois[i].cat;
+            if (c == 8 || c == 5 || c == 6) {
+                idx = static_cast<int>(i);
+                break;
+            }
+        }
+    }
+    if (idx >= 0 && idx < static_cast<int>(sc.pois.size())) showNearby(idx, cat);
+}
+
 void MainWindow::applyScene(int index) {
     if (index < 0 || index >= svc_.sceneCount()) return;
     sceneIdx_ = index;
@@ -471,6 +486,7 @@ void MainWindow::showPanelTitle(const QString& title) {
     auto* l = makeLabel(title, 12, theme::muted());
     l->setContentsMargins(12, 4, 12, 6);
     panelLay_->addWidget(l);
+    l->show();  // 面板已显示时，新加的子控件需要显式 show，否则 adjustSize 会算成 0 高
 }
 
 void MainWindow::addResultRow(const QString& title, const QString& meta, const QColor& dot,
@@ -478,6 +494,7 @@ void MainWindow::addResultRow(const QString& title, const QString& meta, const Q
     auto* row = new ResultRow(title, meta, dot, panel_);
     connect(row, &QAbstractButton::clicked, this, [this, poiIndex] { selectPoi(poiIndex); });
     panelLay_->addWidget(row);
+    row->show();
 }
 
 void MainWindow::hidePanel() {
@@ -489,12 +506,15 @@ void MainWindow::hidePopovers() {
     if (!q.isEmpty() && sceneIdx_ >= 0) {
         // 有输入时：重新弹出搜索结果
         ds::Vector<int> ids;
-        svc_.search(sceneIdx_, q.toStdString(), filterCat_, 6, ids);
+        svc_.searchSort(sceneIdx_, q.toStdString(), filterCat_, searchSort_, 6, ids);
         clearPanel();
         if (ids.empty()) {
             showPanelTitle(QStringLiteral("没有找到匹配的地点"));
         } else {
-            showPanelTitle(QStringLiteral("搜索 “%1”").arg(q));
+            static const char* kSortShort[] = {"综合", "热度", "评分"};
+            showPanelTitle(QStringLiteral("搜索 “%1” · %2")
+                               .arg(q)
+                               .arg(QString::fromUtf8(kSortShort[searchSort_])));
             const ds::SceneData& sc = svc_.scene(sceneIdx_);
             for (int i : ids) {
                 const ds::Poi& p = sc.pois[static_cast<std::size_t>(i)];
@@ -585,6 +605,76 @@ void MainWindow::hideDetail() {
     selectedPoi_ = -1;
     canvas_->setSelectedPoi(-1);
     detail_->hide();
+}
+
+void MainWindow::showNearby(int centerPoi, int cat) {
+    if (sceneIdx_ < 0) return;
+    const ds::SceneData& sc = svc_.scene(sceneIdx_);
+    if (centerPoi < 0 || centerPoi >= static_cast<int>(sc.pois.size())) return;
+    const ds::Poi& poi = sc.pois[static_cast<std::size_t>(centerPoi)];
+    if (poi.nodeId < 0) return;
+
+    ds::Vector<ds::NearbyHit> hits;
+    svc_.nearby(sceneIdx_, poi.nodeId, 300.0, 6, cat, hits);
+
+    clearPanel();
+    QString title = QStringLiteral("附近设施 · 300 米内");
+    if (cat != 0) title += QStringLiteral(" · ") + qs(ds::AppService::catName(cat));
+    showPanelTitle(title);
+
+    // 类别选择 / 类别名输入（查找类别）
+    auto* filterRow = new QWidget(panel_);
+    filterRow->setStyleSheet("background:transparent;");
+    auto* fl = new QHBoxLayout(filterRow);
+    fl->setContentsMargins(12, 2, 12, 6);
+    fl->setSpacing(6);
+    fl->addWidget(makeLabel(QStringLiteral("类别"), 12, theme::muted()));
+    auto* box = new QComboBox(filterRow);
+    box->setEditable(true);
+    box->setInsertPolicy(QComboBox::NoInsert);
+    box->setFixedHeight(30);
+    box->setStyleSheet(
+        "QComboBox{background:#F5F7FA;border:1px solid #E5E8EF;border-radius:8px;"
+        "padding:2px 8px;font-size:12px;color:#1D2129;}"
+        "QComboBox::drop-down{border:none;}"
+        "QComboBox QAbstractItemView{background:#FFFFFF;selection-background-color:#E8F1FF;}");
+    box->addItem(QStringLiteral("全部"), 0);
+    for (int c = 1; c <= 22; ++c) box->addItem(qs(ds::AppService::catName(c)), c);
+    const int initial = box->findData(cat);
+    if (initial >= 0) box->setCurrentIndex(initial);
+    fl->addWidget(box);
+    fl->addStretch();
+    panelLay_->addWidget(filterRow);
+    filterRow->show();
+
+    const int center = centerPoi;
+    connect(box, QOverload<int>::of(&QComboBox::activated), this, [this, center, box](int) {
+        showNearby(center, box->currentData().toInt());
+    });
+    connect(box->lineEdit(), &QLineEdit::returnPressed, this, [this, center, box]() {
+        const int c = ds::AppService::categoryForName(box->currentText().trimmed().toStdString());
+        showNearby(center, c);
+    });
+
+    if (hits.empty()) {
+        auto* empty = makeLabel(QStringLiteral("300 米内没有找到符合条件的设施"), 12, theme::muted());
+        empty->setContentsMargins(12, 8, 12, 10);
+        panelLay_->addWidget(empty);
+        empty->show();
+    } else {
+        for (const ds::NearbyHit& h : hits) {
+            const ds::Poi& p = sc.pois[static_cast<std::size_t>(h.poi)];
+            addResultRow(qs(p.name), QString("%1 · %2")
+                                         .arg(qs(ds::AppService::catName(p.cat)))
+                                         .arg(fmtDist(h.dist)),
+                         theme::catColor(p.cat), h.poi);
+        }
+    }
+
+    panel_->adjustSize();
+    panel_->show();
+    panel_->raise();
+    relayout();
 }
 
 // ---------------------------------------------------------------- 路线

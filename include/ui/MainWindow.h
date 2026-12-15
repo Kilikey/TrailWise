@@ -35,6 +35,8 @@ public:
     void openLayersForDemo();
     void openSceneMenuForDemo();
     void setSceneSearchForDemo(const QString& text);
+    void setSearchSortForDemo(int sortKey);
+    void openNearbyForDemo(int centerPoi = -1, int cat = 0);
 
 protected:
     void resizeEvent(QResizeEvent*) override;
@@ -53,6 +55,7 @@ private:
     void onFilterClicked(int cat);
     void selectPoi(int index);
     void hideDetail();
+    void showNearby(int centerPoi, int cat);
     void requestRoute(int poiIndex);
     void applyMode(int mode);
     void clearRoute();
@@ -80,6 +83,8 @@ private:
     SearchBox* search_ = nullptr;
     QVector<ChipButton*> chips_;
     QVector<int> chipCats_;
+    ChipButton* sortBtn_ = nullptr;
+    int searchSort_ = 0;
 
     Card* panel_ = nullptr;
     QVBoxLayout* panelLay_ = nullptr;

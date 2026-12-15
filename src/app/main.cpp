@@ -54,16 +54,28 @@ int main(int argc, char** argv) {
         const QString search = (searchIdx >= 0 && searchIdx + 1 < args.size()) ? args.at(searchIdx + 1) : QString();
         const bool layers = args.contains("--layers");
         const bool sceneMenu = args.contains("--scene-menu");
+        const bool nearby = args.contains("--nearby");
+        const int sortIdx = args.indexOf("--sort");
+        const int sortKey = (sortIdx >= 0 && sortIdx + 1 < args.size()) ? args.at(sortIdx + 1).toInt() : -1;
+        const int nearbyPoiIdx = args.indexOf("--nearby-poi");
+        const int nearbyPoi = (nearbyPoiIdx >= 0 && nearbyPoiIdx + 1 < args.size())
+                                  ? args.at(nearbyPoiIdx + 1).toInt() : -1;
+        const int nearbyCatIdx = args.indexOf("--nearby-cat");
+        const int nearbyCat = (nearbyCatIdx >= 0 && nearbyCatIdx + 1 < args.size())
+                                  ? args.at(nearbyCatIdx + 1).toInt() : 0;
         const int sceneQueryIdx = args.indexOf("--scene-query");
         const QString sceneQuery = (sceneQueryIdx >= 0 && sceneQueryIdx + 1 < args.size())
                                        ? args.at(sceneQueryIdx + 1) : QString();
-        QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu, sceneQuery]() {
+        QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu, sceneQuery,
+                                         sortKey, nearby, nearbyPoi, nearbyCat]() {
             if (demo) window.runDemo();
             if (mode >= 0) window.setModeForDemo(mode);
             if (!search.isEmpty()) window.setSearchText(search);
+            if (sortKey >= 0) window.setSearchSortForDemo(sortKey);
             if (layers) window.openLayersForDemo();
             if (sceneMenu) window.openSceneMenuForDemo();
             if (!sceneQuery.isEmpty()) window.setSceneSearchForDemo(sceneQuery);
+            if (nearby) window.openNearbyForDemo(nearbyPoi, nearbyCat);
             QTimer::singleShot(500, &window, [&window, path]() {
                 window.grab().save(path);
                 QCoreApplication::quit();

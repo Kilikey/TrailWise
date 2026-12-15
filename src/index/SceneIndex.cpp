@@ -250,6 +250,11 @@ double SceneIndex::bonusOf(int poiIndex, const Vector<std::string>& terms) const
 }
 
 void SceneIndex::query(const std::string& text, int catFilter, int k, Vector<int>& out) const {
+    query(text, catFilter, k, 0, out);
+}
+
+void SceneIndex::query(const std::string& text, int catFilter, int k, int sortKey,
+                       Vector<int>& out) const {
     out.clear();
     if (!scene_ || k <= 0) return;
 
@@ -265,10 +270,18 @@ void SceneIndex::query(const std::string& text, int catFilter, int k, Vector<int
     };
     Vector<Item> items;
     items.reserve(cand.count());
-    cand.forEachSet([this, &items, &terms](std::size_t i) {
+    cand.forEachSet([this, &items, &terms, sortKey](std::size_t i) {
         const Poi& p = scene_->pois[i];
-        const double base = p.rating * 100.0 + std::log10(p.heat + 1.0) * 20.0;
-        items.push_back({static_cast<int>(i), base + bonusOf(static_cast<int>(i), terms)});
+        double score = 0.0;
+        if (sortKey == 1) {
+            score = p.heat * 1000.0 + p.rating;                       // 热度优先，评分兜底
+        } else if (sortKey == 2) {
+            score = p.rating * 1000.0 + std::log10(p.heat + 1.0) * 20.0;  // 评分优先，热度兜底
+        } else {
+            const double base = p.rating * 100.0 + std::log10(p.heat + 1.0) * 20.0;
+            score = base + bonusOf(static_cast<int>(i), terms);       // 综合：评分/热度/名称命中
+        }
+        items.push_back({static_cast<int>(i), score});
     });
 
     auto key = [](const Item& it) { return it.score; };
