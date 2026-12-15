@@ -19,6 +19,9 @@
 > **协作约定（2026-12-15）**：每次更新完成并本地提交后，都要 `git push origin main` 到
 > https://github.com/Kilikey/TrailWise ；本机若因 DNS/代理问题推不上去，运行
 > `powershell -NoProfile -ExecutionPolicy Bypass -File tools\push_github.ps1`。
+>
+> 每次动手前先 `git fetch origin` 看协作方有没有新提交；有就更新到最新版并报告影响。
+> 协作者若改底层、大面积重构、改数据契约/接口签名，先暂停并向用户报告确认（详见 `docs/TEAM.md` 第 3 节）。
 
 ## 先看效果
 

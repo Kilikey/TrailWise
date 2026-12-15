@@ -53,6 +53,12 @@ git clone https://github.com/<你的账号>/travel-plan.git D:\dev\travel
 - 每天 22:00 前把自己的分支合到 `main`（小步合并，避免最后大冲突）；每周打 tag（`w1`、`w2`…）。
 - **每次合并/更新后必须 push 到 GitHub**（与队友约定，2026-12-15）：`git push origin main`；
   本机若推不上去，用 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\push_github.ps1`。
+- **每次开始写需求/做更新前，先同步并查看协作方提交**（2026-12-15 约定）：`git fetch origin`；若 `origin/main`
+  有新的提交，先 `git pull --ff-only` 更新，并报告“谁推的、提交信息、改了哪些文件/模块、有什么影响”；
+  后续需求、文档和实现都按最新版本写。
+- **相互约束**（2026-12-15 约定）：协作方若直接改底层（`core/algo/index/store/service`）、大面积重构、
+  改数据契约（CSV 列、`cat`/`vehMask` 语义）、改公共接口签名、删除文件或改写 Git 历史/force push，
+  要先暂停、在群里说明并由用户确认后再整合；我们做同类改动也同样先说明。
 - 冲突处理：`git pull --rebase`，小步改；**禁止 force push main**。
 
 ## 4. 分工（按计划书 7.2 的三条线）
