@@ -7,7 +7,9 @@
 #include "service/AppService.h"
 
 class QLabel;
+class QLineEdit;
 class QPushButton;
+class QScrollArea;
 class QVBoxLayout;
 class QTimer;
 
@@ -32,6 +34,7 @@ public:
     void setModeForDemo(int mode);
     void openLayersForDemo();
     void openSceneMenuForDemo();
+    void setSceneSearchForDemo(const QString& text);
 
 protected:
     void resizeEvent(QResizeEvent*) override;
@@ -55,6 +58,7 @@ private:
     void clearRoute();
 
     void showSceneMenu();
+    void fillSceneMenu();
     void showLayersPanel();
     void hidePopovers();
     void showToast(const QString& text);
@@ -98,6 +102,9 @@ private:
     Card* layersPanel_ = nullptr;
     Card* scenePanel_ = nullptr;
     QVBoxLayout* sceneLay_ = nullptr;
+    QLineEdit* sceneSearch_ = nullptr;
+    QScrollArea* sceneScroll_ = nullptr;
+    QWidget* sceneList_ = nullptr;
 
     QLabel* toast_ = nullptr;
     QTimer* toastTimer_ = nullptr;

@@ -9,6 +9,7 @@
 #include <QLocale>
 #include <QPushButton>
 #include <QResizeEvent>
+#include <QScrollArea>
 #include <QTimer>
 #include <QVBoxLayout>
 #include "ui/MapCanvas.h"
@@ -305,12 +306,40 @@ void MainWindow::buildUi() {
     layersPanel_->hide();
     layersPanel_->adjustSize();
 
-    // ---- 场景菜单
+    // ---- 场景菜单（210 个场景：搜索 + 滚动）
     scenePanel_ = new Card(host_);
-    scenePanel_->setFixedWidth(260);
-    sceneLay_ = new QVBoxLayout(scenePanel_);
-    sceneLay_->setContentsMargins(6, 8, 6, 8);
+    scenePanel_->setFixedSize(300, 460);
+    auto* sceneRoot = new QVBoxLayout(scenePanel_);
+    sceneRoot->setContentsMargins(6, 8, 6, 8);
+    sceneRoot->setSpacing(6);
+
+    sceneSearch_ = new QLineEdit(scenePanel_);
+    sceneSearch_->setPlaceholderText(QStringLiteral("搜索场景名称或类型…"));
+    sceneSearch_->setClearButtonEnabled(true);
+    sceneSearch_->setFixedHeight(32);
+    sceneSearch_->setStyleSheet(
+        "QLineEdit{background:#F5F7FA;border:1px solid #E5E8EF;border-radius:8px;"
+        "padding:6px 9px;font-size:12px;color:#1D2129;}"
+        "QLineEdit:focus{border-color:#1677FF;background:#FFFFFF;}");
+    sceneRoot->addWidget(sceneSearch_);
+
+    sceneScroll_ = new QScrollArea(scenePanel_);
+    sceneScroll_->setWidgetResizable(true);
+    sceneScroll_->setFrameShape(QFrame::NoFrame);
+    sceneScroll_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    sceneScroll_->setStyleSheet(
+        "QScrollArea{background:transparent;border:none;}"
+        "QScrollArea > QWidget > QWidget{background:transparent;}");
+    sceneList_ = new QWidget(sceneScroll_);
+    sceneList_->setStyleSheet("background:transparent;");
+    sceneLay_ = new QVBoxLayout(sceneList_);
+    sceneLay_->setContentsMargins(0, 0, 0, 0);
     sceneLay_->setSpacing(0);
+    sceneLay_->setAlignment(Qt::AlignTop);
+    sceneScroll_->setWidget(sceneList_);
+    sceneRoot->addWidget(sceneScroll_, 1);
+
+    connect(sceneSearch_, &QLineEdit::textChanged, this, [this](const QString&) { fillSceneMenu(); });
     scenePanel_->hide();
     connect(sceneBtn_, &QAbstractButton::clicked, this, &MainWindow::showSceneMenu);
 
@@ -398,9 +427,14 @@ void MainWindow::openLayersForDemo() { showLayersPanel(); }
 
 void MainWindow::openSceneMenuForDemo() { showSceneMenu(); }
 
+void MainWindow::setSceneSearchForDemo(const QString& text) {
+    if (sceneSearch_) sceneSearch_->setText(text);
+}
+
 void MainWindow::applyScene(int index) {
     if (index < 0 || index >= svc_.sceneCount()) return;
     sceneIdx_ = index;
+    if (sceneSearch_ && !sceneSearch_->text().isEmpty()) sceneSearch_->clear();
     selectedPoi_ = -1;
     routePoi_ = -1;
     navigating_ = false;
@@ -599,27 +633,50 @@ void MainWindow::clearRoute() {
 
 // ---------------------------------------------------------------- 弹层
 
-void MainWindow::showSceneMenu() {
+void MainWindow::fillSceneMenu() {
     while (QLayoutItem* it = sceneLay_->takeAt(0)) {
         if (QWidget* w = it->widget()) w->deleteLater();
         delete it;
     }
+    const QString filter = sceneSearch_ ? sceneSearch_->text().trimmed() : QString();
+    int shown = 0;
     for (int i = 0; i < svc_.sceneCount(); ++i) {
         const ds::SceneData& sc = svc_.scene(i);
-        auto* row = new ResultRow(qs(sc.meta.name), qs(sc.meta.type),
+        const QString name = qs(sc.meta.name);
+        const QString type = qs(sc.meta.type);
+        if (!filter.isEmpty() && !name.contains(filter, Qt::CaseInsensitive) &&
+            !type.contains(filter, Qt::CaseInsensitive)) {
+            continue;
+        }
+        auto* row = new ResultRow(name, type,
                                   i == sceneIdx_ ? theme::accent() : QColor(0, 0, 0, 0),
-                                  scenePanel_);
+                                  sceneList_);
         const int idx = i;
         connect(row, &QAbstractButton::clicked, this, [this, idx] {
             scenePanel_->hide();
             applyScene(idx);
         });
         sceneLay_->addWidget(row);
+        ++shown;
     }
-    scenePanel_->adjustSize();
+    if (shown == 0) {
+        auto* empty = new QLabel(QStringLiteral("没有找到匹配的场景"), sceneList_);
+        empty->setAlignment(Qt::AlignCenter);
+        empty->setStyleSheet(
+            "QLabel{color:#86909C;font-size:12px;padding:18px 0;background:transparent;}");
+        sceneLay_->addWidget(empty);
+    }
+}
+
+void MainWindow::showSceneMenu() {
+    fillSceneMenu();
     scenePanel_->show();
     scenePanel_->raise();
     layersPanel_->hide();
+    if (sceneSearch_) {
+        sceneSearch_->setFocus();
+        sceneSearch_->selectAll();
+    }
 }
 
 void MainWindow::showLayersPanel() {

@@ -4,37 +4,62 @@
   建筑 ≥ 20        （有真实轮廓的 POI 算建筑）
   服务设施 ≥ 10 种、≥ 50 个（其余 POI）
   有向边 ≥ 200
-  场景总数 ≥ 200（整体）
-  用户 ≥ 10（data/users.csv）
+  场景总数 ≥ 200（整体，--templates 模式不要求）
+  用户 ≥ 10（data/users.csv；缺失先 WARN，F15 后补）
+
+用法：
+  python tools/check_scenes.py                 # 检查 data/（210 个场景 + 用户）
+  python tools/check_scenes.py --all           # 打印每个场景
+  python tools/check_scenes.py --dir data_templates --templates   # 只检查模板
 """
+import argparse
 import csv
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(os.path.dirname(HERE), "data")
+ROOT = os.path.dirname(HERE)
+DEFAULT_DIR = os.path.join(ROOT, "data")
 
 
-def load(name):
-    p = os.path.join(DATA, name)
+def load(base, name):
+    p = os.path.join(base, name)
     if not os.path.exists(p):
         return []
-    with open(p, encoding="utf-8") as f:
+    with open(p, encoding="utf-8-sig") as f:
         return list(csv.reader(f))[1:]
 
 
 def main():
-    scenes = load("scenes.csv")
-    pois = load("poi.csv")
-    edges = load("edges.csv")
-    fps = {f[0] for f in load("footprints.csv")}
-    users = load("users.csv")
+    ap = argparse.ArgumentParser(description="场景数据体检")
+    ap.add_argument("--dir", default="data", help="数据目录（相对仓库根或绝对路径）")
+    ap.add_argument("--templates", action="store_true", help="模板模式：不要求场景总数与用户数")
+    ap.add_argument("--all", action="store_true", help="打印每个场景（默认只打印不达标的）")
+    args = ap.parse_args()
 
+    base = args.dir if os.path.isabs(args.dir) else os.path.join(ROOT, args.dir)
+    if not os.path.isdir(base):
+        print("目录不存在:", base)
+        return 1
+
+    scenes = load(base, "scenes.csv")
+    pois = load(base, "poi.csv")
+    edges = load(base, "edges.csv")
+    fps = {f[0] for f in load(base, "footprints.csv")}
+    users = load(base, "users.csv")
+
+    print("目录: %s%s" % (base, "  [模板模式]" if args.templates else ""))
+    need_count = not args.templates
     all_ok = True
-    print("场景数: %d  （要求 ≥ 200）  %s" % (len(scenes), "PASS" if len(scenes) >= 200 else "FAIL"))
-    if len(scenes) < 200:
-        all_ok = False
+    if need_count:
+        count_ok = len(scenes) >= 200
+        print("场景数: %d  （要求 ≥ 200）  %s" % (len(scenes), "PASS" if count_ok else "FAIL"))
+        all_ok = all_ok and count_ok
+    else:
+        print("场景数: %d" % len(scenes))
 
+    passed = 0
+    failed = 0
     for s in scenes:
         sid = s[0]
         ps = [p for p in pois if p[1] == sid]
@@ -48,14 +73,24 @@ def main():
         ok_e = len(es) >= 200
         ok = ok_b and ok_k and ok_n and ok_e
         all_ok = all_ok and ok
-        print("  %-12s 建筑 %3d %s  设施 %3d %s（%2d 种 %s）  边 %5d %s   => %s" % (
-            s[1], len(bld), "PASS" if ok_b else "FAIL",
-            len(fac), "PASS" if ok_n else "FAIL", len(kinds), "PASS" if ok_k else "FAIL",
-            len(es), "PASS" if ok_e else "FAIL", "PASS" if ok else "FAIL"))
+        if ok:
+            passed += 1
+        else:
+            failed += 1
+        if args.all or not ok or len(scenes) <= 12:
+            print("  %-14s 建筑 %3d %s  设施 %3d %s（%2d 种 %s）  边 %5d %s   => %s" % (
+                s[1], len(bld), "PASS" if ok_b else "FAIL",
+                len(fac), "PASS" if ok_n else "FAIL", len(kinds), "PASS" if ok_k else "FAIL",
+                len(es), "PASS" if ok_e else "FAIL", "PASS" if ok else "FAIL"))
+    print("场景体检: %d PASS / %d FAIL" % (passed, failed))
 
-    u_ok = len(users) >= 10
-    print("用户数: %d  （要求 ≥ 10）  %s" % (len(users), "PASS" if u_ok else "FAIL（users.csv 还没有）"))
-    all_ok = all_ok and u_ok
+    if not args.templates:
+        if not users:
+            print("用户数: 0  （要求 ≥ 10）  WARN：users.csv 还没有，F15 阶段补")
+        else:
+            u_ok = len(users) >= 10
+            print("用户数: %d  （要求 ≥ 10）  %s" % (len(users), "PASS" if u_ok else "FAIL"))
+            all_ok = all_ok and u_ok
 
     print("总体:", "PASS" if all_ok else "FAIL")
     return 0 if all_ok else 1

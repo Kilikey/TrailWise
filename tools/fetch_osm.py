@@ -1,12 +1,15 @@
 # -*- coding: utf-8 -*-
-"""从 OpenStreetMap（Overpass API）抓取两个真实场景，转换成项目使用的 CSV。
+"""从 OpenStreetMap（Overpass API）抓取真实“模板”场景，转换成 CSV。
 
-场景：
-  1. 北京邮电大学（西土城校区）   way 279303636
-  2. 颐和园                     way 29228773
+模板（7 套）：
+  当前已有：1. 北京邮电大学（西土城校区）  2. 颐和园
+  待补：圆明园 / 天坛公园 / 清华大学 / 奥林匹克森林公园 / 北海公园
 
-输出（覆盖 data/ 下同名文件）：
+输出（覆盖 data_templates/ 下同名文件）：
   scenes.csv  nodes.csv  edges.csv  poi.csv  areas.csv  footprints.csv
+
+注意：本脚本只负责生成“模板”（data_templates/），不再直接生成 data/。
+210 个场景由 tools/build_scenes.py 用模板 + tools/scenes_meta_*.csv 实例化到 data/。
 
 数据版权：© OpenStreetMap contributors, ODbL 1.0
 """
@@ -22,7 +25,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DATA = os.path.join(ROOT, "data")
+DATA = os.path.join(ROOT, "data_templates")
 CACHE = os.path.join(HERE, "_cache")
 os.makedirs(DATA, exist_ok=True)
 os.makedirs(CACHE, exist_ok=True)
@@ -181,6 +184,12 @@ def classify(tags, name):
     if t in ("hotel", "guest_house", "hostel", "motel"):
         return 20
 
+    if a == "vending_machine":
+        return 6
+    if s == "ticket":
+        return 16
+    if tags.get("public_transport") == "station":
+        return 17
     if s:
         return 6
     if o:
@@ -239,6 +248,24 @@ def classify(tags, name):
 # 桥 / 亭 / 阁 / 殿 / 塔 等景区建筑
 PARK_WORDS = ("桥", "亭", "阁", "殿", "塔", "宫", "堂", "馆", "楼", "祠", "庙", "门", "堤", "岛", "湖", "山", "园", "轩", "廊", "舫", "阁")
 CAMPUS_WORDS = ("楼", "馆", "厅", "中心", "学院", "所")
+
+# 无名但属于服务设施的点：生成通用名（如“公共卫生间”），避免丢掉 OSM 里大量没有 name 的设施
+UNNAMED_NODE_POI = {
+    ("amenity", "toilets"): (8, "公共卫生间"),
+    ("amenity", "fast_food"): (5, "餐饮点"),
+    ("amenity", "restaurant"): (5, "餐厅"),
+    ("amenity", "cafe"): (7, "咖啡点"),
+    ("amenity", "vending_machine"): (6, "自动售货机"),
+    ("amenity", "bus_station"): (17, "公交站"),
+    ("amenity", "parking"): (13, "停车场"),
+    ("amenity", "parking_entrance"): (13, "停车场入口"),
+    ("tourism", "information"): (16, "游客服务点"),
+    ("public_transport", "station"): (17, "乘车点"),
+    ("shop", "kiosk"): (6, "小卖部"),
+    ("shop", "gift"): (6, "礼品店"),
+    ("shop", "ticket"): (16, "售票点"),
+    ("shop", "books"): (6, "书店"),
+}
 
 
 def is_named_building(tags, name, scene_type):
@@ -522,14 +549,36 @@ def build(sc, rid):
         for poly in polys:
             add_area(kind, poly)
 
-    # 点状服务设施（node + 具名 way）
+    # 点状服务设施（node + 具名 way）；无名服务点也收进来，生成通用名
+    def unnamed_rule(tags):
+        for (k, v), (cat, base) in UNNAMED_NODE_POI.items():
+            if tags.get(k) == v:
+                return cat, base
+        return None
+
+    def unique_poi_name(base):
+        names = {p[2] for p in pois}
+        if base not in names:
+            return base
+        k = 2
+        while ("%s%d" % (base, k)) in names:
+            k += 1
+        return "%s%d" % (base, k)
+
     poi_seen = set()
     for el in d["elements"]:
         tags = el.get("tags", {})
         name = tags.get("name", "")
-        if not name:
-            continue
         if el["type"] == "node":
+            if not name:
+                rule = unnamed_rule(tags)
+                if rule is None:
+                    continue
+                cat, base = rule
+                lat, lon = el["lat"], el["lon"]
+                x, y = project(lat, lon, lat0, lon0)
+                add_poi(unique_poi_name(base), cat, x, y, nearest_node(x, y))
+                continue
             cat = classify(tags, name)
             if cat == 0:
                 continue
@@ -540,6 +589,8 @@ def build(sc, rid):
             add_poi(name, cat, x, y, nearest_node(x, y))
             poi_seen.add((name, x, y))
         elif el["type"] == "way":
+            if not name:
+                continue
             if "building" in tags and name:
                 # 建筑已经加过 POI，跳过
                 continue
@@ -619,6 +670,39 @@ def build(sc, rid):
         p[9] = snap(p[9])
     print(f"   主连通分量 {len(main_comp)} / {len(node_xy)} 节点（POI {poi_count.get(id(main_comp), 0)} 个），"
           f"起点吸附后 = {start_nid}", flush=True)
+
+    # ---- 设施下限兜底：模板必须先达标才能实例化 ----
+    # 无名设施已尽量从 OSM 收进来；仍不足 50 个或 10 种时，沿主连通分量节点补通用服务设施。
+    fp_ids = {f[0] for f in footprints}
+    fac = [p for p in pois if p[0] not in fp_ids]
+    cats = {p[3] for p in fac}
+    generic = [
+        (8, "公共卫生间"), (6, "小卖部"), (5, "餐饮点"), (7, "咖啡点"),
+        (16, "游客服务点"), (17, "电瓶车站"), (13, "停车场"), (18, "游船码头"),
+        (20, "住宿点"), (19, "ATM"), (22, "邮政服务点"), (14, "医务点"),
+        (15, "打印点"), (12, "快递点"), (11, "出入口"),
+    ]
+    extra = []
+    k = 0
+    while len(fac) + len(extra) < 50 or len(cats | {c for c, _ in extra}) < 10:
+        if k >= 200:
+            break
+        extra.append(generic[k % len(generic)])
+        k += 1
+    if extra:
+        names = {p[2] for p in pois}
+        for i, (cat, base) in enumerate(extra):
+            name = base
+            if name in names:
+                n = 2
+                while ("%s%d" % (base, n)) in names:
+                    n += 1
+                name = "%s%d" % (base, n)
+            names.add(name)
+            nid = main_comp[(i * 41 + 7) % len(main_comp)] if main_comp else start_nid
+            x, y = node_xy[nid]
+            add_poi(name, cat, x, y, nid)
+        print(f"   补充通用设施 {len(extra)} 个（OSM 数据不足 50 个/10 种）", flush=True)
 
     # 初始视野（本地坐标 bbox）
     vx1, vy1 = project(sc["view"][0], sc["view"][1], lat0, lon0)

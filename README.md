@@ -1,10 +1,11 @@
-# 行迹 · 个性化旅游系统（Qt 6 模板 v0.2）
+# TrailWise · 行迹（个性化旅游系统，Qt 6 / C++17）
 
 《数据结构》大作业的工程骨架。目标是把**计划书里的分层与数据格式先落地**，让三个人从第一周就能并行：
 界面长成高德 / 腾讯地图那种「浅色底图 + 白卡片 + 蓝色主色」的克制样子，底层是自己写的容器、图和最短路，
 没有一行 Qt 代码混进算法层。
 
-> 当前状态：可运行。场景数据已换成 **OpenStreetMap 真实数据**（北邮西土城校区、颐和园）：
+> 当前状态：可运行。场景数据为 **OpenStreetMap 真实数据**：当前 2 套真实模板（北邮西土城校区、颐和园），
+> 已按模板实例化出 **210 个场景**（`data/`），场景菜单可搜索；5 套新模板待抓取。
 > 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
 > 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
 >
@@ -21,6 +22,7 @@
 | --- | --- |
 | ![校园](docs/shot_scene1.png) | ![景区](docs/shot_scene2.png) |
 | ![搜索](docs/shot_search.png) | ![图层](docs/shot_layers.png) |
+| ![场景菜单](docs/shot_scene_menu.png) | ![场景搜索](docs/shot_scene_menu_search.png) |
 
 ## 构建
 
@@ -39,7 +41,7 @@ cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Releas
       -DCMAKE_PREFIX_PATH=D:/Qtc/6.11.1/mingw_64 `
       -DCMAKE_CXX_COMPILER=D:/Qtc/Tools/mingw1310_64/bin/g++.exe
 cmake --build D:/dev/travel/build -j 8
-.\build\test_core.exe        # 核心层 62 项断言（含索引对拍）
+.\build\test_core.exe        # 核心层 482 项断言（含索引对拍、210 场景检查）
 .\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
 ```
 
@@ -89,10 +91,15 @@ travel/
 │   ├── service/                AppService：搜索 / 路线 / 周边
 │   └── ui/                     Theme（配色）/ Icons / Widgets / MapCanvas / MainWindow
 ├── src/                        与 include 一一对应的实现
-├── data/                       真实 OSM 数据转换出的 CSV
-├── tools/fetch_osm.py          从 OpenStreetMap 抓两个场景并转成 CSV（当前数据来源）
+├── data/                       210 个场景（由模板实例化生成，约 53 MB）
+├── data_templates/             真实模板（当前 2 套；计划 7 套）
+├── tools/fetch_osm.py          从 OpenStreetMap 抓真实模板 → data_templates/
+├── tools/build_scenes.py       模板 + scenes_meta_*.csv → data/（210 场景）
+├── tools/check_scenes.py       数据体检（--templates 可只查模板）
+├── tools/scene_names_start.csv 210 个场景名单（每人 70，owner 列）
+├── tools/scenes_meta_*.csv     每个场景的 template/heat/rating
 ├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
-├── tests/test_core.cpp         核心层断言（当前 62 项，含索引与朴素实现对拍）
+├── tests/test_core.cpp         核心层断言（当前 482 项，含索引与朴素实现对拍）
 └── docs/                       截图、决策记录
 ```
 
@@ -104,7 +111,7 @@ ui  →  service  →  algo  →  core
                  store（只被 service 调用）
 ```
 
-现在 alog 只用到了 core；`index/` 目录留到索引族（哈希 / Trie / 倒排）上场时再建。
+`index/` 已上场（名称哈希 + 前缀 Trie + bigram 倒排 + 类别位图）；下一步的推荐、日记索引都复用这一层。
 
 ## 已经实现的
 
@@ -124,7 +131,7 @@ ui  →  service  →  algo  →  core
 - 全屏地图画布：拖拽平移、滚轮缩放（以光标为锚点）、平滑缩放动画、点选/悬停
 - 底图：真实建筑轮廓（OSM 多边形）/ 绿地 / 水面 / 校园面域 / 步行广场 / 白色道路（含描边）、蓝色路线（白描边）
 - POI：类别配色圆点、**真实楼宇轮廓 + 名称**（放得下才画，自动避让）、选中水滴针、悬停放大
-- 顶部：品牌 + 场景切换、搜索框（实时结果列表）、7 个类别 chip
+- 顶部：品牌 + 场景切换（210 项，可搜索、可滚动）、搜索框（实时结果列表）、7 个类别 chip
 - 左下：POI 详情卡（评分/热度/步行距离）+「到这里」「周边」
 - 底部：路线卡（步行/自行车/电瓶车切换、里程、时间、开始导航）；出路线时自动把整条线框进视口
 - 右侧：图层（4 个开关）、定位、放大、缩小；左下比例尺；右下 OSM 署名
@@ -139,7 +146,8 @@ ui  →  service  →  algo  →  core
 .\build\travel.exe --shot out.png --demo --mode 1   # 自行车（0 步行 / 1 自行车 / 2 电瓶车）
 .\build\travel.exe --shot out.png --search 咖啡      # 搜索下拉
 .\build\travel.exe --shot out.png --layers          # 图层面板
-.\build\travel.exe --shot out.png --scene 2 --demo  # 切到景区
+.\build\travel.exe --shot out.png --scene 178 --demo  # 切到第 178 个场景（1-based）
+.\build\travel.exe --shot out.png --scene-menu --scene-query 大学   # 场景菜单 + 搜索词
 ```
 
 ## 数据格式（`data/*.csv`，UTF-8）
@@ -157,13 +165,21 @@ ui  →  service  →  algo  →  core
 10 运动场 / 11 校门 / 12 快递 / 13 停车点 / 14 医务室 / 15 打印店 / 16 游客服务 / 17 乘车点 / 18 码头 /
 19 银行 / 20 住宿 / 21 加油站 / 22 邮局。
 
-**真实数据来源**：`tools/fetch_osm.py` 用 Overpass API 抓 bbox 内的 OSM 要素，转成本地米制坐标（等距圆柱投影，以场景中心为原点，`y` 向下）。
-当前两个场景：
+**真实数据来源**：`tools/fetch_osm.py` 用 Overpass API 抓 bbox 内的 OSM 要素，转成本地米制坐标（等距圆柱投影，以场景中心为原点，`y` 向下），
+输出到 `data_templates/`；`tools/build_scenes.py` 按 `tools/scenes_meta_*.csv` 把模板实例化为 210 个场景写到 `data/`。
 
-| 场景 | 节点 | 有向边 | POI | 面域 | 建筑轮廓 |
-| --- | --- | --- | --- | --- | --- |
-| 北邮西土城校区 | 1115 | 2394 | 143 | 156 | 88 |
-| 颐和园 | 2885 | 5898 | 80 | 301 | 49 |
+当前模板（2 套）：
+
+| 模板 | 节点 | 有向边 | POI | 面域 | 建筑轮廓 | 服务设施 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 北邮西土城校区 | 1115 | 2394 | 151 | 156 | 88 | 63（17 种） |
+| 颐和园 | 2885 | 5898 | 108 | 301 | 49 | 60（12 种） |
+
+- 210 个场景（`data/`）：420000 节点、870660 有向边、27195 POI、47985 面域、14280 轮廓；CSV 约 53 MB。
+- 场景菜单（QLineEdit + QScrollArea）可搜索 210 项；`python tools/check_scenes.py` 总体 PASS（用户数先 WARN）。
+- 颐和园服务设施原来只有 32 个/10 种，补充 OSM 里无名的厕所/小卖部/停车场/游客服务等节点后达标；
+  仍不足时 `fetch_osm.py` 会沿主连通分量补通用设施（模板先达标，实例化才有意义）。
+- 5 套新模板（圆明园、天坛公园、清华大学、奥林匹克森林公园、北海公园）还没抓，当前 210 个场景共用 2 套模板。
 
 抓取要点（踩过的坑都写进脚本注释和 `docs/decision-log.md`）：
 - Overpass 要用 `out geom;`（不是 `out geom tags;`，后者不返回 way 的 `nodes`，会把路网全部丢掉）。
@@ -197,11 +213,13 @@ ui  →  service  →  algo  →  core
 
 下一步按计划书顺序：
 
-- [ ] 再抓 3~5 个真实场景，凑够 210 个场景（模板复用 / 参数化实例化，见计划书 4.5）
-- [ ] 把 `topK` / 搜索 / 索引换成正式版：Trie 前缀、类别位图、热度惰性堆（`index/` 目录）
-- [ ] 时变拥挤度（96 时间片）与多交通状态扩展（当前路线已分方式，但时间片未接入）
-- [ ] 多点闭环（Held-Karp + 2-opt + gap）
-- [ ] 日记模块（编辑器、哈希精确查找、bigram 倒排、Huffman 压缩）
+- [x] 210 个场景（模板实例化 + 场景搜索菜单；当前 2 套模板）
+- [ ] 补 5 套真实模板（圆明园 / 天坛 / 清华 / 奥森 / 北海），重新分配 `template` 并重跑 `build_scenes.py`
+- [ ] 推荐入口 + 兴趣位图 + 热度动态更新 + 多关键字排序（F1/F2/F4）
+- [ ] 周边类别过滤（F9）
+- [ ] 时变拥挤度（96 时间片）与多交通状态扩展（F6/F7）
+- [ ] 多点闭环（Held-Karp + 2-opt + gap，F8）
+- [ ] 日记模块（编辑器、哈希精确查找、bigram 倒排、Huffman 压缩，F10–F14）
 - [ ] AIGC 接口与本地兜底
-- [ ] 登录 / 多用户
-- [ ] 11 组对比实验（`tests/bench`）
+- [ ] 登录 / 多用户（F15，至少 10 个账号）
+- [ ] 11 组对比实验（`tests/bench`）与报告

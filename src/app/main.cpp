@@ -54,12 +54,16 @@ int main(int argc, char** argv) {
         const QString search = (searchIdx >= 0 && searchIdx + 1 < args.size()) ? args.at(searchIdx + 1) : QString();
         const bool layers = args.contains("--layers");
         const bool sceneMenu = args.contains("--scene-menu");
-        QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu]() {
+        const int sceneQueryIdx = args.indexOf("--scene-query");
+        const QString sceneQuery = (sceneQueryIdx >= 0 && sceneQueryIdx + 1 < args.size())
+                                       ? args.at(sceneQueryIdx + 1) : QString();
+        QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu, sceneQuery]() {
             if (demo) window.runDemo();
             if (mode >= 0) window.setModeForDemo(mode);
             if (!search.isEmpty()) window.setSearchText(search);
             if (layers) window.openLayersForDemo();
             if (sceneMenu) window.openSceneMenuForDemo();
+            if (!sceneQuery.isEmpty()) window.setSceneSearchForDemo(sceneQuery);
             QTimer::singleShot(500, &window, [&window, path]() {
                 window.grab().save(path);
                 QCoreApplication::quit();

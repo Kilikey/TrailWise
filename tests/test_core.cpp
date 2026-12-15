@@ -141,15 +141,39 @@ static void testData() {
         std::printf("  load error: %s\n", err.c_str());
         return;
     }
-    CHECK(svc.sceneCount() == 2);
-    const SceneData& sc = svc.scene(0);
+    CHECK(svc.sceneCount() >= 200);
+
+    // 210 个场景里找出一个校园模板场景和一个景区模板场景做代表（顺序不固定）
+    int campusIdx = -1, parkIdx = -1;
+    for (int i = 0; i < svc.sceneCount(); ++i) {
+        const SceneData& s = svc.scene(i);
+        if (campusIdx < 0 && s.meta.type == "校园") campusIdx = i;
+        if (parkIdx < 0 && s.meta.type == "景区") parkIdx = i;
+    }
+    CHECK(campusIdx >= 0);
+    CHECK(parkIdx >= 0);
+    if (campusIdx < 0 || parkIdx < 0) return;
+
+    // 每个场景的硬下限（210 个全部检查）
+    int badScenes = 0;
+    for (int i = 0; i < svc.sceneCount(); ++i) {
+        const SceneData& s = svc.scene(i);
+        if (s.graph.edgeCount() < 200 || s.areas.size() < 50 ||
+            s.meta.startNode < 0 || s.meta.startNode >= s.graph.nodeCount())
+            ++badScenes;
+    }
+    CHECK(badScenes == 0);
+
+    const SceneData& sc = svc.scene(campusIdx);
     CHECK(sc.pois.size() >= 80);
     CHECK(sc.graph.edgeCount() >= 200);   // 课程下限：每个场景不少于 200 条边
     CHECK(sc.areas.size() >= 50);
     CHECK(sc.meta.startNode >= 0 && sc.meta.startNode < sc.graph.nodeCount());
-    CHECK(svc.scene(1).graph.edgeCount() >= 200);
-    CHECK(svc.scene(1).areas.size() >= 50);
-    std::printf("  scene0: nodes=%d edges=%d pois=%d areas=%d\n", sc.graph.nodeCount(),
+    const SceneData& pk = svc.scene(parkIdx);
+    CHECK(pk.graph.edgeCount() >= 200);
+    CHECK(pk.areas.size() >= 50);
+    std::printf("  %d scenes; campus[%d]=%s nodes=%d edges=%d pois=%d areas=%d\n",
+                svc.sceneCount(), campusIdx, sc.meta.name.c_str(), sc.graph.nodeCount(),
                 sc.graph.edgeCount(), static_cast<int>(sc.pois.size()),
                 static_cast<int>(sc.areas.size()));
 
@@ -157,27 +181,33 @@ static void testData() {
     int reached = 0;
     for (const Poi& p : sc.pois) {
         if (p.nodeId < 0) continue;
-        const RouteResult r = svc.route(0, sc.meta.startNode, p.nodeId, 0);
+        const RouteResult r = svc.route(campusIdx, sc.meta.startNode, p.nodeId, 0);
         if (r.ok) ++reached;
     }
     CHECK(reached * 100 >= static_cast<int>(sc.pois.size()) * 85);
-    std::printf("  reachable pois: %d / %d\n", reached, static_cast<int>(sc.pois.size()));
+    std::printf("  reachable campus pois: %d / %d\n", reached,
+                static_cast<int>(sc.pois.size()));
 
     // 景区场景同样要求全部可达（startNode 换算成局部下标后才能做到）
-    const SceneData& pk = svc.scene(1);
     int reachedPark = 0;
     for (const Poi& p : pk.pois) {
         if (p.nodeId < 0) continue;
-        const RouteResult r = svc.route(1, pk.meta.startNode, p.nodeId, 0);
+        const RouteResult r = svc.route(parkIdx, pk.meta.startNode, p.nodeId, 0);
         if (r.ok) ++reachedPark;
     }
     CHECK(reachedPark * 100 >= static_cast<int>(pk.pois.size()) * 85);
-    std::printf("  reachable park pois: %d / %d\n", reachedPark,
+    std::printf("  reachable scenic pois: %d / %d\n", reachedPark,
                 static_cast<int>(pk.pois.size()));
 
+    // 至少一个校园场景能搜到“图书馆”（搜索索引冒烟测试）
     Vector<int> found;
-    svc.search(0, "图书馆", 0, 5, found);
-    CHECK(!found.empty());
+    bool sawLib = false;
+    for (int i = 0; i < svc.sceneCount() && !sawLib; ++i) {
+        if (svc.scene(i).meta.type != "校园") continue;
+        svc.search(i, "图书馆", 0, 5, found);
+        if (!found.empty()) sawLib = true;
+    }
+    CHECK(sawLib);
 }
 
 // ---------------------------------------------------------------- 索引层
@@ -268,18 +298,23 @@ static void testIndex() {
         return;
     }
 
-    // 用 POI 名字构造查询集：整名、前 1/2/3 个汉字、任意子串、类别名、多关键字、空查询
+    // 用 POI 名字构造查询集：整名、前缀、中段、类别名、多关键字、空查询
     const char* fixed[] = {"", "咖啡", "楼", "图书馆", "湖", "门", "洗手间", "食堂", "教学楼",
                            "食堂 楼", "颐和园", "zzz", "北邮", "学", "桥"};
-    Vector<std::string> queries;
-    for (const char* s : fixed) queries.push_back(std::string(s));
+
+    std::size_t totalMismatches = 0;
+    std::size_t totalQueries = 0;
+    bool sawCafe = false;
+    int checked = 0;
 
     for (int si = 0; si < svc.sceneCount(); ++si) {
         const SceneData& sc = svc.scene(si);
         SceneIndex idx;
         idx.build(sc);
 
-        // 从真实名字里取前缀与中段
+        // 每个场景重新构造查询集（不能跨场景累积）
+        Vector<std::string> queries;
+        for (const char* s : fixed) queries.push_back(std::string(s));
         for (std::size_t i = 0; i < sc.pois.size(); i += 7) {
             const std::string n = sc.pois[i].name;
             if (n.size() >= 3) queries.push_back(n.substr(0, 3));
@@ -310,17 +345,17 @@ static void testIndex() {
                         ++mismatches;
                         if (printed < 4) {
                             ++printed;
-                            std::printf("  MISMATCH scene=%d q='%s' cat=%d got=%zu want=%zu at i=%zu [%s]\n",
-                                        si, q.c_str(), cat, got.count(), want.count(), i,
-                                        sc.pois[i].name.c_str());
+                            std::printf("  MISMATCH scene=%d q='%s' cat=%d at i=%zu [%s]\n",
+                                        si, q.c_str(), cat, i, sc.pois[i].name.c_str());
                         }
                         break;
                     }
                 }
             }
         }
+        totalMismatches += mismatches;
+        totalQueries += queries.size() * 6;
         CHECK(mismatches == 0);
-        if (mismatches) std::printf("  scene %d index mismatches: %zu\n", si, mismatches);
 
         // 类别名查询（“咖啡”应命中“咖啡馆”类别，且类别内全部 POI 都在候选里）
         Bitmap got;
@@ -333,24 +368,36 @@ static void testIndex() {
             }
         }
         CHECK(cafeInGot == cafeInCat);
-        if (si == 0) CHECK(cafeInCat > 0);   // 校园有咖啡馆，景区没有
-        std::printf("  scene %d: 咖啡类 POI %d，候选命中 %d；%zu 组查询差异 %zu\n", si,
-                    cafeInCat, cafeInGot, queries.size() * 6, mismatches);
+        if (cafeInCat > 0) sawCafe = true;
+        ++checked;
     }
+    CHECK(sawCafe);
+    std::printf("  index: %d scenes, %zu query/category checks, %zu mismatches\n",
+                checked, totalQueries, totalMismatches);
 
-    // top-K 语义
+    // top-K 语义：找一个校园场景
+    int campusSi = -1;
+    for (int i = 0; i < svc.sceneCount(); ++i) {
+        if (svc.scene(i).meta.type == "校园") {
+            campusSi = i;
+            break;
+        }
+    }
+    CHECK(campusSi >= 0);
+    if (campusSi < 0) return;
+
     Vector<int> out;
-    svc.search(0, "咖啡", 0, 3, out);
+    svc.search(campusSi, "咖啡", 0, 3, out);
     CHECK(out.size() <= 3);
-    svc.search(0, "", 0, 10, out);
+    svc.search(campusSi, "", 0, 10, out);
     CHECK(out.size() == 10);
-    svc.search(0, "zzz", 0, 5, out);
+    svc.search(campusSi, "zzz", 0, 5, out);
     CHECK(out.empty());
     // 多关键字 AND：候选一定同时满足两个词
-    svc.search(0, "食堂 楼", 0, 50, out);
+    svc.search(campusSi, "食堂 楼", 0, 50, out);
     CHECK(!out.empty());
     for (int id : out) {
-        const Poi& p = svc.scene(0).pois[static_cast<std::size_t>(id)];
+        const Poi& p = svc.scene(campusSi).pois[static_cast<std::size_t>(id)];
         CHECK(norm(p.name).find("食堂") != std::string::npos ||
               std::string(categoryName(p.cat)).find("食堂") != std::string::npos);
     }
