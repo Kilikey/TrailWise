@@ -1,0 +1,15 @@
+build/
+dist/
+data_demo/
+tools/_cache/
+tools/__pycache__/
+**/__pycache__/
+*.user
+*.autosave
+.vs/
+.idea/
+*.obj
+*.o
+*.exe
+*.dll
+~$*

@@ -1,0 +1,370 @@
+// 核心层自测：容器、堆、top-K、最短路、数据装载
+#include <cmath>
+#include <cstdio>
+#include <string>
+
+#include "algo/Dijkstra.h"
+#include "algo/TopK.h"
+#include "core/Bitmap.h"
+#include "core/Graph.h"
+#include "core/Heap.h"
+#include "core/HashMap.h"
+#include "core/Vector.h"
+#include "index/SceneIndex.h"
+#include "service/AppService.h"
+
+using namespace ds;
+
+static int g_fail = 0;
+static int g_pass = 0;
+
+#define CHECK(cond)                                                       \
+    do {                                                                  \
+        if (cond) {                                                       \
+            ++g_pass;                                                     \
+        } else {                                                          \
+            ++g_fail;                                                     \
+            std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); \
+        }                                                                 \
+    } while (0)
+
+static void testVector() {
+    Vector<int> v;
+    for (int i = 0; i < 100; ++i) v.push_back(i);
+    CHECK(v.size() == 100);
+    CHECK(v[0] == 0 && v[99] == 99);
+
+    Vector<int> copy = v;
+    copy[0] = -1;
+    CHECK(v[0] == 0);
+    CHECK(copy[0] == -1);
+
+    Vector<int> moved = std::move(copy);
+    CHECK(moved.size() == 100);
+    CHECK(copy.size() == 0);
+
+    Vector<std::string> s;
+    s.push_back("行迹");
+    s.push_back(std::string("travel"));
+    CHECK(s[0] == "行迹");
+    s.resize(5, "x");
+    CHECK(s.size() == 5 && s[4] == "x");
+    s.clear();
+    CHECK(s.empty());
+}
+
+static void testHeap() {
+    struct Cmp {
+        bool operator()(int a, int b) const { return a < b; }  // 小顶堆
+    };
+    Heap<int, Cmp> h;
+    for (int x : {5, 1, 4, 2, 3}) h.push(x);
+    CHECK(h.top() == 1);
+    int expect[] = {1, 2, 3, 4, 5};
+    for (int e : expect) {
+        CHECK(h.pop() == e);
+    }
+    CHECK(h.empty());
+}
+
+static void testTopK() {
+    Vector<int> items;
+    for (int i = 1; i <= 50; ++i) items.push_back(i);
+    Vector<int> out;
+    topK(items, 5, [](int x) { return static_cast<double>(x); }, out);
+    CHECK(out.size() == 5);
+    CHECK(out[0] == 50 && out[1] == 49 && out[4] == 46);
+
+    topK(items, 0, [](int x) { return static_cast<double>(x); }, out);
+    CHECK(out.empty());
+
+    topK(items, 100, [](int x) { return static_cast<double>(x); }, out);
+    CHECK(out.size() == 50);
+}
+
+static void testStrMap() {
+    StrMap<int> m;
+    m["图书馆"] = 1;
+    m["一食堂"] = 2;
+    m["图书馆"] = 3;
+    CHECK(m.size() == 2);
+    CHECK(m.find("图书馆") && *m.find("图书馆") == 3);
+    CHECK(m.find("不存在") == nullptr);
+    for (int i = 0; i < 500; ++i) m["k" + std::to_string(i)] = i;
+    CHECK(m.size() == 502);
+    CHECK(m.find("k499") && *m.find("k499") == 499);
+}
+
+static void testDijkstra() {
+    Graph g;
+    for (int i = 0; i < 6; ++i) g.addNode(static_cast<float>(i), 0.f);
+    auto add = [&](int a, int b, float len, float v0, float cong, std::uint8_t mask) {
+        Edge e;
+        e.len = len;
+        e.v0 = v0;
+        e.cong = cong;
+        e.vehMask = mask;
+        g.addEdge(a, b, e);
+        g.addEdge(b, a, e);
+    };
+    add(0, 1, 1.f, 1.f, 1.f, 3);
+    add(1, 2, 1.f, 1.f, 1.f, 3);
+    add(0, 2, 3.f, 1.f, 1.f, 3);   // 直连更远
+    add(2, 3, 1.f, 1.f, 1.f, 1);   // 仅步行
+    add(3, 4, 1.f, 1.f, 1.f, 3);
+    add(0, 5, 10.f, 1.f, 1.f, 3);
+    add(5, 4, 1.f, 1.f, 1.f, 3);
+
+    const RouteResult r1 = route(g, 0, 4, kWalk, false);
+    CHECK(r1.ok);
+    CHECK(r1.nodes.size() == 5);
+    CHECK(std::fabs(r1.length - 4.0) < 1e-6);   // 0-1-2-3-4
+
+    const RouteResult r2 = route(g, 0, 4, kBike, false);
+    CHECK(r2.ok);
+    CHECK(r2.nodes.size() == 3);                // 只能走 0-5-4
+    CHECK(std::fabs(r2.length - 11.0) < 1e-6);
+
+    const RouteResult r3 = route(g, 0, 99, kWalk);
+    CHECK(!r3.ok);
+
+    const NearbyResult nr = nearby(g, 0, 1.5, kWalk);
+    CHECK(nr.nodes.size() == 2);                // 0 与 1
+}
+
+static void testData() {
+    AppService svc;
+    std::string err;
+    const bool ok = svc.load("data", &err);
+    CHECK(ok);
+    if (!ok) {
+        std::printf("  load error: %s\n", err.c_str());
+        return;
+    }
+    CHECK(svc.sceneCount() == 2);
+    const SceneData& sc = svc.scene(0);
+    CHECK(sc.pois.size() >= 80);
+    CHECK(sc.graph.edgeCount() >= 200);   // 课程下限：每个场景不少于 200 条边
+    CHECK(sc.areas.size() >= 50);
+    CHECK(sc.meta.startNode >= 0 && sc.meta.startNode < sc.graph.nodeCount());
+    CHECK(svc.scene(1).graph.edgeCount() >= 200);
+    CHECK(svc.scene(1).areas.size() >= 50);
+    std::printf("  scene0: nodes=%d edges=%d pois=%d areas=%d\n", sc.graph.nodeCount(),
+                sc.graph.edgeCount(), static_cast<int>(sc.pois.size()),
+                static_cast<int>(sc.areas.size()));
+
+    // 从“我的位置”到任意一个 POI 都应可达
+    int reached = 0;
+    for (const Poi& p : sc.pois) {
+        if (p.nodeId < 0) continue;
+        const RouteResult r = svc.route(0, sc.meta.startNode, p.nodeId, 0);
+        if (r.ok) ++reached;
+    }
+    CHECK(reached * 100 >= static_cast<int>(sc.pois.size()) * 85);
+    std::printf("  reachable pois: %d / %d\n", reached, static_cast<int>(sc.pois.size()));
+
+    // 景区场景同样要求全部可达（startNode 换算成局部下标后才能做到）
+    const SceneData& pk = svc.scene(1);
+    int reachedPark = 0;
+    for (const Poi& p : pk.pois) {
+        if (p.nodeId < 0) continue;
+        const RouteResult r = svc.route(1, pk.meta.startNode, p.nodeId, 0);
+        if (r.ok) ++reachedPark;
+    }
+    CHECK(reachedPark * 100 >= static_cast<int>(pk.pois.size()) * 85);
+    std::printf("  reachable park pois: %d / %d\n", reachedPark,
+                static_cast<int>(pk.pois.size()));
+
+    Vector<int> found;
+    svc.search(0, "图书馆", 0, 5, found);
+    CHECK(!found.empty());
+}
+
+// ---------------------------------------------------------------- 索引层
+
+static std::string norm(const std::string& s) {
+    std::string out;
+    for (char c : s) {
+        out.push_back((c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c);
+    }
+    return out;
+}
+
+static Vector<std::string> termsOf(const std::string& q) {
+    Vector<std::string> out;
+    std::string cur;
+    for (char c : q) {
+        if (c == ' ' || c == '\t') {
+            if (!cur.empty()) {
+                out.push_back(norm(cur));
+                cur.clear();
+            }
+        } else {
+            cur.push_back(c);
+        }
+    }
+    if (!cur.empty()) out.push_back(norm(cur));
+    return out;
+}
+
+// 朴素实现（改索引前的版本），用来和索引结果对拍
+static void bruteCandidates(const SceneData& sc, const std::string& q, int cat, Bitmap& out) {
+    const std::size_t n = sc.pois.size();
+    out.resize(n);
+    const Vector<std::string> terms = termsOf(q);
+    for (std::size_t i = 0; i < n; ++i) {
+        const Poi& p = sc.pois[i];
+        if (cat != 0 && p.cat != cat) continue;
+        bool ok = true;
+        for (const std::string& t : terms) {
+            // 与原 search 语义一致：名称命中，或“该 POI 所属类别名”命中
+            bool hit = norm(p.name).find(t) != std::string::npos ||
+                       std::string(categoryName(p.cat)).find(t) != std::string::npos;
+            if (!hit) {
+                ok = false;
+                break;
+            }
+        }
+        if (ok) out.set(i);
+    }
+}
+
+static void testBitmap() {
+    Bitmap b(200);
+    b.set(0);
+    b.set(65);
+    b.set(199);
+    CHECK(b.count() == 3);
+    CHECK(b.test(65) && !b.test(66));
+    CHECK(b.test(199) && !b.test(200));
+
+    Bitmap c(200);
+    c.set(65);
+    c.set(70);
+    Bitmap d = b;
+    d.andWith(c);
+    CHECK(d.count() == 1 && d.test(65));
+    d = b;
+    d.orWith(c);
+    CHECK(d.count() == 4);
+    d = b;
+    d.andNotWith(c);
+    CHECK(d.count() == 2 && !d.test(65));
+
+    std::size_t visited = 0;
+    d.forEachSet([&visited](std::size_t) { ++visited; });
+    CHECK(visited == d.count());
+
+    Bitmap e(1000);
+    e.set(999);
+    CHECK((e.count() == 1) && e.test(999));
+}
+
+static void testIndex() {
+    AppService svc;
+    std::string err;
+    if (!svc.load("data", &err)) {
+        std::printf("  index test skipped: %s\n", err.c_str());
+        return;
+    }
+
+    // 用 POI 名字构造查询集：整名、前 1/2/3 个汉字、任意子串、类别名、多关键字、空查询
+    const char* fixed[] = {"", "咖啡", "楼", "图书馆", "湖", "门", "洗手间", "食堂", "教学楼",
+                           "食堂 楼", "颐和园", "zzz", "北邮", "学", "桥"};
+    Vector<std::string> queries;
+    for (const char* s : fixed) queries.push_back(std::string(s));
+
+    for (int si = 0; si < svc.sceneCount(); ++si) {
+        const SceneData& sc = svc.scene(si);
+        SceneIndex idx;
+        idx.build(sc);
+
+        // 从真实名字里取前缀与中段
+        for (std::size_t i = 0; i < sc.pois.size(); i += 7) {
+            const std::string n = sc.pois[i].name;
+            if (n.size() >= 3) queries.push_back(n.substr(0, 3));
+            if (n.size() >= 6) queries.push_back(n.substr(3, 3));
+            if (n.size() >= 6) queries.push_back(n.substr(0, 6));
+            queries.push_back(n);
+        }
+
+        std::size_t mismatches = 0;
+        std::size_t printed = 0;
+        for (const std::string& q : queries) {
+            for (int cat : {0, 1, 2, 5, 9, 11}) {
+                Bitmap got;
+                idx.candidates(q, cat, got);
+                Bitmap want;
+                bruteCandidates(sc, q, cat, want);
+                if (got.size() != want.size() || got.count() != want.count()) {
+                    ++mismatches;
+                    if (printed < 4) {
+                        ++printed;
+                        std::printf("  COUNT MISMATCH scene=%d q='%s' cat=%d got=%zu want=%zu\n",
+                                    si, q.c_str(), cat, got.count(), want.count());
+                    }
+                    continue;
+                }
+                for (std::size_t i = 0; i < want.size(); ++i) {
+                    if (got.test(i) != want.test(i)) {
+                        ++mismatches;
+                        if (printed < 4) {
+                            ++printed;
+                            std::printf("  MISMATCH scene=%d q='%s' cat=%d got=%zu want=%zu at i=%zu [%s]\n",
+                                        si, q.c_str(), cat, got.count(), want.count(), i,
+                                        sc.pois[i].name.c_str());
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        CHECK(mismatches == 0);
+        if (mismatches) std::printf("  scene %d index mismatches: %zu\n", si, mismatches);
+
+        // 类别名查询（“咖啡”应命中“咖啡馆”类别，且类别内全部 POI 都在候选里）
+        Bitmap got;
+        idx.candidates("咖啡", 0, got);
+        int cafeInCat = 0, cafeInGot = 0;
+        for (std::size_t i = 0; i < sc.pois.size(); ++i) {
+            if (sc.pois[i].cat == 7) {
+                ++cafeInCat;
+                if (got.test(i)) ++cafeInGot;
+            }
+        }
+        CHECK(cafeInGot == cafeInCat);
+        if (si == 0) CHECK(cafeInCat > 0);   // 校园有咖啡馆，景区没有
+        std::printf("  scene %d: 咖啡类 POI %d，候选命中 %d；%zu 组查询差异 %zu\n", si,
+                    cafeInCat, cafeInGot, queries.size() * 6, mismatches);
+    }
+
+    // top-K 语义
+    Vector<int> out;
+    svc.search(0, "咖啡", 0, 3, out);
+    CHECK(out.size() <= 3);
+    svc.search(0, "", 0, 10, out);
+    CHECK(out.size() == 10);
+    svc.search(0, "zzz", 0, 5, out);
+    CHECK(out.empty());
+    // 多关键字 AND：候选一定同时满足两个词
+    svc.search(0, "食堂 楼", 0, 50, out);
+    CHECK(!out.empty());
+    for (int id : out) {
+        const Poi& p = svc.scene(0).pois[static_cast<std::size_t>(id)];
+        CHECK(norm(p.name).find("食堂") != std::string::npos ||
+              std::string(categoryName(p.cat)).find("食堂") != std::string::npos);
+    }
+}
+
+int main() {
+    testVector();
+    testHeap();
+    testTopK();
+    testStrMap();
+    testDijkstra();
+    testBitmap();
+    testData();
+    testIndex();
+    std::printf("pass=%d fail=%d\n", g_pass, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}

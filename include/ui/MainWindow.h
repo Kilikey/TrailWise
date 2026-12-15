@@ -1,0 +1,106 @@
+// 主窗口：全屏地图 + 悬浮卡片式交互（搜索 / 推荐 / 路径 / 日记入口预留）
+#pragma once
+
+#include <QMainWindow>
+#include <QVector>
+
+#include "service/AppService.h"
+
+class QLabel;
+class QPushButton;
+class QVBoxLayout;
+class QTimer;
+
+namespace ui {
+
+class Card;
+class ChipButton;
+class IconButton;
+class MapCanvas;
+class SearchBox;
+class SwitchRow;
+
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+    explicit MainWindow(QWidget* parent = nullptr);
+
+    bool loadData(const QString& dir);
+    void switchScene(int index);
+    void runDemo();  // 选中一个 POI 并规划路线（用于截图 / 演示）
+    void setSearchText(const QString& text);
+    void setModeForDemo(int mode);
+    void openLayersForDemo();
+    void openSceneMenuForDemo();
+
+protected:
+    void resizeEvent(QResizeEvent*) override;
+
+private:
+    void buildUi();
+    void relayout();
+    void applyScene(int index);
+
+    void onSearchChanged(const QString& text);
+    void clearPanel();
+    void showPanelTitle(const QString& title);
+    void addResultRow(const QString& title, const QString& meta, const QColor& dot, int poiIndex);
+    void hidePanel();
+
+    void onFilterClicked(int cat);
+    void selectPoi(int index);
+    void hideDetail();
+    void requestRoute(int poiIndex);
+    void applyMode(int mode);
+    void clearRoute();
+
+    void showSceneMenu();
+    void showLayersPanel();
+    void hidePopovers();
+    void showToast(const QString& text);
+
+    ds::AppService svc_;
+
+    int sceneIdx_ = -1;
+    int selectedPoi_ = -1;
+    int routePoi_ = -1;
+    int mode_ = 0;
+    int filterCat_ = 0;
+    bool navigating_ = false;
+
+    QWidget* host_ = nullptr;
+    MapCanvas* canvas_ = nullptr;
+
+    Card* brand_ = nullptr;
+    ChipButton* sceneBtn_ = nullptr;
+    SearchBox* search_ = nullptr;
+    QVector<ChipButton*> chips_;
+    QVector<int> chipCats_;
+
+    Card* panel_ = nullptr;
+    QVBoxLayout* panelLay_ = nullptr;
+
+    Card* detail_ = nullptr;
+    QLabel* detailName_ = nullptr;
+    QLabel* detailMeta_ = nullptr;
+    QLabel* detailDist_ = nullptr;
+
+    Card* routeCard_ = nullptr;
+    QLabel* routeStat_ = nullptr;
+    QLabel* routeSub_ = nullptr;
+    QPushButton* modeBtns_[3] = {nullptr, nullptr, nullptr};
+
+    IconButton* btnLayers_ = nullptr;
+    IconButton* btnLocate_ = nullptr;
+    IconButton* btnZoomIn_ = nullptr;
+    IconButton* btnZoomOut_ = nullptr;
+
+    Card* layersPanel_ = nullptr;
+    Card* scenePanel_ = nullptr;
+    QVBoxLayout* sceneLay_ = nullptr;
+
+    QLabel* toast_ = nullptr;
+    QTimer* toastTimer_ = nullptr;
+};
+
+}  // namespace ui

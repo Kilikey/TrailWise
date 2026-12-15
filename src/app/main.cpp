@@ -1,0 +1,71 @@
+#include <QApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QFont>
+#include <QStringList>
+#include <QTimer>
+
+#include "ui/MainWindow.h"
+
+namespace {
+
+// 数据目录：优先 exe 同级 data/，其次源码根目录（开发时从 build/ 运行）
+QString findDataDir() {
+    const QString base = QCoreApplication::applicationDirPath();
+    const QStringList candidates = {
+        base + "/data",
+        base + "/../data",
+        base + "/../../data",
+    };
+    for (const QString& c : candidates) {
+        if (QDir(c).exists() && QFileInfo::exists(c + "/scenes.csv")) return QDir(c).absolutePath();
+    }
+    return base + "/data";
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    QApplication app(argc, argv);
+    QFont font(QStringLiteral("Microsoft YaHei UI"), 10);
+    app.setFont(font);
+    app.setApplicationName(QStringLiteral("行迹"));
+    app.setApplicationDisplayName(QStringLiteral("行迹 · 个性化旅游系统"));
+
+    ui::MainWindow window;
+    window.loadData(findDataDir());
+    window.show();
+
+    // 调试/文档用：--shot <png> [--demo] [--scene N]
+    const QStringList args = app.arguments();
+    const int sceneIdx = args.indexOf("--scene");
+    if (sceneIdx >= 0 && sceneIdx + 1 < args.size()) {
+        bool ok = false;
+        const int n = args.at(sceneIdx + 1).toInt(&ok);
+        if (ok && n >= 1) window.switchScene(n - 1);
+    }
+    const int shotIdx = args.indexOf("--shot");
+    if (shotIdx >= 0 && shotIdx + 1 < args.size()) {
+        const QString path = args.at(shotIdx + 1);
+        const bool demo = args.contains("--demo");
+        const int modeIdx = args.indexOf("--mode");
+        const int mode = (modeIdx >= 0 && modeIdx + 1 < args.size()) ? args.at(modeIdx + 1).toInt() : -1;
+        const int searchIdx = args.indexOf("--search");
+        const QString search = (searchIdx >= 0 && searchIdx + 1 < args.size()) ? args.at(searchIdx + 1) : QString();
+        const bool layers = args.contains("--layers");
+        const bool sceneMenu = args.contains("--scene-menu");
+        QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu]() {
+            if (demo) window.runDemo();
+            if (mode >= 0) window.setModeForDemo(mode);
+            if (!search.isEmpty()) window.setSearchText(search);
+            if (layers) window.openLayersForDemo();
+            if (sceneMenu) window.openSceneMenuForDemo();
+            QTimer::singleShot(500, &window, [&window, path]() {
+                window.grab().save(path);
+                QCoreApplication::quit();
+            });
+        });
+    }
+
+    return app.exec();
+}

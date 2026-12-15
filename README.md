@@ -1,0 +1,192 @@
+# 行迹 · 个性化旅游系统（Qt 6 模板 v0.2）
+
+《数据结构》大作业的工程骨架。目标是把**计划书里的分层与数据格式先落地**，让三个人从第一周就能并行：
+界面长成高德 / 腾讯地图那种「浅色底图 + 白卡片 + 蓝色主色」的克制样子，底层是自己写的容器、图和最短路，
+没有一行 Qt 代码混进算法层。
+
+> 当前状态：可运行。场景数据已换成 **OpenStreetMap 真实数据**（北邮西土城校区、颐和园）：
+> 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
+> 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
+>
+> **团队协作**（仓库地址、分支约定、三人分工、210 个场景怎么拆）见 [docs/TEAM.md](docs/TEAM.md)；
+> 数据是否达标用 `python tools/check_scenes.py` 检查。
+
+## 先看效果
+
+| 校园（选中 + 路线） | 景区（颐和园） |
+| --- | --- |
+| ![校园](docs/shot_scene1.png) | ![景区](docs/shot_scene2.png) |
+| ![搜索](docs/shot_search.png) | ![图层](docs/shot_layers.png) |
+
+## 构建
+
+环境：Qt 6.11.1（mingw_64）+ MinGW-w64 GCC 13.1 + CMake 3.30 + Ninja，装在 `D:\Qtc`。
+
+**一、Qt Creator（推荐）**
+1. 打开 `D:\dev\travel\CMakeLists.txt`（见下面「中文路径的坑」，请打开 junction 路径，不要直接打开中文目录）。
+2. Kit 选 **MinGW 13.1.0 64-bit**（这台机器上 Qt 只有 mingw_64 套件，没有 MSVC 套件）。
+3. 配置后直接 Run，可执行文件在 `build/travel.exe`。
+
+**二、命令行**
+
+```powershell
+$env:PATH = "D:\Qtc\Tools\mingw1310_64\bin;D:\Qtc\Tools\Ninja;D:\Qtc\Tools\CMake_64\bin;D:\Qtc\6.11.1\mingw_64\bin;" + $env:PATH
+cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Release `
+      -DCMAKE_PREFIX_PATH=D:/Qtc/6.11.1/mingw_64 `
+      -DCMAKE_CXX_COMPILER=D:/Qtc/Tools/mingw1310_64/bin/g++.exe
+cmake --build D:/dev/travel/build -j 8
+.\build\test_core.exe        # 核心层 62 项断言（含索引对拍）
+.\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
+```
+
+**中文路径的坑（必读）**
+
+`moc` 在这台机器上**无法把输出写到含中文的路径**（会报 `Cannot create ... Error: No such file or directory`）。
+源码目录 `数据结构\数据结构大作业-工程` 带中文，所以建了一个 ASCII junction：
+
+```powershell
+New-Item -ItemType Junction -Path D:\dev\travel -Target "D:\Backup\Documents\File\Homework\数据结构\数据结构大作业-工程"
+```
+
+之后一律用 `D:\dev\travel` 访问，源码实际位置不变。换机器时重建一次这个 junction 即可。
+
+**三、直接运行（不装开发环境）**
+
+`dist/` 是用 `windeployqt` 打包好的 35 MB 分发目录，双击 `dist/travel.exe` 即可，
+不需要 Qt 在 PATH 里（已在干净 PATH 下验证过）。重新打包：
+
+```powershell
+windeployqt --release --no-translations --no-opengl-sw --dir dist dist\travel.exe
+```
+
+> 注意 `--no-compiler-runtime` 别加，否则会缺 `libgcc_s_seh-1.dll` 等运行库，双击闪退。
+
+## 目录结构
+
+```
+travel/
+├── CMakeLists.txt              三个目标：ds_core（静态库）、travel（界面）、test_core（测试）
+├── include/
+│   ├── core/                   自研容器与图：Vector / Heap / HashMap / Graph / Bitmap
+│   ├── algo/                   TopK（小顶堆）/ Dijkstra（含截断）
+│   ├── index/                  SceneIndex：名称哈希 / 前缀 Trie / bigram 倒排 / 类别位图
+│   ├── store/                  DataStore：CSV -> 场景数据
+│   ├── service/                AppService：搜索 / 路线 / 周边
+│   └── ui/                     Theme（配色）/ Icons / Widgets / MapCanvas / MainWindow
+├── src/                        与 include 一一对应的实现
+├── data/                       真实 OSM 数据转换出的 CSV
+├── tools/fetch_osm.py          从 OpenStreetMap 抓两个场景并转成 CSV（当前数据来源）
+├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
+├── tests/test_core.cpp         核心层断言（当前 62 项，含索引与朴素实现对拍）
+└── docs/                       截图、决策记录
+```
+
+分层依赖（**只允许向下**，core/algo/index 里不出现 Qt）：
+
+```
+ui  →  service  →  algo  →  core
+                   ↕
+                 store（只被 service 调用）
+```
+
+现在 alog 只用到了 core；`index/` 目录留到索引族（哈希 / Trie / 倒排）上场时再建。
+
+## 已经实现的
+
+**底层**
+- `ds::Vector<T>`：连续内存、1.5 倍扩容、拷贝/移动语义（core 层不用 std::vector）
+- `ds::Heap<T,Cmp>`：二叉堆，支撑 top-K 与 Dijkstra（懒惰删除）
+- `ds::StrMap<V>`：链式哈希，FNV-1a，负载因子 0.75，用于名称索引
+- `ds::Bitmap`：64 位字数组，AND / OR / 差集 / 计数 / 遍历置位；类别过滤与关键字求交
+- `ds::Graph`：head/next/to 三数组的邻接表，边带 `vehMask`（步行/自行车/电瓶车）、`cong` 拥挤度、`roadType`
+- `ds::topK`：**小顶堆只维护 K 个**，不做全排序（计划书 5.1）
+- `ds::route`：Dijkstra，支持交通方式掩码、距离/时间两种权重、`maxDist` 截断
+- `ds::SceneIndex`（**新**）：名称哈希（完全匹配）、UTF-8 前缀 Trie、名称字节 bigram 倒排（子串检索）、
+  类别位图；多关键字空格分隔按 AND 求交；候选集上再做 top-K。**查询不再扫描全表**
+- `AppService`：名称/类别/关键字搜索、周边设施（截断 Dijkstra + 距离堆）、三种方式的路线
+
+**界面**（自绘，无第三方 UI 库）
+- 全屏地图画布：拖拽平移、滚轮缩放（以光标为锚点）、平滑缩放动画、点选/悬停
+- 底图：真实建筑轮廓（OSM 多边形）/ 绿地 / 水面 / 校园面域 / 步行广场 / 白色道路（含描边）、蓝色路线（白描边）
+- POI：类别配色圆点、**真实楼宇轮廓 + 名称**（放得下才画，自动避让）、选中水滴针、悬停放大
+- 顶部：品牌 + 场景切换、搜索框（实时结果列表）、7 个类别 chip
+- 左下：POI 详情卡（评分/热度/步行距离）+「到这里」「周边」
+- 底部：路线卡（步行/自行车/电瓶车切换、里程、时间、开始导航）；出路线时自动把整条线框进视口
+- 右侧：图层（4 个开关）、定位、放大、缩小；左下比例尺；右下 OSM 署名
+
+**交互**：点击 POI 或搜索结果 → 详情卡；「到这里」→ 出路线；「周边」→ 300 米内设施按图距离排序；
+类别 chip 过滤；场景切换；Esc/点击空白处收起弹层（弹层在点击地图时收起）。
+
+**调试开关**（做文档截图用，不影响正常使用）
+
+```powershell
+.\build\travel.exe --shot out.png --demo            # 选中“最远建筑”并画路线
+.\build\travel.exe --shot out.png --demo --mode 1   # 自行车（0 步行 / 1 自行车 / 2 电瓶车）
+.\build\travel.exe --shot out.png --search 咖啡      # 搜索下拉
+.\build\travel.exe --shot out.png --layers          # 图层面板
+.\build\travel.exe --shot out.png --scene 2 --demo  # 切到景区
+```
+
+## 数据格式（`data/*.csv`，UTF-8）
+
+| 文件 | 列 |
+| --- | --- |
+| `scenes.csv` | `id,name,type,startNode,heat,rating,viewMinX,viewMinY,viewMaxX,viewMaxY`（后 4 列是初始视野） |
+| `nodes.csv` | `id,sceneId,x,y,kind`（全局节点 id；`startNode` 也是全局 id，装载时换算成场景内下标） |
+| `edges.csv` | `sceneId,from,to,len,v0,cong,vehMask,roadType`（双向道路写两条有向边） |
+| `poi.csv` | `id,sceneId,name,cat,x,y,heat,rating,tags,nodeId,w,h` |
+| `footprints.csv` | `poiId,x1,y1,x2,y2,…`（真实建筑轮廓，一个 POI 一行） |
+| `areas.csv` | `sceneId,kind,x1,y1,x2,y2,…`（1 绿地 2 水面 3 运动场 4 普通楼宇 5 校园/园区 6 步行广场） |
+
+`cat` 分类号：1 景点 / 2 教学楼 / 3 办公楼 / 4 宿舍楼 / 5 食堂 / 6 超市 / 7 咖啡 / 8 洗手间 / 9 图书馆 /
+10 运动场 / 11 校门 / 12 快递 / 13 停车点 / 14 医务室 / 15 打印店 / 16 游客服务 / 17 乘车点 / 18 码头 /
+19 银行 / 20 住宿 / 21 加油站 / 22 邮局。
+
+**真实数据来源**：`tools/fetch_osm.py` 用 Overpass API 抓 bbox 内的 OSM 要素，转成本地米制坐标（等距圆柱投影，以场景中心为原点，`y` 向下）。
+当前两个场景：
+
+| 场景 | 节点 | 有向边 | POI | 面域 | 建筑轮廓 |
+| --- | --- | --- | --- | --- | --- |
+| 北邮西土城校区 | 1115 | 2394 | 143 | 156 | 88 |
+| 颐和园 | 2885 | 5898 | 80 | 301 | 49 |
+
+抓取要点（踩过的坑都写进脚本注释和 `docs/decision-log.md`）：
+- Overpass 要用 `out geom;`（不是 `out geom tags;`，后者不返回 way 的 `nodes`，会把路网全部丢掉）。
+- 同一个 OSM 节点被多条路共享才构成路口；简化时**必须保留共享节点**，否则拓扑被切断。现在不简化，节点数也完全可接受。
+- 起点/POI 的 `nearest_node` 可能落在孤立的小连通分量上（园外绿道与园内步道在 OSM 里未必相连），
+  因此统一**吸附到“包含 POI 最多的主连通分量”**。
+- 同名且相距 60m 内的 POI 去重（OSM 里同一设施常同时有 node 和 way）。
+
+## UI 设计语言（抄高德/腾讯地图的三条原则）
+
+1. **地图永远是主角**：卡片只浮在四角，不占满屏；底图饱和度压到最低（`#F4F6F9` 底 + 白路 + 浅灰楼宇）。
+2. **一种主色**：`#1677FF` 只用于「选中、路线、主按钮、开关打开」，其他全是中性灰阶。
+3. **层次靠阴影和圆角**：卡片 16px 圆角、1px `#E5E8EF` 描边、`blur 28 / dy 8 / alpha 34` 的柔和投影；
+   按钮 44px 圆形、chip 32px 胶囊。
+
+| Token | 值 | 用途 |
+| --- | --- | --- |
+| `accent` | `#1677FF` | 路线、选中、主按钮 |
+| `ink` / `ink2` / `muted` | `#1D2129` / `#4E5969` / `#86909C` | 正文 / 次要 / 辅助 |
+| `line` | `#E5E8EF` | 描边 |
+| `canvas` | `#F4F6F9` | 地图底色 |
+| 字体 | Microsoft YaHei UI | 正文 13px，标题 15–20px，小字 11–12px |
+
+## 已知问题 / 下一步（按计划书里程碑）
+
+已经踩过并修掉的坑记在 `docs/decision-log.md`，其中两条值得后来人注意：
+
+1. `moc` 输出路径不能带中文（见上）。
+2. 场景的 `startNode` 在 CSV 里是全局节点 id，装载时必须换算成场景内的局部下标，否则会“看起来能用、景区里不可达”。
+3. `readLines` 复用缓冲区前必须 `clear()`，否则上一个 CSV 的行会被当成下一个 CSV 的内容解析。
+
+下一步按计划书顺序：
+
+- [ ] 再抓 3~5 个真实场景，凑够 210 个场景（模板复用 / 参数化实例化，见计划书 4.5）
+- [ ] 把 `topK` / 搜索 / 索引换成正式版：Trie 前缀、类别位图、热度惰性堆（`index/` 目录）
+- [ ] 时变拥挤度（96 时间片）与多交通状态扩展（当前路线已分方式，但时间片未接入）
+- [ ] 多点闭环（Held-Karp + 2-opt + gap）
+- [ ] 日记模块（编辑器、哈希精确查找、bigram 倒排、Huffman 压缩）
+- [ ] AIGC 接口与本地兜底
+- [ ] 登录 / 多用户
+- [ ] 11 组对比实验（`tests/bench`）
