@@ -10,6 +10,7 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 class QComboBox;
+class QListWidget;
 class QScrollArea;
 class QVBoxLayout;
 class QTimer;
@@ -43,6 +44,7 @@ public:
     void openRecommendForDemo();
     void openLoginForDemo(bool startRegister = false);
     void loginUserForDemo(int oneBased);
+    void openTourForDemo(const QVector<int>& pois = {});
 
 protected:
     void resizeEvent(QResizeEvent*) override;
@@ -68,6 +70,14 @@ private:
     void requestRoute(int poiIndex);
     void applyMode(int mode);
     void clearRoute();
+    void setTourMode(bool on);
+    void toggleTourTarget(int poiIndex);
+    void syncTourTargetsFromList();
+    void rebuildTourList();
+    void updateTourHint();
+    void removeSelectedTourTarget();
+    void clearTourPlan();
+    void planTour();
 
     void showSceneMenu();
     void fillSceneMenu();
@@ -84,6 +94,8 @@ private:
     int filterCat_ = 0;
     int currentUser_ = -1;
     bool navigating_ = false;
+    bool tourMode_ = false;
+    static constexpr int kMaxTourTargets = 8;
 
     QWidget* host_ = nullptr;
     MapCanvas* canvas_ = nullptr;
@@ -97,6 +109,7 @@ private:
     int searchSort_ = 0;
     ChipButton* recommendBtn_ = nullptr;
     int recMask_ = -1;
+    ChipButton* tourBtn_ = nullptr;
     ChipButton* userBtn_ = nullptr;
 
     Card* panel_ = nullptr;
@@ -114,6 +127,15 @@ private:
     QComboBox* departBox_ = nullptr;
     int departSlice_ = 32;  // 默认 08:00 出发
     QPushButton* modeBtns_[4] = {nullptr, nullptr, nullptr, nullptr};
+
+    Card* tourCard_ = nullptr;
+    QListWidget* tourList_ = nullptr;
+    QLabel* tourHint_ = nullptr;
+    QLabel* tourResult_ = nullptr;
+    QComboBox* tourModeBox_ = nullptr;
+    QComboBox* tourDepartBox_ = nullptr;
+    QComboBox* tourAlgoBox_ = nullptr;
+    ds::Vector<int> tourTargets_;
 
     IconButton* btnLayers_ = nullptr;
     IconButton* btnLocate_ = nullptr;

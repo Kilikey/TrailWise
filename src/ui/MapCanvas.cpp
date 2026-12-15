@@ -58,6 +58,7 @@ void MapCanvas::setScene(const ds::SceneData* scene) {
     hoverPoi_ = -1;
     routeNodes_.clear();
     routeModes_.clear();
+    tourTargets_.clear();
     needFit_ = true;
     userZoomed_ = false;
     update();
@@ -87,13 +88,18 @@ void MapCanvas::setRoute(const ds::Vector<int>& nodes,
     update();
 }
 
+void MapCanvas::setTourTargets(const ds::Vector<int>& poiIndices) {
+    tourTargets_ = poiIndices;
+    update();
+}
+
 void MapCanvas::clearRoute() {
     routeNodes_.clear();
     routeModes_.clear();
     update();
 }
 
-void MapCanvas::focusRoute(const ds::Vector<int>& nodes) {
+void MapCanvas::focusRoute(const ds::Vector<int>& nodes, double bottomReserve) {
     if (!scene_ || nodes.size() < 2) return;
     const ds::Graph& g = scene_->graph;
 
@@ -110,7 +116,7 @@ void MapCanvas::focusRoute(const ds::Vector<int>& nodes) {
     const double bw = qMax(80.0, (maxx - minx) * 1.25);
     const double bh = qMax(80.0, (maxy - miny) * 1.25);
     const double availW = width() - 140.0;
-    const double availH = height() - 60.0 - 250.0;   // 底部预留路线卡
+    const double availH = height() - 60.0 - bottomReserve;   // 底部预留卡片
     const double s = qBound(fitScale_ * 0.72, qMin(availW / bw, availH / bh), fitScale_ * 1.9);
 
     const QPointF rc((minx + maxx) / 2.0, (miny + maxy) / 2.0);
@@ -350,6 +356,7 @@ void MapCanvas::paintEvent(QPaintEvent*) {
     drawBuildings(p);
     drawRoute(p);
     drawMarkers(p);
+    drawTourTargets(p);
     drawMe(p);
     if (showLabels_) drawLabels(p);
     drawSelection(p);
@@ -495,6 +502,28 @@ void MapCanvas::drawMe(QPainter& p) const {
     p.drawEllipse(c, 9.5, 9.5);
     p.setBrush(theme::accent());
     p.drawEllipse(c, 6.5, 6.5);
+}
+
+void MapCanvas::drawTourTargets(QPainter& p) const {
+    if (!scene_ || tourTargets_.empty()) return;
+    for (std::size_t i = 0; i < tourTargets_.size(); ++i) {
+        const int idx = tourTargets_[i];
+        if (idx < 0 || idx >= static_cast<int>(scene_->pois.size())) continue;
+        const ds::Poi& poi = scene_->pois[static_cast<std::size_t>(idx)];
+        const QPointF c = toScreen(poi.x, poi.y);
+        if (!QRectF(rect()).adjusted(-24, -24, 24, 24).contains(c)) continue;
+        const double r = 11.0;
+        p.setPen(QPen(QColor(255, 255, 255, 245), 2.6));
+        p.setBrush(theme::accent());
+        p.drawEllipse(c, r, r);
+        QFont f = p.font();
+        f.setPixelSize(12);
+        f.setBold(true);
+        p.setFont(f);
+        p.setPen(Qt::white);
+        p.drawText(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r), Qt::AlignCenter,
+                   QString::number(static_cast<int>(i) + 1));
+    }
 }
 
 void MapCanvas::drawRoute(QPainter& p) const {

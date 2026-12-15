@@ -2,17 +2,23 @@
 
 #include <cmath>
 
+#include <QAbstractItemView>
+#include <QAbstractItemModel>
 #include <QComboBox>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
+#include <QListWidgetItem>
+#include <QModelIndex>
 #include <QLocale>
 #include <QPushButton>
 #include <QResizeEvent>
 #include <QScrollArea>
 #include <QTimer>
+#include <QVariant>
 #include <QVBoxLayout>
 #include "ui/LoginDialog.h"
 #include "ui/MapCanvas.h"
@@ -178,6 +184,14 @@ void MainWindow::buildUi() {
     applyShadow(recommendBtn_, 16, 4, 20);
     connect(recommendBtn_, &QAbstractButton::clicked, this, [this] { showRecommend(); });
 
+    // ---- 多点闭环入口（F8）
+    tourBtn_ = new ChipButton(QStringLiteral("多点"), host_);
+    tourBtn_->setCheckable(true);
+    tourBtn_->setFixedHeight(32);
+    tourBtn_->setToolTip(QStringLiteral("多点闭环：在图上多选目标并规划 TSP 闭环"));
+    applyShadow(tourBtn_, 16, 4, 20);
+    connect(tourBtn_, &QAbstractButton::clicked, this, [this] { setTourMode(tourBtn_->isChecked()); });
+
     // ---- 搜索结果 / 周边设施面板
     panel_ = new Card(host_);
     panel_->setFixedWidth(440);
@@ -338,6 +352,145 @@ void MainWindow::buildUi() {
     routeCard_->hide();
     routeCard_->adjustSize();
 
+    // ---- 多点闭环卡（F8）
+    tourCard_ = new Card(host_);
+    tourCard_->setFixedWidth(560);
+    auto* tl = new QVBoxLayout(tourCard_);
+    tl->setContentsMargins(18, 12, 14, 14);
+    tl->setSpacing(8);
+
+    auto* tTop = new QHBoxLayout();
+    tTop->addWidget(makeLabel(QStringLiteral("多点闭环"), 13, theme::muted()));
+    tTop->addStretch();
+    auto* tClose = new IconButton(Icon::Close, tourCard_);
+    tClose->setFixedSize(26, 26);
+    tClose->setStyleSheet("background:transparent;border:none;");
+    tClose->setGraphicsEffect(nullptr);
+    connect(tClose, &QAbstractButton::clicked, this, [this] { setTourMode(false); });
+    tTop->addWidget(tClose);
+    tl->addLayout(tTop);
+
+    tourHint_ = makeLabel(QString(), 12, theme::muted());
+    tourHint_->setWordWrap(true);
+    tl->addWidget(tourHint_);
+
+    tourList_ = new QListWidget(tourCard_);
+    tourList_->setFixedHeight(144);
+    tourList_->setSelectionMode(QAbstractItemView::SingleSelection);
+    tourList_->setDragDropMode(QAbstractItemView::InternalMove);
+    tourList_->setDefaultDropAction(Qt::MoveAction);
+    tourList_->setDragEnabled(true);
+    tourList_->setAcceptDrops(true);
+    tourList_->setDropIndicatorShown(true);
+    tourList_->setWordWrap(true);
+    tourList_->setStyleSheet(
+        "QListWidget{background:#FFFFFF;border:1px solid #E5E8EF;border-radius:9px;"
+        "padding:4px;font-size:13px;color:#1D2129;}"
+        "QListWidget::item{padding:6px 8px;border-radius:6px;}"
+        "QListWidget::item:hover{background:#F5F8FD;}"
+        "QListWidget::item:selected{background:#E8F1FF;color:#1677FF;}");
+    connect(tourList_, &QListWidget::itemDoubleClicked, this,
+            [this](QListWidgetItem* item) {
+                if (!item) return;
+                tourList_->setCurrentItem(item);
+                removeSelectedTourTarget();
+            });
+    connect(tourList_->model(), &QAbstractItemModel::rowsMoved, this,
+            [this](const QModelIndex&, int, int, const QModelIndex&, int) {
+                syncTourTargetsFromList();
+                clearTourPlan();
+                if (canvas_) canvas_->setTourTargets(tourTargets_);
+                updateTourHint();
+                tourCard_->adjustSize();
+                relayout();
+            });
+    tl->addWidget(tourList_);
+
+    const char* kComboQss =
+        "QComboBox{background:#F5F7FA;border:1px solid #E5E8EF;border-radius:8px;"
+        "padding:2px 8px;font-size:12px;color:#1D2129;}"
+        "QComboBox::drop-down{border:none;}"
+        "QComboBox QAbstractItemView{background:#FFFFFF;selection-background-color:#E8F1FF;}";
+
+    auto* tRow1 = new QHBoxLayout();
+    tRow1->setSpacing(6);
+    tRow1->addWidget(makeLabel(QStringLiteral("算法"), 12, theme::muted()));
+    tourAlgoBox_ = new QComboBox(tourCard_);
+    tourAlgoBox_->addItem(QStringLiteral("自动（按规模）"));
+    tourAlgoBox_->addItem(QStringLiteral("全排列（≤8）"));
+    tourAlgoBox_->addItem(QStringLiteral("Held-Karp（≤14）"));
+    tourAlgoBox_->addItem(QStringLiteral("分支限界（≤18）"));
+    tourAlgoBox_->addItem(QStringLiteral("最近邻+2-opt"));
+    tourAlgoBox_->setFixedHeight(30);
+    tourAlgoBox_->setStyleSheet(kComboQss);
+    tRow1->addWidget(tourAlgoBox_, 1);
+    tRow1->addWidget(makeLabel(QStringLiteral("方式"), 12, theme::muted()));
+    tourModeBox_ = new QComboBox(tourCard_);
+    const char* kTourModes[] = {"步行", "自行车", "电瓶车", "混合"};
+    for (int i = 0; i < 4; ++i) tourModeBox_->addItem(QString::fromUtf8(kTourModes[i]));
+    tourModeBox_->setFixedHeight(30);
+    tourModeBox_->setStyleSheet(kComboQss);
+    tRow1->addWidget(tourModeBox_, 0);
+    tl->addLayout(tRow1);
+
+    auto* tRow2 = new QHBoxLayout();
+    tRow2->setSpacing(6);
+    tRow2->addWidget(makeLabel(QStringLiteral("出发"), 12, theme::muted()));
+    tourDepartBox_ = new QComboBox(tourCard_);
+    for (int s = 0; s < 96; ++s) {
+        const int mins = s * 15;
+        tourDepartBox_->addItem(QString("%1:%2")
+                                    .arg(mins / 60, 2, 10, QChar('0'))
+                                    .arg(mins % 60, 2, 10, QChar('0')),
+                                s);
+    }
+    tourDepartBox_->setCurrentIndex(32);
+    tourDepartBox_->setFixedHeight(30);
+    tourDepartBox_->setStyleSheet(kComboQss);
+    tRow2->addWidget(tourDepartBox_);
+    tRow2->addStretch();
+    auto* tRemove = new QPushButton(QStringLiteral("移除"), tourCard_);
+    tRemove->setStyleSheet(kGhostQss);
+    tRemove->setFixedHeight(32);
+    tRemove->setCursor(Qt::PointingHandCursor);
+    connect(tRemove, &QPushButton::clicked, this, [this] { removeSelectedTourTarget(); });
+    tRow2->addWidget(tRemove);
+    auto* tClearBtn = new QPushButton(QStringLiteral("清空"), tourCard_);
+    tClearBtn->setStyleSheet(kGhostQss);
+    tClearBtn->setFixedHeight(32);
+    tClearBtn->setCursor(Qt::PointingHandCursor);
+    connect(tClearBtn, &QPushButton::clicked, this, [this] {
+        tourTargets_.clear();
+        rebuildTourList();
+        clearTourPlan();
+        canvas_->setTourTargets(tourTargets_);
+        updateTourHint();
+        tourCard_->adjustSize();
+        relayout();
+    });
+    tRow2->addWidget(tClearBtn);
+    auto* tPlan = new QPushButton(QStringLiteral("规划闭环"), tourCard_);
+    tPlan->setStyleSheet(kPrimaryQss);
+    tPlan->setFixedHeight(34);
+    tPlan->setCursor(Qt::PointingHandCursor);
+    connect(tPlan, &QPushButton::clicked, this, [this] { planTour(); });
+    tRow2->addWidget(tPlan);
+    tl->addLayout(tRow2);
+
+    tourResult_ = makeLabel(QString(), 12, theme::ink2());
+    tourResult_->setWordWrap(true);
+    tl->addWidget(tourResult_);
+
+    connect(tourAlgoBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int) { clearTourPlan(); });
+    connect(tourModeBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int) { clearTourPlan(); });
+    connect(tourDepartBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int) { clearTourPlan(); });
+
+    tourCard_->hide();
+    tourCard_->adjustSize();
+
     // ---- 右侧按钮
     btnLayers_ = new IconButton(Icon::Layers, host_);
     btnLocate_ = new IconButton(Icon::Locate, host_);
@@ -463,6 +616,10 @@ void MainWindow::relayout() {
         const int rx = sortBtn_ ? sortBtn_->x() + sortBtn_->width() + 8 : x + 8;
         recommendBtn_->move(rx, chipY);
     }
+    if (tourBtn_) {
+        const int tx = recommendBtn_ ? recommendBtn_->x() + recommendBtn_->width() + 8 : x + 8;
+        tourBtn_->move(tx, chipY);
+    }
 
     const int panelY = chipY + 32 + 10;
     panel_->move(M, panelY);
@@ -470,6 +627,10 @@ void MainWindow::relayout() {
 
     routeCard_->move((s.width() - routeCard_->width()) / 2,
                      s.height() - routeCard_->height() - 22);
+    if (tourCard_) {
+        tourCard_->move((s.width() - tourCard_->width()) / 2,
+                        s.height() - tourCard_->height() - 22);
+    }
 
     btnLayers_->move(s.width() - M - 44, M);
     btnLocate_->move(s.width() - M - 44, M + 52);
@@ -500,7 +661,16 @@ void MainWindow::switchScene(int index) { applyScene(index); }
 
 void MainWindow::setSearchText(const QString& text) { search_->edit()->setText(text); }
 
-void MainWindow::setModeForDemo(int mode) { applyMode(mode); }
+void MainWindow::setModeForDemo(int mode) {
+    applyMode(mode);
+    if (tourMode_ && tourModeBox_) {
+        const int m = qBound(0, mode, 3);
+        const bool blocked = tourModeBox_->blockSignals(true);
+        tourModeBox_->setCurrentIndex(m);
+        tourModeBox_->blockSignals(blocked);
+        if (!tourTargets_.empty()) planTour();
+    }
+}
 
 void MainWindow::setDepartForDemo(int departSlice) {
     const int s = ((departSlice % 96) + 96) % 96;
@@ -511,6 +681,12 @@ void MainWindow::setDepartForDemo(int departSlice) {
         departBox_->blockSignals(blocked);
     }
     if (routePoi_ >= 0 && modeBtns_[0]) applyMode(mode_);
+    if (tourMode_ && tourDepartBox_) {
+        const bool blocked = tourDepartBox_->blockSignals(true);
+        tourDepartBox_->setCurrentIndex(s);
+        tourDepartBox_->blockSignals(blocked);
+        if (!tourTargets_.empty()) planTour();
+    }
 }
 
 void MainWindow::routeToForDemo(int poiIndex) {
@@ -566,6 +742,44 @@ void MainWindow::loginUserForDemo(int oneBased) {
     updateUserChip();
 }
 
+void MainWindow::openTourForDemo(const QVector<int>& pois) {
+    if (sceneIdx_ < 0) return;
+    if (tourMode_) setTourMode(false);
+    setTourMode(true);
+    if (tourModeBox_) {
+        const bool blocked = tourModeBox_->blockSignals(true);
+        tourModeBox_->setCurrentIndex(qBound(0, mode_, 3));
+        tourModeBox_->blockSignals(blocked);
+    }
+    if (tourDepartBox_) {
+        const bool blocked = tourDepartBox_->blockSignals(true);
+        tourDepartBox_->setCurrentIndex(qBound(0, departSlice_, 95));
+        tourDepartBox_->blockSignals(blocked);
+    }
+    if (tourAlgoBox_) {
+        const bool blocked = tourAlgoBox_->blockSignals(true);
+        tourAlgoBox_->setCurrentIndex(0);
+        tourAlgoBox_->blockSignals(blocked);
+    }
+    const ds::SceneData& sc = svc_.scene(sceneIdx_);
+    if (!pois.isEmpty()) {
+        for (int idx : pois) {
+            if (idx >= 0 && idx < static_cast<int>(sc.pois.size()) && sc.pois[idx].nodeId >= 0) {
+                toggleTourTarget(idx);
+            }
+        }
+    } else {
+        int added = 0;
+        for (std::size_t i = 0; i < sc.pois.size() && added < 3; ++i) {
+            if (sc.pois[i].cat == 1 && sc.pois[i].nodeId >= 0) {
+                toggleTourTarget(static_cast<int>(i));
+                ++added;
+            }
+        }
+    }
+    if (!tourTargets_.empty()) planTour();
+}
+
 void MainWindow::applyScene(int index) {
     if (index < 0 || index >= svc_.sceneCount()) return;
     sceneIdx_ = index;
@@ -574,6 +788,16 @@ void MainWindow::applyScene(int index) {
     routePoi_ = -1;
     navigating_ = false;
     filterCat_ = 0;
+    tourMode_ = false;
+    tourTargets_.clear();
+    if (tourBtn_) {
+        const bool blocked = tourBtn_->blockSignals(true);
+        tourBtn_->setChecked(false);
+        tourBtn_->blockSignals(blocked);
+    }
+    if (tourList_) tourList_->clear();
+    if (tourResult_) tourResult_->clear();
+    if (tourCard_) tourCard_->hide();
 
     const ds::SceneData& sc = svc_.scene(index);
     canvas_->setScene(&sc);
@@ -675,6 +899,10 @@ void MainWindow::onFilterClicked(int cat) {
 
 void MainWindow::selectPoi(int index) {
     if (sceneIdx_ < 0) return;
+    if (tourMode_) {
+        toggleTourTarget(index);
+        return;
+    }
     const ds::SceneData& sc = svc_.scene(sceneIdx_);
     if (index < 0 || index >= static_cast<int>(sc.pois.size())) return;
 
@@ -1008,6 +1236,218 @@ void MainWindow::clearRoute() {
     navigating_ = false;
     canvas_->clearRoute();
     routeCard_->hide();
+}
+
+// ---------------------------------------------------------------- 多点闭环（F8）
+
+void MainWindow::setTourMode(bool on) {
+    if (!tourCard_ || !tourBtn_) return;
+    if (on == tourMode_) {
+        const bool blocked = tourBtn_->blockSignals(true);
+        tourBtn_->setChecked(on);
+        tourBtn_->blockSignals(blocked);
+        return;
+    }
+    tourMode_ = on;
+    {
+        const bool blocked = tourBtn_->blockSignals(true);
+        tourBtn_->setChecked(on);
+        tourBtn_->blockSignals(blocked);
+    }
+    if (on) {
+        hideDetail();
+        hidePanel();
+        if (scenePanel_) scenePanel_->hide();
+        if (layersPanel_) layersPanel_->hide();
+        clearRoute();
+        tourTargets_.clear();
+        rebuildTourList();
+        clearTourPlan();
+        updateTourHint();
+        canvas_->setTourTargets(tourTargets_);
+        tourCard_->show();
+        tourCard_->raise();
+        tourCard_->adjustSize();
+    } else {
+        clearTourPlan();
+        tourTargets_.clear();
+        canvas_->setTourTargets(tourTargets_);
+        if (tourList_) tourList_->clear();
+        if (tourResult_) tourResult_->clear();
+        tourCard_->hide();
+    }
+    relayout();
+}
+
+void MainWindow::syncTourTargetsFromList() {
+    if (!tourList_) return;
+    ds::Vector<int> v;
+    v.reserve(static_cast<std::size_t>(tourList_->count()));
+    for (int i = 0; i < tourList_->count(); ++i) {
+        const QVariant d = tourList_->item(i)->data(Qt::UserRole);
+        if (d.isValid()) v.push_back(d.toInt());
+    }
+    tourTargets_ = v;
+}
+
+void MainWindow::rebuildTourList() {
+    if (!tourList_) return;
+    const bool blocked = tourList_->blockSignals(true);
+    tourList_->clear();
+    if (sceneIdx_ >= 0) {
+        const ds::SceneData& sc = svc_.scene(sceneIdx_);
+        for (int idx : tourTargets_) {
+            if (idx < 0 || idx >= static_cast<int>(sc.pois.size())) continue;
+            const ds::Poi& p = sc.pois[static_cast<std::size_t>(idx)];
+            auto* item = new QListWidgetItem(
+                QString("%1 · %2").arg(qs(p.name), qs(ds::AppService::catName(p.cat))),
+                tourList_);
+            item->setData(Qt::UserRole, idx);
+            item->setToolTip(QStringLiteral("拖动可调整顺序；双击或点“移除”删除"));
+        }
+    }
+    tourList_->blockSignals(blocked);
+}
+
+void MainWindow::updateTourHint() {
+    if (!tourHint_) return;
+    if (tourTargets_.empty()) {
+        tourHint_->setText(QString("点击地图上的地点加入目标（再点一次取消）；可拖动排序、双击移除；最多 %1 个")
+                               .arg(kMaxTourTargets));
+    } else {
+        tourHint_->setText(QString("已选 %1 / %2 · 点击地图地点可加入/取消；列表可拖动排序、双击移除")
+                               .arg(static_cast<int>(tourTargets_.size()))
+                               .arg(kMaxTourTargets));
+    }
+}
+
+void MainWindow::toggleTourTarget(int poiIndex) {
+    if (!tourMode_ || sceneIdx_ < 0) return;
+    const ds::SceneData& sc = svc_.scene(sceneIdx_);
+    if (poiIndex < 0 || poiIndex >= static_cast<int>(sc.pois.size())) return;
+    syncTourTargetsFromList();
+    int found = -1;
+    for (std::size_t i = 0; i < tourTargets_.size(); ++i) {
+        if (tourTargets_[i] == poiIndex) {
+            found = static_cast<int>(i);
+            break;
+        }
+    }
+    if (found >= 0) {
+        ds::Vector<int> next;
+        next.reserve(tourTargets_.size() - 1);
+        for (int i = 0; i < static_cast<int>(tourTargets_.size()); ++i) {
+            if (i != found) next.push_back(tourTargets_[static_cast<std::size_t>(i)]);
+        }
+        tourTargets_ = next;
+    } else {
+        if (sc.pois[static_cast<std::size_t>(poiIndex)].nodeId < 0) {
+            showToast(QStringLiteral("该地点没有吸附道路节点，无法规划"));
+            return;
+        }
+        if (static_cast<int>(tourTargets_.size()) >= kMaxTourTargets) {
+            showToast(QStringLiteral("最多选择 %1 个目标地点").arg(kMaxTourTargets));
+            return;
+        }
+        tourTargets_.push_back(poiIndex);
+    }
+    rebuildTourList();
+    clearTourPlan();
+    canvas_->setTourTargets(tourTargets_);
+    updateTourHint();
+    tourCard_->adjustSize();
+    relayout();
+}
+
+void MainWindow::removeSelectedTourTarget() {
+    if (!tourList_) return;
+    syncTourTargetsFromList();
+    const int row = tourList_->currentRow();
+    if (row < 0 || row >= static_cast<int>(tourTargets_.size())) {
+        showToast(QStringLiteral("先在列表里点选要移除的地点"));
+        return;
+    }
+    ds::Vector<int> next;
+    next.reserve(tourTargets_.size() - 1);
+    for (int i = 0; i < static_cast<int>(tourTargets_.size()); ++i) {
+        if (i != row) next.push_back(tourTargets_[static_cast<std::size_t>(i)]);
+    }
+    tourTargets_ = next;
+    rebuildTourList();
+    clearTourPlan();
+    canvas_->setTourTargets(tourTargets_);
+    updateTourHint();
+    tourCard_->adjustSize();
+    relayout();
+}
+
+void MainWindow::clearTourPlan() {
+    if (canvas_) canvas_->clearRoute();
+    if (tourResult_) tourResult_->clear();
+}
+
+void MainWindow::planTour() {
+    if (!tourMode_ || sceneIdx_ < 0 || !tourCard_) return;
+    syncTourTargetsFromList();
+    if (tourTargets_.empty()) {
+        clearTourPlan();
+        tourResult_->setText(QStringLiteral("请先在地图上点选至少一个目标地点"));
+        tourCard_->adjustSize();
+        relayout();
+        return;
+    }
+    const ds::SceneData& sc = svc_.scene(sceneIdx_);
+    const int mode = tourModeBox_ ? tourModeBox_->currentIndex() : 0;
+    const int depart = tourDepartBox_ ? tourDepartBox_->currentIndex() : 32;
+    const int algo = tourAlgoBox_ ? tourAlgoBox_->currentIndex() : 0;
+    const ds::TourResult tr =
+        svc_.tour(sceneIdx_, sc.meta.startNode, tourTargets_, mode, depart, algo);
+    clearTourPlan();
+    if (!tr.ok) {
+        tourResult_->setText(QStringLiteral("规划失败：%1").arg(qs(tr.error)));
+        tourCard_->adjustSize();
+        relayout();
+        return;
+    }
+
+    ds::Vector<unsigned char> modeBits;
+    modeBits.reserve(tr.segments.size());
+    for (const ds::RouteSegment& seg : tr.segments) modeBits.push_back(seg.mode);
+    if (modeBits.size() + 1 != tr.nodes.size()) modeBits.clear();
+
+    // 访问顺序即新的列表/地图编号顺序
+    tourTargets_ = tr.order;
+    rebuildTourList();
+    canvas_->setTourTargets(tourTargets_);
+    canvas_->setRoute(tr.nodes, modeBits);
+
+    QString seq;
+    for (int poi : tr.order) {
+        if (poi < 0 || poi >= static_cast<int>(sc.pois.size())) continue;
+        if (!seq.isEmpty()) seq += QStringLiteral(" → ");
+        seq += qs(sc.pois[static_cast<std::size_t>(poi)].name);
+    }
+    QString gapText;
+    if (tr.exact) {
+        gapText = QStringLiteral("最优解");
+    } else {
+        gapText = QString("gap %1%（相对%2）")
+                      .arg(tr.gap * 100.0, 0, 'f', 1)
+                      .arg(tr.referenceIsOptimal ? QStringLiteral("最优") : QStringLiteral("下界"));
+    }
+    QString text = QString("%1 · %2 · %3 · %4\n算法：%5 · 顺序：%6 → 起点")
+                       .arg(qs(ds::AppService::modeName(mode)))
+                       .arg(fmtDist(tr.length))
+                       .arg(fmtMinutes(tr.time))
+                       .arg(gapText)
+                       .arg(QString::fromUtf8(ds::tourAlgorithmName(tr.algorithm)))
+                       .arg(seq);
+    if (tr.capped) text += QStringLiteral("\n分支限界达到节点上限，返回当前最好解。");
+    tourResult_->setText(text);
+    updateTourHint();
+    tourCard_->adjustSize();
+    relayout();
+    canvas_->focusRoute(tr.nodes, tourCard_->height() + 40.0);
 }
 
 // ---------------------------------------------------------------- 弹层

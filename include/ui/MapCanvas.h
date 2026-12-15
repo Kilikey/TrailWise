@@ -23,8 +23,10 @@ public:
     void setRoute(const ds::Vector<int>& nodes);
     // F7：按方式分段着色；modes 与 nodes 的相邻段一一对应（nodes.size()-1 段）
     void setRoute(const ds::Vector<int>& nodes, const ds::Vector<unsigned char>& modeBits);
+    // F8：多点闭环选中的目标（按访问顺序编号显示；空表示清除）
+    void setTourTargets(const ds::Vector<int>& poiIndices);
     void clearRoute();
-    void focusRoute(const ds::Vector<int>& nodes);   // 把整条路线框进视口（避开底部路线卡）
+    void focusRoute(const ds::Vector<int>& nodes, double bottomReserve = 250.0);  // 避开底部卡片
 
     void setCategoryFilter(int cat) { filterCat_ = cat; update(); }
     void setShowBuildings(bool on) { showBuildings_ = on; update(); }
@@ -69,6 +71,7 @@ private:
     void drawBuildings(QPainter& p) const;
     void drawRoute(QPainter& p) const;
     void drawMarkers(QPainter& p) const;
+    void drawTourTargets(QPainter& p) const;
     void drawMe(QPainter& p) const;
     void drawLabels(QPainter& p) const;
     void drawSelection(QPainter& p) const;
@@ -80,6 +83,7 @@ private:
     const ds::SceneData* scene_ = nullptr;
     ds::Vector<int> routeNodes_;
     ds::Vector<unsigned char> routeModes_;
+    ds::Vector<int> tourTargets_;
 
     double scale_ = 1.0;
     double fitScale_ = 1.0;

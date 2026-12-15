@@ -76,12 +76,23 @@ int main(int argc, char** argv) {
         const int departIdx = args.indexOf("--depart");
         const int depart = (departIdx >= 0 && departIdx + 1 < args.size())
                                ? args.at(departIdx + 1).toInt() : -1;
+        const int tourPoisIdx = args.indexOf("--tour-pois");
+        const QString tourPoisText = (tourPoisIdx >= 0 && tourPoisIdx + 1 < args.size())
+                                         ? args.at(tourPoisIdx + 1) : QString();
+        const bool tour = args.contains("--tour") || !tourPoisText.isEmpty();
+        QVector<int> tourPois;
+        for (const QString& s : tourPoisText.split(',', Qt::SkipEmptyParts)) {
+            bool ok = false;
+            const int v = s.trimmed().toInt(&ok);
+            if (ok && v >= 0) tourPois.push_back(v);
+        }
         QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu, sceneQuery,
                                          sortKey, nearby, nearbyPoi, nearbyCat, recommend, demoUser,
-                                         routePoi, depart]() {
+                                         routePoi, depart, tour, tourPois]() {
             if (demoUser > 0) window.loginUserForDemo(demoUser);
             if (demo) window.runDemo();
             if (routePoi >= 0) window.routeToForDemo(routePoi);
+            if (tour) window.openTourForDemo(tourPois);
             if (mode >= 0) window.setModeForDemo(mode);
             if (depart >= 0) window.setDepartForDemo(depart);
             if (!search.isEmpty()) window.setSearchText(search);

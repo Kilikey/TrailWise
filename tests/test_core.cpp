@@ -7,6 +7,7 @@
 #include <string>
 
 #include "algo/Dijkstra.h"
+#include "algo/Tsp.h"
 #include "algo/TimeRoute.h"
 #include "algo/TopK.h"
 #include "core/Bitmap.h"
@@ -728,6 +729,68 @@ static void testRecommend() {
             }
         }
     }
+
+    // F8：多点闭环（真实场景；walk + 混合）
+    {
+        const SceneData& st = svc.scene(scenicIdx);
+        Vector<int> targets;
+        for (std::size_t i = 0; i < st.pois.size() && targets.size() < 3; ++i) {
+            if (st.pois[i].cat != 1 || st.pois[i].nodeId < 0) continue;
+            bool dupNode = false;
+            for (int t : targets) {
+                if (st.pois[static_cast<std::size_t>(t)].nodeId == st.pois[i].nodeId) dupNode = true;
+            }
+            if (!dupNode) targets.push_back(static_cast<int>(i));
+        }
+        CHECK(targets.size() == 3);
+        if (targets.size() == 3) {
+            TourResult autoTour =
+                svc.tour(scenicIdx, st.meta.startNode, targets, 0, 40, kTourAuto);
+            CHECK(autoTour.ok);
+            CHECK(autoTour.error.empty());
+            CHECK(autoTour.order.size() == 3u);
+            CHECK(autoTour.algorithm == kTourBrute);
+            CHECK(autoTour.exact);
+            CHECK(std::fabs(autoTour.gap) < 1e-9);
+            CHECK(std::fabs(autoTour.time - autoTour.cost) < 1e-6);
+            for (int t : targets) CHECK(inVec(autoTour.order, t));
+            CHECK(autoTour.nodes.size() >= 2);
+            CHECK(autoTour.nodes.front() == st.meta.startNode);
+            CHECK(autoTour.nodes.back() == st.meta.startNode);
+            CHECK(autoTour.length > 0.0);
+            CHECK(autoTour.time > 0.0);
+            double sumLen = 0.0;
+            for (const RouteSegment& seg : autoTour.segments) sumLen += seg.len;
+            CHECK(std::fabs(sumLen - autoTour.length) < 1e-6);
+
+            TourResult hkTour =
+                svc.tour(scenicIdx, st.meta.startNode, targets, 0, 40, kTourHeldKarp);
+            CHECK(hkTour.ok);
+            CHECK(hkTour.algorithm == kTourHeldKarp);
+            CHECK(std::fabs(hkTour.cost - autoTour.cost) < 1e-6);
+
+            TourResult nnTour =
+                svc.tour(scenicIdx, st.meta.startNode, targets, 0, 40, kTourNN2Opt);
+            CHECK(nnTour.ok);
+            CHECK(!nnTour.exact);
+            CHECK(nnTour.referenceIsOptimal);
+            CHECK(nnTour.gap >= 0.0);
+            CHECK(nnTour.cost >= autoTour.cost - 1e-6);
+
+            TourResult mixedTour =
+                svc.tour(scenicIdx, st.meta.startNode, targets, 3, 40, kTourAuto);
+            CHECK(mixedTour.ok);
+            CHECK(mixedTour.order.size() == 3u);
+            CHECK(mixedTour.nodes.front() == st.meta.startNode);
+            CHECK(mixedTour.nodes.back() == st.meta.startNode);
+
+            Vector<int> none;
+            CHECK(!svc.tour(scenicIdx, st.meta.startNode, none, 0, 40).ok);
+            Vector<int> dup = targets;
+            dup.push_back(targets[0]);
+            CHECK(!svc.tour(scenicIdx, st.meta.startNode, dup, 0, 40).ok);
+        }
+    }
     std::printf("  recommend: 兴趣过滤/类别/top-K/动态热度 OK（user0 mask=%d）\n", userMask);
 }
 
@@ -951,7 +1014,118 @@ static void testTimeRoute() {
     std::printf("  time-route: 时间片推进/环绕 + 多交通换乘/站点约束 OK\n");
 }
 
+// ---------------------------------------------------------------- 多点闭环 TSP（F8）
+
+static void testTsp() {
+    auto validOrder = [](const Vector<int>& order, int k) {
+        if (static_cast<int>(order.size()) != k) return false;
+        Vector<unsigned char> seen;
+        seen.resize(static_cast<std::size_t>(k), 0);
+        for (int x : order) {
+            if (x < 0 || x >= k || seen[static_cast<std::size_t>(x)]) return false;
+            seen[static_cast<std::size_t>(x)] = 1;
+        }
+        return true;
+    };
+
+    // 非对称 4×4：起点 0 + 3 个目标；最优 0→1→2→3→0 = 10+15+11+22 = 58
+    Vector<double> c4;
+    c4.resize(16, 0.0);
+    const double v4[4][4] = {
+        {0, 10, 20, 30},
+        {12, 0, 15, 25},
+        {18, 14, 0, 11},
+        {22, 16, 9, 0},
+    };
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j) c4[static_cast<std::size_t>(i * 4 + j)] = v4[i][j];
+
+    TspResult brute4 = tspSolve(c4, 4, kTourBrute);
+    CHECK(brute4.error.empty());
+    CHECK(brute4.exact);
+    CHECK(std::fabs(brute4.cost - 58.0) < 1e-9);
+    CHECK(validOrder(brute4.order, 3));
+    CHECK(tspLowerBound(c4, 4) <= brute4.cost + 1e-9);
+
+    TspResult hk4 = tspSolve(c4, 4, kTourHeldKarp);
+    CHECK(hk4.error.empty());
+    CHECK(hk4.exact);
+    CHECK(std::fabs(hk4.cost - 58.0) < 1e-9);
+    CHECK(validOrder(hk4.order, 3));
+
+    TspResult bb4 = tspSolve(c4, 4, kTourBranchBound);
+    CHECK(bb4.error.empty());
+    CHECK(bb4.exact);
+    CHECK(!bb4.capped);
+    CHECK(std::fabs(bb4.cost - 58.0) < 1e-9);
+    CHECK(validOrder(bb4.order, 3));
+
+    TspResult nn4 = tspSolve(c4, 4, kTourNN2Opt);
+    CHECK(nn4.error.empty());
+    CHECK(!nn4.exact);
+    CHECK(validOrder(nn4.order, 3));
+    CHECK(nn4.cost >= 58.0 - 1e-9);
+
+    TspResult auto4 = tspSolve(c4, 4, kTourAuto);
+    CHECK(auto4.error.empty());
+    CHECK(auto4.algorithm == kTourBrute);
+    CHECK(std::fabs(auto4.cost - 58.0) < 1e-9);
+
+    // 8 个目标：全排列 / Held-Karp / 分支限界 三者最优值一致；最近邻+2-opt 不优于最优
+    Vector<double> c9;
+    c9.resize(81, 0.0);
+    for (int i = 0; i < 9; ++i) {
+        for (int j = 0; j < 9; ++j) {
+            if (i != j) c9[static_cast<std::size_t>(i * 9 + j)] = 1.0 + ((i * 17 + j * 29 + i * j * 3) % 37);
+        }
+    }
+    TspResult brute9 = tspSolve(c9, 9, kTourBrute);
+    TspResult hk9 = tspSolve(c9, 9, kTourHeldKarp);
+    TspResult bb9 = tspSolve(c9, 9, kTourBranchBound);
+    TspResult nn9 = tspSolve(c9, 9, kTourNN2Opt);
+    CHECK(brute9.error.empty());
+    CHECK(hk9.error.empty());
+    CHECK(bb9.error.empty());
+    CHECK(nn9.error.empty());
+    CHECK(std::fabs(brute9.cost - hk9.cost) < 1e-7);
+    CHECK(std::fabs(hk9.cost - bb9.cost) < 1e-7);
+    CHECK(nn9.cost >= hk9.cost - 1e-7);
+    CHECK(validOrder(brute9.order, 8));
+    CHECK(validOrder(hk9.order, 8));
+    CHECK(validOrder(bb9.order, 8));
+    CHECK(validOrder(nn9.order, 8));
+
+    // 规模上限与自动选择
+    Vector<double> c10;
+    c10.resize(100, 0.0);
+    for (int i = 0; i < 10; ++i)
+        for (int j = 0; j < 10; ++j)
+            if (i != j) c10[static_cast<std::size_t>(i * 10 + j)] = 1.0 + ((i * 13 + j * 7) % 29);
+    TspResult brute10 = tspSolve(c10, 10, kTourBrute);
+    CHECK(!brute10.error.empty());
+    TspResult auto10 = tspSolve(c10, 10, kTourAuto);
+    CHECK(auto10.error.empty());
+    CHECK(auto10.algorithm == kTourHeldKarp);
+    CHECK(auto10.exact);
+    CHECK(validOrder(auto10.order, 9));
+
+    Vector<double> c16;
+    c16.resize(16 * 16, 0.0);
+    for (int i = 0; i < 16; ++i)
+        for (int j = 0; j < 16; ++j)
+            if (i != j) c16[static_cast<std::size_t>(i * 16 + j)] = 1.0 + ((i + j * 3) % 19);
+    CHECK(!tspSolve(c16, 16, kTourHeldKarp).error.empty());
+    Vector<double> c20;
+    c20.resize(20 * 20, 0.0);
+    for (int i = 0; i < 20; ++i)
+        for (int j = 0; j < 20; ++j)
+            if (i != j) c20[static_cast<std::size_t>(i * 20 + j)] = 1.0 + ((i + j * 5) % 23);
+    CHECK(!tspSolve(c20, 20, kTourBranchBound).error.empty());
+    std::printf("  tsp: 全排列/Held-Karp/分支限界/最近邻+2-opt 对拍 + 上限 OK\n");
+}
+
 int main() {
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
     testVector();
     testHeap();
     testTopK();
@@ -966,6 +1140,7 @@ int main() {
     testSha256();
     testAuth();
     testTimeRoute();
+    testTsp();
     std::printf("pass=%d fail=%d\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

@@ -7,6 +7,7 @@
 #include <random>
 
 #include "algo/TopK.h"
+#include "algo/Tsp.h"
 #include "algo/TimeRoute.h"
 #include "core/Sha256.h"
 
@@ -391,6 +392,168 @@ RouteResult AppService::routeTime(int sceneIndex, int fromNode, int toNode, int 
         return ds::routeMixed(sc.graph, fromNode, toNode, departSlice, sc.congestion, isStation);
     }
     return ds::routeTime(sc.graph, fromNode, toNode, mode, departSlice, sc.congestion);
+}
+
+TourResult AppService::tour(int sceneIndex, int fromNode, const Vector<int>& targets, int mode,
+                            int departSlice, int algorithm) const {
+    TourResult res;
+    if (sceneIndex < 0 || sceneIndex >= sceneCount()) {
+        res.error = "场景下标越界";
+        return res;
+    }
+    if (mode < 0 || mode > 3) {
+        res.error = "交通方式无效";
+        return res;
+    }
+    if (algorithm < kTourAuto || algorithm > kTourNN2Opt) {
+        res.error = "TSP 算法无效";
+        return res;
+    }
+    const SceneData& sc = scene(sceneIndex);
+    if (fromNode < 0 || fromNode >= sc.graph.nodeCount()) {
+        res.error = "起点无效";
+        return res;
+    }
+    if (targets.empty()) {
+        res.error = "请至少选择一个目标地点";
+        return res;
+    }
+    if (targets.size() > 18) {
+        res.error = "目标地点过多（最多 18 个）";
+        return res;
+    }
+
+    const int k = static_cast<int>(targets.size());
+    if (algorithm == kTourBrute && k > 8) {
+        res.error = "全排列仅支持 ≤ 8 个目标";
+        return res;
+    }
+    if (algorithm == kTourHeldKarp && k > 14) {
+        res.error = "Held-Karp 仅支持 ≤ 14 个目标";
+        return res;
+    }
+    if (algorithm == kTourBranchBound && k > 18) {
+        res.error = "分支限界仅支持 ≤ 18 个目标";
+        return res;
+    }
+    Vector<int> nodes;
+    nodes.reserve(static_cast<std::size_t>(k + 1));
+    nodes.push_back(fromNode);
+    for (std::size_t i = 0; i < targets.size(); ++i) {
+        const int t = targets[i];
+        if (t < 0 || t >= static_cast<int>(sc.pois.size())) {
+            res.error = "目标地点下标无效";
+            return res;
+        }
+        for (std::size_t j = 0; j < i; ++j) {
+            if (targets[j] == t) {
+                res.error = "目标地点重复";
+                return res;
+            }
+        }
+        const int nd = sc.pois[static_cast<std::size_t>(t)].nodeId;
+        if (nd < 0 || nd >= sc.graph.nodeCount()) {
+            res.error = "目标地点不可达（没有吸附道路节点）";
+            return res;
+        }
+        nodes.push_back(nd);
+    }
+
+    const int n = k + 1;
+    Vector<double> cost;
+    cost.resize(static_cast<std::size_t>(n) * static_cast<std::size_t>(n), 0.0);
+    Vector<RouteResult> legs;
+    legs.resize(static_cast<std::size_t>(n) * static_cast<std::size_t>(n));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            if (i == j) continue;
+            RouteResult r = routeTime(sceneIndex, nodes[static_cast<std::size_t>(i)],
+                                      nodes[static_cast<std::size_t>(j)], mode, departSlice);
+            if (!r.ok) {
+                res.error = "存在不可达路段，请更换交通方式或减少目标";
+                return res;
+            }
+            cost[static_cast<std::size_t>(i) * static_cast<std::size_t>(n) +
+                 static_cast<std::size_t>(j)] = r.time;
+            legs[static_cast<std::size_t>(i) * static_cast<std::size_t>(n) +
+                 static_cast<std::size_t>(j)] = r;
+        }
+    }
+
+    TspResult tsp = tspSolve(cost, n, algorithm);
+    if (!tsp.error.empty()) {
+        res.error = tsp.error;
+        return res;
+    }
+    if (static_cast<int>(tsp.order.size()) != k) {
+        res.error = "TSP 未给出完整访问顺序";
+        return res;
+    }
+
+    // gap：精确算法为 0；近似算法在 k≤14 时对比 Held-Karp 最优值，否则对比下界
+    double refCost = 0.0;
+    bool refOptimal = false;
+    double gap = 0.0;
+    if (tsp.exact) {
+        refCost = tsp.cost;
+        refOptimal = true;
+        gap = 0.0;
+    } else if (tsp.algorithm == kTourNN2Opt) {
+        if (k <= 14) {
+            const TspResult opt = tspSolve(cost, n, kTourHeldKarp);
+            if (opt.error.empty()) {
+                refCost = opt.cost;
+                refOptimal = true;
+            } else {
+                refCost = tspLowerBound(cost, n);
+                refOptimal = false;
+            }
+        } else {
+            refCost = tspLowerBound(cost, n);
+            refOptimal = false;
+        }
+        gap = refCost > 1e-9 ? (tsp.cost - refCost) / refCost : 0.0;
+        if (gap < 0.0) gap = 0.0;
+    } else {
+        // 分支限界被节点上限截断：返回当前最好解，gap 相对下界
+        refCost = tspLowerBound(cost, n);
+        refOptimal = false;
+        gap = refCost > 1e-9 ? (tsp.cost - refCost) / refCost : 0.0;
+        if (gap < 0.0) gap = 0.0;
+    }
+
+    res.ok = true;
+    res.algorithm = tsp.algorithm;
+    res.exact = tsp.exact;
+    res.capped = tsp.capped;
+    res.cost = tsp.cost;
+    res.gap = gap;
+    res.referenceCost = refCost;
+    res.referenceIsOptimal = refOptimal;
+    res.order.reserve(static_cast<std::size_t>(k));
+    res.nodes.push_back(fromNode);
+    int cur = 0;
+    double totalLen = 0.0;
+    double totalTime = 0.0;
+    auto appendLeg = [&](const RouteResult& leg) {
+        for (const RouteSegment& seg : leg.segments) res.segments.push_back(seg);
+        totalLen += leg.length;
+        totalTime += leg.time;
+        for (std::size_t i = 1; i < leg.nodes.size(); ++i) {
+            res.nodes.push_back(leg.nodes[i]);
+        }
+    };
+    for (int pos : tsp.order) {
+        const int nxt = pos + 1;
+        res.order.push_back(targets[static_cast<std::size_t>(pos)]);
+        appendLeg(legs[static_cast<std::size_t>(cur) * static_cast<std::size_t>(n) +
+                       static_cast<std::size_t>(nxt)]);
+        cur = nxt;
+    }
+    appendLeg(legs[static_cast<std::size_t>(cur) * static_cast<std::size_t>(n)]);
+    res.length = totalLen;
+    res.time = totalTime;
+    return res;
 }
 
 }  // namespace ds

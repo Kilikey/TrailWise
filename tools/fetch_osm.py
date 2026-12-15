@@ -750,6 +750,62 @@ def build(sc, rid):
         return min(main_comp, key=lambda n: (node_xy[n][0] - x) ** 2 + (node_xy[n][1] - y) ** 2)
 
     start_nid = snap(start_nid)
+    # 闭环路线（F8）要求起点能回到自己；个别园区入口在 OSM 里是单行线（如颐和园新建宫门），
+    # 起点会落进只有 1 个节点的 SCC。若起点 SCC 明显偏小，改选最近的大 SCC 节点。
+    walk_adj = {}
+    walk_rev = {}
+    for e in edges:
+        if e[6] & 1:
+            walk_adj.setdefault(e[1], []).append(e[2])
+            walk_rev.setdefault(e[2], []).append(e[1])
+    visited = set()
+    order = []
+    for root in node_xy:
+        if root in visited:
+            continue
+        visited.add(root)
+        stack = [(root, 0)]
+        while stack:
+            u, i = stack[-1]
+            nxts = walk_adj.get(u, ())
+            if i < len(nxts):
+                stack[-1] = (u, i + 1)
+                v = nxts[i]
+                if v not in visited:
+                    visited.add(v)
+                    stack.append((v, 0))
+            else:
+                order.append(u)
+                stack.pop()
+    seen2 = set()
+    comps2 = []
+    for root in reversed(order):
+        if root in seen2:
+            continue
+        seen2.add(root)
+        comp = []
+        st = [root]
+        while st:
+            u = st.pop()
+            comp.append(u)
+            for v in walk_rev.get(u, ()):
+                if v not in seen2:
+                    seen2.add(v)
+                    st.append(v)
+        comps2.append(comp)
+    comp_of2 = {}
+    for comp in comps2:
+        for u in comp:
+            comp_of2[u] = comp
+    largest_scc = max(comps2, key=len) if comps2 else []
+    start_scc = comp_of2.get(start_nid, [])
+    if largest_scc and len(start_scc) * 2 < len(largest_scc):
+        sx0, sy0 = node_xy[start_nid]
+        old_start = start_nid
+        start_nid = min(largest_scc, key=lambda n: (
+            (node_xy[n][0] - sx0) ** 2 + (node_xy[n][1] - sy0) ** 2))
+        print(f"   起点 SCC 过小（{len(start_scc)} 节点），改选最近主 SCC 节点 "
+              f"{old_start} → {start_nid}（SCC {len(largest_scc)} 节点）", flush=True)
     for p in pois:
         p[9] = snap(p[9])
     print(f"   主连通分量 {len(main_comp)} / {len(node_xy)} 节点（POI {poi_count.get(id(main_comp), 0)} 个），"

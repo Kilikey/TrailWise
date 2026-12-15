@@ -4,6 +4,7 @@
 #include <string>
 
 #include "algo/Dijkstra.h"
+#include "algo/Tsp.h"
 #include "core/HashMap.h"
 #include "index/SceneIndex.h"
 #include "store/DataStore.h"
@@ -64,6 +65,13 @@ public:
     // F6/F7：时变最短时间；mode = 0 步行 / 1 自行车 / 2 电瓶车 / 3 混合（可换乘）
     // departSlice：出发时间片 0..95（每片 15 分钟）；混合方式按站点约束与换乘耗时计算
     RouteResult routeTime(int sceneIndex, int fromNode, int toNode, int mode, int departSlice) const;
+
+    // F8 多点闭环：targets 为场景内 POI 下标（至少 1 个、最多 18 个、不可重复）；
+    // 从 fromNode 出发访问全部目标并回到 fromNode。直接以各段 routeTime 的时间为矩阵求 TSP。
+    // algorithm：0 自动 / 1 全排列 / 2 Held-Karp / 3 分支限界 / 4 最近邻+2-opt；
+    // 返回 order（按访问顺序的 POI 下标）、完整 nodes/segments、总里程/时间、gap 等。
+    TourResult tour(int sceneIndex, int fromNode, const Vector<int>& targets, int mode,
+                    int departSlice, int algorithm = kTourAuto) const;
 
     static const char* catName(int cat);
     static const char* modeName(int mode);
