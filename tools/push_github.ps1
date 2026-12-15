@@ -6,7 +6,7 @@ param(
     [string]$Branch = "main"
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"   # git 的正常进度会写到 stderr，不能当异常
 $env:GIT_TERMINAL_PROMPT = "0"
 
 function Push-Git {
