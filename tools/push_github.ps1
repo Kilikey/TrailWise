@@ -1,4 +1,4 @@
-﻿# 把当前分支推送到 GitHub（本机网络兜底：临时 hosts 映射 + 清代理，结束后恢复 hosts）
+﻿# 把当前分支推送到 GitHub（本机网络兜底：直连 → 本地代理 → DoH + 临时 hosts，结束后恢复 hosts）
 # 用法：powershell -NoProfile -ExecutionPolicy Bypass -File tools\push_github.ps1
 param(
     [string]$ProjectDir = "D:\dev\travel",
@@ -15,14 +15,34 @@ function Push-Git {
     return $LASTEXITCODE
 }
 
-Write-Host "[1/3] 直接推送（清空代理）..."
+function Push-Proxy([string]$proxy) {
+    & git -C $ProjectDir -c "http.proxy=$proxy" -c "https.proxy=$proxy" push $Remote $Branch 2>&1 |
+        ForEach-Object { Write-Host $_ }
+    return $LASTEXITCODE
+}
+
+Write-Host "[1/4] 直接推送（清空代理）..."
 $code = Push-Git
 if ($code -eq 0) {
     Write-Host "push OK"
     exit 0
 }
 
-Write-Host "[2/3] 直接连接失败，尝试 DoH 解析可用 IP ..."
+Write-Host "[2/4] 尝试本机常见代理端口（7897 / 7890 / 10809 / 1080）..."
+foreach ($proxy in @("http://127.0.0.1:7897", "http://127.0.0.1:7890", "http://127.0.0.1:10809", "http://127.0.0.1:1080")) {
+    $probe = & curl.exe -sS -o NUL -w "%{http_code}" --ssl-no-revoke -x $proxy --max-time 6 https://github.com/ 2>$null
+    if ("$probe" -match '^[23]') {
+        Write-Host "  代理可用：$proxy"
+        $code = Push-Proxy $proxy
+        if ($code -eq 0) {
+            Write-Host "push OK"
+            exit 0
+        }
+        Write-Host "  经代理推送失败，继续尝试..."
+    }
+}
+
+Write-Host "[3/4] 尝试 DoH 解析可用 IP ..."
 $ips = @()
 try {
     $resp = Invoke-RestMethod -Uri "https://cloudflare-dns.com/dns-query?name=github.com&type=A" `
@@ -58,7 +78,7 @@ try {
         $added = $true
     }
     ipconfig /flushdns | Out-Null
-    Write-Host "[3/3] 重新推送..."
+    Write-Host "[4/4] 重新推送..."
     $code = Push-Git
     if ($code -eq 0) { Write-Host "push OK" } else { Write-Host "push 失败 (exit $code)" }
 } finally {
