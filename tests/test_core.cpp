@@ -519,6 +519,170 @@ static void testNearbyFilter() {
                 static_cast<int>(all.size()), cat);
 }
 
+// ---------------------------------------------------------------- 用户 / 推荐 / 动态热度（F1/F2）
+
+static void testRecommend() {
+    AppService svc;
+    std::string err;
+    if (!svc.load("data", &err)) {
+        std::printf("  recommend test skipped: %s\n", err.c_str());
+        return;
+    }
+
+    // 用户与兴趣文本解析
+    CHECK(svc.userCount() >= 10);
+    for (int i = 0; i < svc.userCount(); ++i) {
+        CHECK(svc.user(i).interests != 0);
+        CHECK((svc.user(i).interests & ~((1 << kInterestCount) - 1)) == 0);
+    }
+    CHECK(interestMaskFromText("历史人文;摄影打卡") == ((1 << 0) | (1 << 7)));
+    CHECK(interestMaskFromText("历史人文；摄影打卡") == ((1 << 0) | (1 << 7)));
+    CHECK(interestMaskFromText("教学楼;图书馆;食堂") == ((1 << 6) | (1 << 2)));
+    CHECK(interestMaskFromText("咖啡") == (1 << 2));
+    CHECK(interestMaskFromText("不存在这个兴趣") == 0);
+
+    int campusIdx = -1;
+    int scenicIdx = -1;
+    for (int i = 0; i < svc.sceneCount(); ++i) {
+        if (campusIdx < 0 && svc.scene(i).meta.type == "校园") campusIdx = i;
+        if (scenicIdx < 0 && svc.scene(i).meta.type == "景区") scenicIdx = i;
+    }
+    CHECK(campusIdx >= 0);
+    CHECK(scenicIdx >= 0);
+    if (campusIdx < 0 || scenicIdx < 0) return;
+
+    const int campusMask = 1 << 6;
+    const int foodMask = 1 << 2;
+
+    // 兴趣位图（与朴素遍历对拍）
+    {
+        Bitmap bm;
+        svc.index(campusIdx).interestCandidates(foodMask, 5, bm);
+        const SceneData& sc = svc.scene(campusIdx);
+        CHECK(bm.size() == sc.pois.size());
+        for (std::size_t i = 0; i < sc.pois.size(); ++i) {
+            const bool expect = sc.pois[i].cat == 5 && (sc.pois[i].tags & foodMask) != 0;
+            CHECK(bm.test(i) == expect);
+        }
+    }
+
+    // 推荐：兴趣 ∩ 类别 + top-K
+    {
+        Vector<int> foodRec;
+        svc.recommendByMask(campusIdx, foodMask, 5, 10, foodRec);
+        CHECK(!foodRec.empty());
+        CHECK(foodRec.size() <= 10);
+        const SceneData& sc = svc.scene(campusIdx);
+        for (int id : foodRec) {
+            CHECK(id >= 0 && id < static_cast<int>(sc.pois.size()));
+            if (id >= 0 && id < static_cast<int>(sc.pois.size())) {
+                const Poi& p = sc.pois[static_cast<std::size_t>(id)];
+                CHECK(p.cat == 5);
+                CHECK((p.tags & foodMask) != 0);
+            }
+        }
+    }
+
+    // 用户推荐：候选过滤 + 评分/热度 top-K + 不完整排序
+    const int userMask = svc.user(0).interests;
+    CHECK(userMask != 0);
+    Vector<int> rec;
+    svc.recommend(scenicIdx, 0, 10, rec);
+    CHECK(!rec.empty());
+    CHECK(rec.size() <= 10);
+    const SceneData& sc0 = svc.scene(scenicIdx);
+    auto scoreOf = [](const Poi& p) {
+        return p.rating * 100.0 + std::log10(p.heat + 1.0) * 40.0;
+    };
+    auto inVec = [](const Vector<int>& v, int id) {
+        for (int x : v) {
+            if (x == id) return true;
+        }
+        return false;
+    };
+    double lastScore = 1e18;
+    for (int id : rec) {
+        CHECK(id >= 0 && id < static_cast<int>(sc0.pois.size()));
+        if (id < 0 || id >= static_cast<int>(sc0.pois.size())) continue;
+        const Poi& p = sc0.pois[static_cast<std::size_t>(id)];
+        CHECK((p.tags & userMask) != 0);
+        const double s = scoreOf(p);
+        CHECK(s <= lastScore + 1e-9);
+        lastScore = s;
+    }
+    if (!rec.empty()) {
+        const double minIn = lastScore;
+        for (std::size_t i = 0; i < sc0.pois.size(); ++i) {
+            const Poi& p = sc0.pois[i];
+            if ((p.tags & userMask) == 0) continue;
+            const int id = static_cast<int>(i);
+            if (!inVec(rec, id)) CHECK(scoreOf(p) <= minIn + 1e-9);
+        }
+    }
+    // 兴趣不匹配的 POI 不应进入推荐
+    for (std::size_t i = 0; i < sc0.pois.size(); ++i) {
+        if ((sc0.pois[i].tags & userMask) == 0) {
+            CHECK(!inVec(rec, static_cast<int>(i)));
+        }
+    }
+
+    // 不限兴趣只推带标签的 POI；无效 userIndex 返回空
+    {
+        Vector<int> allTagged;
+        svc.recommendByMask(scenicIdx, 0, 0, 20, allTagged);
+        CHECK(!allTagged.empty());
+        for (int id : allTagged) {
+            const Poi& p = sc0.pois[static_cast<std::size_t>(id)];
+            CHECK(p.tags != 0);
+        }
+        Vector<int> none;
+        svc.recommend(scenicIdx, -1, 10, none);
+        CHECK(none.empty());
+    }
+
+    // 校园兴趣：选出校园类且带“校园学习”标签的 POI
+    {
+        Vector<int> campusRec;
+        svc.recommendByMask(campusIdx, campusMask, 0, 10, campusRec);
+        CHECK(!campusRec.empty());
+        const SceneData& sc = svc.scene(campusIdx);
+        for (int id : campusRec) {
+            CHECK((sc.pois[static_cast<std::size_t>(id)].tags & campusMask) != 0);
+        }
+    }
+
+    // F2：改热度后推荐结果刷新（版本号失效缓存 + 惰性重算）
+    {
+        int dynScene = -1;
+        int target = -1;
+        Vector<int> before;
+        for (int si = 0; si < svc.sceneCount() && dynScene < 0; ++si) {
+            svc.recommend(si, 0, 10, before);
+            if (before.size() < 10) continue;
+            const SceneData& sc = svc.scene(si);
+            for (std::size_t i = 0; i < sc.pois.size(); ++i) {
+                if ((sc.pois[i].tags & userMask) != 0 && !inVec(before, static_cast<int>(i))) {
+                    dynScene = si;
+                    target = static_cast<int>(i);
+                    break;
+                }
+            }
+        }
+        CHECK(dynScene >= 0);
+        CHECK(target >= 0);
+        if (dynScene >= 0 && target >= 0) {
+            const double oldHeat = svc.scene(dynScene).pois[static_cast<std::size_t>(target)].heat;
+            svc.bumpHeat(dynScene, target, 1e9);
+            CHECK(svc.scene(dynScene).pois[static_cast<std::size_t>(target)].heat > oldHeat + 9e8);
+            Vector<int> after;
+            svc.recommend(dynScene, 0, 10, after);
+            CHECK(!after.empty());
+            CHECK(after[0] == target);
+        }
+    }
+    std::printf("  recommend: 兴趣过滤/类别/top-K/动态热度 OK（user0 mask=%d）\n", userMask);
+}
+
 int main() {
     testVector();
     testHeap();
@@ -530,6 +694,7 @@ int main() {
     testIndex();
     testSearchSort();
     testNearbyFilter();
+    testRecommend();
     std::printf("pass=%d fail=%d\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

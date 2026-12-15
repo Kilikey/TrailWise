@@ -21,6 +21,8 @@ public:
     int sceneCount() const { return static_cast<int>(store_.scenes().size()); }
     const SceneData& scene(int index) const { return store_.scenes()[index]; }
     const SceneIndex& index(int sceneIndex) const { return indexes_[static_cast<std::size_t>(sceneIndex)]; }
+    int userCount() const { return static_cast<int>(store_.users().size()); }
+    const User& user(int index) const { return store_.users()[static_cast<std::size_t>(index)]; }
 
     // 按名称/类别/关键字搜索；cat = 0 表示不限类别；结果按热度与评分打分
     // 走 SceneIndex（哈希 + Trie + bigram 倒排 + 类别位图），不扫描全表
@@ -37,6 +39,15 @@ public:
     void nearby(int sceneIndex, int centerNode, double radius, int k, int cat,
                 Vector<NearbyHit>& out) const;
 
+    // F1 推荐 top-K：用户来自 users.csv，候选 = 兴趣 ∩ 类别，按 评分 + log(热度) 打分
+    void recommend(int sceneIndex, int userIndex, int k, Vector<int>& outPoiIds) const;
+    // 直接按兴趣掩码推荐（UI 的兴趣勾选 / 后续登录用户均可走这里）；mask=0 表示不限兴趣
+    void recommendByMask(int sceneIndex, int interestMask, int catFilter, int k,
+                         Vector<int>& outPoiIds) const;
+
+    // F2 动态热度（仅内存修改；重启恢复）。版本号自增，使推荐缓存在下次调用时惰性重算。
+    void bumpHeat(int sceneIndex, int poiIndex, double delta);
+
     // mode: 0 步行 / 1 自行车 / 2 电瓶车
     RouteResult route(int sceneIndex, int fromNode, int toNode, int mode, bool byTime = true) const;
 
@@ -48,8 +59,19 @@ public:
 private:
     void buildIndexes();
 
+    struct RecommendCache {
+        bool valid = false;
+        int version = -1;
+        int mask = -1;
+        int cat = -1;
+        int k = -1;
+        Vector<int> ids;
+    };
+
     DataStore store_;
     Vector<SceneIndex> indexes_;
+    mutable Vector<RecommendCache> recommendCache_;
+    mutable Vector<int> heatVersion_;
 };
 
 }  // namespace ds

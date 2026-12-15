@@ -55,6 +55,7 @@ int main(int argc, char** argv) {
         const bool layers = args.contains("--layers");
         const bool sceneMenu = args.contains("--scene-menu");
         const bool nearby = args.contains("--nearby");
+        const bool recommend = args.contains("--recommend");
         const int sortIdx = args.indexOf("--sort");
         const int sortKey = (sortIdx >= 0 && sortIdx + 1 < args.size()) ? args.at(sortIdx + 1).toInt() : -1;
         const int nearbyPoiIdx = args.indexOf("--nearby-poi");
@@ -67,7 +68,7 @@ int main(int argc, char** argv) {
         const QString sceneQuery = (sceneQueryIdx >= 0 && sceneQueryIdx + 1 < args.size())
                                        ? args.at(sceneQueryIdx + 1) : QString();
         QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu, sceneQuery,
-                                         sortKey, nearby, nearbyPoi, nearbyCat]() {
+                                         sortKey, nearby, nearbyPoi, nearbyCat, recommend]() {
             if (demo) window.runDemo();
             if (mode >= 0) window.setModeForDemo(mode);
             if (!search.isEmpty()) window.setSearchText(search);
@@ -76,6 +77,7 @@ int main(int argc, char** argv) {
             if (sceneMenu) window.openSceneMenuForDemo();
             if (!sceneQuery.isEmpty()) window.setSceneSearchForDemo(sceneQuery);
             if (nearby) window.openNearbyForDemo(nearbyPoi, nearbyCat);
+            if (recommend) window.openRecommendForDemo();
             QTimer::singleShot(500, &window, [&window, path]() {
                 window.grab().save(path);
                 QCoreApplication::quit();

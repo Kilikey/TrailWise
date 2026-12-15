@@ -5,7 +5,8 @@
   服务设施 ≥ 10 种、≥ 50 个（其余 POI）
   有向边 ≥ 200
   场景总数 ≥ 200（整体，--templates 模式不要求）
-  用户 ≥ 10（data/users.csv；缺失先 WARN，F15 后补）
+  用户 ≥ 10（data/users.csv；当前 12 个账号；登录功能在 F15 接入）
+  Poi.tags 为 8 位兴趣掩码（0..255）
 
 用法：
   python tools/check_scenes.py                 # 检查 data/（210 个场景 + 用户）
@@ -84,9 +85,24 @@ def main():
                 len(es), "PASS" if ok_e else "FAIL", "PASS" if ok else "FAIL"))
     print("场景体检: %d PASS / %d FAIL" % (passed, failed))
 
+    bad_tags = 0
+    for p in pois:
+        try:
+            t = int(p[8])
+        except (IndexError, ValueError):
+            bad_tags += 1
+            continue
+        if t < 0 or t > 255:
+            bad_tags += 1
+    if bad_tags:
+        print("兴趣标签: %d 个 POI 的 tags 不在 0..255  FAIL" % bad_tags)
+        all_ok = False
+    else:
+        print("兴趣标签: %d 个 POI 的 tags 均为 8 位掩码  PASS" % len(pois))
+
     if not args.templates:
         if not users:
-            print("用户数: 0  （要求 ≥ 10）  WARN：users.csv 还没有，F15 阶段补")
+            print("用户数: 0  （要求 ≥ 10）  WARN：users.csv 还没有，可运行 tools/make_users.py 生成")
         else:
             u_ok = len(users) >= 10
             print("用户数: %d  （要求 ≥ 10）  %s" % (len(users), "PASS" if u_ok else "FAIL"))

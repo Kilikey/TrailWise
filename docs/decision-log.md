@@ -183,3 +183,29 @@
 - 调试开关：`--sort 0/1/2`、`--nearby --nearby-poi N --nearby-cat C`。
 - 测试：`test_core` 630 项全过（新增搜索排序有序性、类别名查找、周边局部下标/类别过滤/距离升序），约 29 秒。
 - 本轮未改动数据文件；下一步做 F1/F2（推荐 + 兴趣位图 + 动态热度）。
+
+## D18 推荐 F1 + 动态热度 F2 + 12 用户/兴趣标签（12/15 晚）
+
+- 兴趣模型：8 位兴趣掩码 `1 历史人文 / 2 自然风光 / 4 美食 / 8 购物 / 16 休闲娱乐 / 32 运动健身 / 64 校园学习 / 128 摄影打卡`；
+  `Poi.tags` 与 `User.interests` 共用同一套位定义（见 `include/store/DataStore.h`）。
+- 数据：`fetch_osm.py` 的 `add_poi` 改为按类别 + 名称关键词生成 `tags`（景点按名称判人文/自然/摄影，教学楼/图书馆→校园，
+  食堂/咖啡→美食，超市→购物，运动场→运动，游客服务/码头/住宿→休闲，18 码头另加自然，校门/纯服务设施为 0）。
+  保留旧版随机 tags 的一次 RNG 抽取，仅用于保持既有 heat/rating 序列不变；重抓模板 + 重生成 210 场景后，
+  逐行 CSV 校验非 tags 列 0 行差异。`check_scenes.py` 现在校验 tags 范围并 PASS。
+- 用户：新增 `tools/make_users.py` 生成 `data/users.csv`（12 个账号，3 名组员 + 9 个测试账号；覆盖全部 8 个兴趣位；
+  `salt` 为 16 位 hex，`hash = sha256(salt + 初始密码)`）；`docs/测试账号.md` 记录登录名与初始密码。
+  `check_scenes.py` 用户数 PASS。登录界面与口令校验留给 F15。
+- `SceneIndex`：构建 8 个兴趣位图 + `tagged_`（tags!=0）；`interestCandidates(mask, cat)` 先取兴趣并集（mask=0 时取全部带标签），
+  再与类别位图求交。
+- `AppService`：按计划接口新增 `recommend(scene, userIndex, k)`，另加 `recommendByMask(mask, cat, k)` 供 UI 临时调整兴趣；
+  候选 = 兴趣 ∩ 类别，打分 `rating*100 + log10(heat+1)*40`，`topK` 取前 K（默认 10）。
+  F2：`bumpHeat(scene, poi, delta)` 仅改内存热度并递增场景版本号；推荐缓存按 `(version, mask, cat, k)` 保存，
+  版本不匹配时下一次调用才重算（**版本号 + 惰性 top-K 重算**；不是增量索引堆/分块，README 已注明）。
+- UI：顶部“推荐 ▾”打开面板；兴趣 4×2 chip 可多选（默认取 `users.csv` 第 1 个账号的兴趣）；结果行显示 类别·评分·热度；
+  点击结果看详情。详情卡新增“点赞”（热度 +100，提示后重新打开推荐即按新热度重算）。
+  `--recommend` 调试开关用于截图；`docs/shot_recommend.png`、`docs/shot_nearby.png` 已加入 README。
+- 测试：`test_core` 1015 项全过（约 40 秒）。新增覆盖：用户数/兴趣解析（含全角分号、类别名兼容）、兴趣位图与朴素遍历对拍、
+  兴趣 ∩ 类别推荐、top-K 成员/有序性、mask=0 只推带标签、无效 userIndex、校园兴趣、动态热度（改 1e9 热度后目标跃居第一，验证缓存失效与重算）。
+- 已知限制：点赞 +100 未必立刻改变名次（测试用大幅热度验证刷新）；热度只在内存、重启恢复；推荐默认用第 1 个账号兴趣，
+  登录后按用户切换留 F15；本轮起修改数据后记得同步 `build/data` 与 `dist/data`（否则界面读旧数据）。
+- 下一步：F6/F7（96 时间片时变、多交通）、F15 登录/用户权限，以及日记线和对比实验。

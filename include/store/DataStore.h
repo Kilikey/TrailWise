@@ -50,8 +50,28 @@ struct SceneData {
     Vector<Area> areas;
 };
 
+// 用户（data/users.csv）：口令只存 salt + 散列；interests 为 8 位兴趣掩码
+struct User {
+    int id = 0;
+    std::string name;
+    std::string salt;
+    std::string hash;
+    int interests = 0;
+    std::string role;
+};
+
 // POI 类别名：1 景点 / 2 教学楼 / … / 22 邮局；未知返回“其他”
 const char* categoryName(int cat);
+
+// 8 个兴趣位（Poi.tags / User.interests 共用）：
+// 0 历史人文 / 1 自然风光 / 2 美食 / 3 购物 /
+// 4 休闲娱乐 / 5 运动健身 / 6 校园学习 / 7 摄影打卡
+constexpr int kInterestCount = 8;
+const char* interestName(int bit);
+// 单个兴趣名（也兼容类别名，如“食堂”“咖啡”）→ 掩码；未知返回 0
+int interestMaskFromName(const std::string& name);
+// 分号分隔的兴趣/类别文本 → 掩码（users.csv 的 interests 列）
+int interestMaskFromText(const std::string& text);
 
 class DataStore {
 public:
@@ -60,11 +80,14 @@ public:
 
     Vector<SceneData>& scenes() { return scenes_; }
     const Vector<SceneData>& scenes() const { return scenes_; }
+    const Vector<User>& users() const { return users_; }
 
 private:
     int indexOfScene(int sceneId) const;
+    void loadUsers(const std::string& dir);
 
     Vector<SceneData> scenes_;
+    Vector<User> users_;
 };
 
 }  // namespace ds

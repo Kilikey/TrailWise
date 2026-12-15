@@ -121,6 +121,10 @@ void SceneIndex::build(const SceneData& scene) {
     const std::size_t n = scene.pois.size();
 
     all_.resize(n);
+    tagged_.resize(n);
+    interestBits_.clear();
+    interestBits_.resize(static_cast<std::size_t>(kInterestCount));
+    for (Bitmap& b : interestBits_) b.resize(n);
     catBits_.clear();
     catBits_.resize(static_cast<std::size_t>(kMaxCat + 1));
     for (Bitmap& b : catBits_) b.resize(n);
@@ -133,6 +137,10 @@ void SceneIndex::build(const SceneData& scene) {
     for (std::size_t i = 0; i < n; ++i) {
         const Poi& p = scene.pois[i];
         all_.set(i);
+        if (p.tags != 0) tagged_.set(i);
+        for (int b = 0; b < kInterestCount; ++b) {
+            if ((p.tags & (1 << b)) != 0) interestBits_[static_cast<std::size_t>(b)].set(i);
+        }
         if (p.cat >= 0 && p.cat <= kMaxCat) catBits_[static_cast<std::size_t>(p.cat)].set(i);
 
         const std::string name = normalize(p.name);
@@ -231,6 +239,24 @@ void SceneIndex::candidates(const std::string& text, int catFilter, Bitmap& out)
         out.andWith(tmp);
         if (out.count() == 0) break;
     }
+}
+
+void SceneIndex::interestCandidates(int interestMask, int catFilter, Bitmap& out) const {
+    if (!scene_) {
+        out.resize(0);
+        return;
+    }
+    const std::size_t n = scene_->pois.size();
+    const int mask = interestMask & ((1 << kInterestCount) - 1);
+    if (mask == 0) {
+        out = tagged_;  // 不限兴趣时只推荐带兴趣标签的 POI，避免把洗手间/停车场推出来
+    } else {
+        out.resize(n);
+        for (int b = 0; b < kInterestCount; ++b) {
+            if ((mask & (1 << b)) != 0) out.orWith(interestBits_[static_cast<std::size_t>(b)]);
+        }
+    }
+    if (catFilter > 0 && catFilter <= kMaxCat) out.andWith(catBits_[static_cast<std::size_t>(catFilter)]);
 }
 
 double SceneIndex::bonusOf(int poiIndex, const Vector<std::string>& terms) const {

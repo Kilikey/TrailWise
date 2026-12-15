@@ -376,6 +376,58 @@ def simplify(pts, tol):
 # ---------------------------------------------------------------- 主流程
 
 
+# ---------------------------------------------------------------- 兴趣标签（8 位）
+# 与 C++ 侧 ds::interestName / ds::interestMaskFromText 保持一致：
+# bit0 历史人文 / bit1 自然风光 / bit2 美食 / bit3 购物 /
+# bit4 休闲娱乐 / bit5 运动健身 / bit6 校园学习 / bit7 摄影打卡
+INTEREST_HISTORY = 1 << 0
+INTEREST_NATURE = 1 << 1
+INTEREST_FOOD = 1 << 2
+INTEREST_SHOPPING = 1 << 3
+INTEREST_LEISURE = 1 << 4
+INTEREST_SPORT = 1 << 5
+INTEREST_CAMPUS = 1 << 6
+INTEREST_PHOTO = 1 << 7
+
+HISTORY_WORDS = ("宫", "殿", "寺", "庙", "塔", "阁", "亭", "祠", "陵", "遗址", "城墙",
+                 "故居", "博物馆", "纪念馆", "校史", "纪念", "碑", "像", "雕像", "塑像",
+                 "堂", "庵", "坛", "城", "旧址", "桥", "廊", "门")
+NATURE_WORDS = ("湖", "山", "林", "园", "草", "花", "海", "岛", "河", "溪", "瀑", "湿",
+                "树", "荷", "梅", "柳", "竹", "谷", "峰", "泉", "池", "潭", "堤")
+
+
+def interest_mask(cat, name, scene_type):
+    """按类别 + 名称关键词给 POI 打 8 位兴趣标签；无法归类的纯服务设施返回 0。"""
+    b = 0
+
+    def has(words):
+        return any(w in name for w in words)
+
+    if cat == 1:  # 景点
+        b |= INTEREST_PHOTO
+        if scene_type == "校园":
+            b |= INTEREST_CAMPUS
+        if has(HISTORY_WORDS):
+            b |= INTEREST_HISTORY
+        if has(NATURE_WORDS):
+            b |= INTEREST_NATURE
+        if scene_type != "校园" and not (b & (INTEREST_HISTORY | INTEREST_NATURE)):
+            b |= INTEREST_HISTORY  # 无法从名字判断时，景区景点默认偏人文
+    elif cat in (2, 9):  # 教学楼 / 图书馆
+        b |= INTEREST_CAMPUS
+    elif cat in (5, 7):  # 食堂 / 咖啡馆
+        b |= INTEREST_FOOD
+    elif cat == 6:  # 超市商店
+        b |= INTEREST_SHOPPING
+    elif cat == 10:  # 运动场
+        b |= INTEREST_SPORT
+    elif cat in (16, 18, 20):  # 游客服务 / 码头 / 住宿
+        b |= INTEREST_LEISURE
+        if cat == 18:
+            b |= INTEREST_NATURE
+    return b
+
+
 def build(sc, rid):
     sid = sc["id"]
     path = os.path.join(CACHE, f"scene{sid}.json")
@@ -503,9 +555,11 @@ def build(sc, rid):
     def add_poi(name, cat, x, y, node_id, w=0.0, h=0.0):
         rid["poi"] += 1
         pid = rid["poi"]
+        heat = rnd.randint(200, 30000)
+        rating = round(rnd.uniform(4.0, 4.9), 1)
+        rnd.randint(1, 15)  # 旧版随机 tags；保留这次抽取，避免改动既有热度/评分序列
         pois.append([pid, sid, name, cat, round(x, 1), round(y, 1),
-                     rnd.randint(200, 30000), round(rnd.uniform(4.0, 4.9), 1),
-                     rnd.randint(1, 15), node_id, w, h])
+                     heat, rating, interest_mask(cat, name, sc["type"]), node_id, w, h])
         return pid
 
     # buildings（有名字的变 POI + footprint；没名字的成普通楼宇面域）

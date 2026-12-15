@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include <QComboBox>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
@@ -45,6 +46,13 @@ QString fmtHeat(double heat) {
 }
 
 QString qs(const std::string& s) { return QString::fromUtf8(s.c_str()); }
+
+QString poiMetaText(const ds::Poi& p) {
+    return QString("%1 · ★ %2 · 热度 %3")
+        .arg(qs(ds::AppService::catName(p.cat)))
+        .arg(p.rating, 0, 'f', 1)
+        .arg(fmtHeat(p.heat));
+}
 
 const char* kPrimaryQss =
     "QPushButton{background:#1677FF;color:#FFFFFF;border:none;border-radius:10px;"
@@ -139,6 +147,14 @@ void MainWindow::buildUi() {
         if (!q.isEmpty()) hidePopovers();
     });
 
+    // ---- 推荐入口（F1/F2）
+    recommendBtn_ = new ChipButton(QStringLiteral("推荐 ▾"), host_);
+    recommendBtn_->setCheckable(false);
+    recommendBtn_->setFixedHeight(32);
+    recommendBtn_->setToolTip(QStringLiteral("按兴趣、评分和热度推荐 Top 10"));
+    applyShadow(recommendBtn_, 16, 4, 20);
+    connect(recommendBtn_, &QAbstractButton::clicked, this, [this] { showRecommend(); });
+
     // ---- 搜索结果 / 周边设施面板
     panel_ = new Card(host_);
     panel_->setFixedWidth(440);
@@ -187,8 +203,22 @@ void MainWindow::buildUi() {
         if (selectedPoi_ < 0 || sceneIdx_ < 0) return;
         showNearby(selectedPoi_, filterCat_);
     });
+    auto* bLike = new QPushButton(QStringLiteral("点赞"), detail_);
+    bLike->setStyleSheet(kGhostQss);
+    bLike->setFixedHeight(34);
+    bLike->setFixedWidth(64);
+    bLike->setCursor(Qt::PointingHandCursor);
+    bLike->setToolTip(QStringLiteral("增加该地点热度（+100），推荐排序会随之刷新"));
+    connect(bLike, &QPushButton::clicked, this, [this] {
+        if (selectedPoi_ < 0 || sceneIdx_ < 0) return;
+        svc_.bumpHeat(sceneIdx_, selectedPoi_, 100.0);
+        const ds::Poi& p = svc_.scene(sceneIdx_).pois[static_cast<std::size_t>(selectedPoi_)];
+        detailMeta_->setText(poiMetaText(p));
+        showToast(QStringLiteral("已点赞，热度 +100；推荐会在下次打开时刷新"));
+    });
     dBtns->addWidget(bGo, 1);
     dBtns->addWidget(bNear, 1);
+    dBtns->addWidget(bLike, 0);
     dl->addLayout(dBtns);
     detail_->hide();
 
@@ -375,6 +405,10 @@ void MainWindow::relayout() {
         x += c->width() + 8;
     }
     if (sortBtn_) sortBtn_->move(x + 8, chipY);
+    if (recommendBtn_) {
+        const int rx = sortBtn_ ? sortBtn_->x() + sortBtn_->width() + 8 : x + 8;
+        recommendBtn_->move(rx, chipY);
+    }
 
     const int panelY = chipY + 32 + 10;
     panel_->move(M, panelY);
@@ -445,6 +479,8 @@ void MainWindow::openNearbyForDemo(int centerPoi, int cat) {
     }
     if (idx >= 0 && idx < static_cast<int>(sc.pois.size())) showNearby(idx, cat);
 }
+
+void MainWindow::openRecommendForDemo() { showRecommend(); }
 
 void MainWindow::applyScene(int index) {
     if (index < 0 || index >= svc_.sceneCount()) return;
@@ -578,10 +614,7 @@ void MainWindow::selectPoi(int index) {
     else if (sp.y() > safeB) { fy = (safeB - 24) / ch; needPan = true; }
     if (needPan) canvas_->focusPoint(p.x, p.y, fx, fy);
     detailName_->setText(qs(p.name));
-    detailMeta_->setText(QString("%1 · ★ %2 · 热度 %3")
-                             .arg(qs(ds::AppService::catName(p.cat)))
-                             .arg(p.rating, 0, 'f', 1)
-                             .arg(fmtHeat(p.heat)));
+    detailMeta_->setText(poiMetaText(p));
 
     const ds::RouteResult r = svc_.route(sceneIdx_, sc.meta.startNode, p.nodeId, 0);
     if (r.ok) {
@@ -675,6 +708,67 @@ void MainWindow::showNearby(int centerPoi, int cat) {
     panel_->show();
     panel_->raise();
     relayout();
+}
+
+void MainWindow::showRecommend() {
+    if (sceneIdx_ < 0) return;
+    if (recMask_ < 0) {
+        recMask_ = (svc_.userCount() > 0) ? svc_.user(0).interests : 0;
+    }
+
+    ds::Vector<int> ids;
+    svc_.recommendByMask(sceneIdx_, recMask_, filterCat_, 10, ids);
+    const ds::SceneData& sc = svc_.scene(sceneIdx_);
+
+    clearPanel();
+    QString title = QStringLiteral("为你推荐 · Top 10");
+    if (filterCat_ != 0) title += QStringLiteral(" · ") + qs(ds::AppService::catName(filterCat_));
+    if (recMask_ == 0) title += QStringLiteral(" · 全部");
+    showPanelTitle(title);
+
+    // 兴趣多选（4 列 × 2 行）
+    auto* filterBox = new QWidget(panel_);
+    filterBox->setStyleSheet("background:transparent;");
+    auto* fv = new QVBoxLayout(filterBox);
+    fv->setContentsMargins(12, 2, 12, 6);
+    fv->setSpacing(4);
+    fv->addWidget(makeLabel(QStringLiteral("兴趣（可多选）"), 11, theme::muted()));
+    auto* grid = new QGridLayout();
+    grid->setContentsMargins(0, 0, 0, 0);
+    grid->setHorizontalSpacing(6);
+    grid->setVerticalSpacing(6);
+    for (int bit = 0; bit < ds::kInterestCount; ++bit) {
+        auto* chip = new ChipButton(qs(ds::interestName(bit)), filterBox);
+        chip->setChecked((recMask_ & (1 << bit)) != 0);
+        connect(chip, &QAbstractButton::clicked, this, [this, bit] {
+            recMask_ ^= (1 << bit);
+            showRecommend();
+        });
+        grid->addWidget(chip, bit / 4, bit % 4);
+    }
+    fv->addLayout(grid);
+    panelLay_->addWidget(filterBox);
+    filterBox->show();
+
+    if (ids.empty()) {
+        auto* empty = makeLabel(QStringLiteral("当前兴趣和类别下没有可推荐的地点，试试多选几个兴趣"), 12,
+                                theme::muted());
+        empty->setContentsMargins(12, 8, 12, 10);
+        panelLay_->addWidget(empty);
+        empty->show();
+    } else {
+        for (int i : ids) {
+            const ds::Poi& p = sc.pois[static_cast<std::size_t>(i)];
+            addResultRow(qs(p.name), poiMetaText(p), theme::catColor(p.cat), i);
+        }
+    }
+
+    panel_->adjustSize();
+    panel_->show();
+    panel_->raise();
+    relayout();
+    scenePanel_->hide();
+    layersPanel_->hide();
 }
 
 // ---------------------------------------------------------------- 路线

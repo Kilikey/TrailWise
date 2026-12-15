@@ -37,6 +37,7 @@ public:
     void setSceneSearchForDemo(const QString& text);
     void setSearchSortForDemo(int sortKey);
     void openNearbyForDemo(int centerPoi = -1, int cat = 0);
+    void openRecommendForDemo();
 
 protected:
     void resizeEvent(QResizeEvent*) override;
@@ -56,6 +57,7 @@ private:
     void selectPoi(int index);
     void hideDetail();
     void showNearby(int centerPoi, int cat);
+    void showRecommend();
     void requestRoute(int poiIndex);
     void applyMode(int mode);
     void clearRoute();
@@ -85,6 +87,8 @@ private:
     QVector<int> chipCats_;
     ChipButton* sortBtn_ = nullptr;
     int searchSort_ = 0;
+    ChipButton* recommendBtn_ = nullptr;
+    int recMask_ = -1;
 
     Card* panel_ = nullptr;
     QVBoxLayout* panelLay_ = nullptr;

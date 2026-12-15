@@ -44,6 +44,10 @@ public:
     // 多关键字（空格分隔，AND 关系）+ 类别过滤的候选集合
     void candidates(const std::string& text, int catFilter, Bitmap& out) const;
 
+    // 兴趣过滤候选（F1）：interestMask 为 8 位兴趣掩码（0 = 不限兴趣，取所有带标签的 POI），
+    // 再与类别位图求交；结果供 AppService 做 top-K 推荐。
+    void interestCandidates(int interestMask, int catFilter, Bitmap& out) const;
+
     // 按 评分/热度 + 名称命中加权 取 top-K（K 以外的候选不参与排序）
     // sortKey：0 综合（评分/热度/名称命中）；1 热度优先；2 评分优先
     void query(const std::string& text, int catFilter, int k, Vector<int>& out) const;
@@ -61,7 +65,9 @@ private:
 
     const SceneData* scene_ = nullptr;
     Bitmap all_;
+    Bitmap tagged_;                // tags != 0 的 POI
     Vector<Bitmap> catBits_;
+    Vector<Bitmap> interestBits_;  // 8 个兴趣位图
     StrMap<Vector<int>> exact_;
     StrMap<Vector<int>> unigram_;
     StrMap<Vector<int>> bigram_;

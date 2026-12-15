@@ -69,6 +69,7 @@ int DataStore::indexOfScene(int sceneId) const {
 
 bool DataStore::load(const std::string& dir, std::string* err) {
     scenes_.clear();
+    users_.clear();
 
     std::vector<std::string> lines;
     if (!readLines(dir + "/scenes.csv", lines)) {
@@ -231,7 +232,26 @@ bool DataStore::load(const std::string& dir, std::string* err) {
             }
         }
     }
+    loadUsers(dir);
     return true;
+}
+
+void DataStore::loadUsers(const std::string& dir) {
+    std::vector<std::string> lines;
+    if (!readLines(dir + "/users.csv", lines)) return;
+    for (const auto& ln : lines) {
+        const auto c = splitCsv(ln);
+        if (c.size() < 6) continue;
+        User u;
+        u.id = toInt(trim(c[0]));
+        u.name = trim(c[1]);
+        u.salt = trim(c[2]);
+        u.hash = trim(c[3]);
+        u.interests = interestMaskFromText(c[4]);
+        u.role = trim(c[5]);
+        if (u.id <= 0 || u.name.empty()) continue;
+        users_.push_back(std::move(u));
+    }
 }
 
 const char* categoryName(int cat) {
@@ -260,6 +280,79 @@ const char* categoryName(int cat) {
         case 22: return "邮局";
         default: return "其他";
     }
+}
+
+namespace {
+
+// 类别名作为兴趣时的兼容映射（users.csv 里也可写“食堂”“图书馆”等类别）
+int categoryInterestMask(int cat) {
+    switch (cat) {
+        case 1: return (1 << 0) | (1 << 1) | (1 << 7);  // 景点 → 历史/自然/摄影
+        case 2:
+        case 9: return (1 << 6);
+        case 5:
+        case 7: return (1 << 2);
+        case 6: return (1 << 3);
+        case 10: return (1 << 5);
+        case 16:
+        case 20: return (1 << 4);
+        case 18: return (1 << 4) | (1 << 1);
+        case 11: return (1 << 7);
+        default: return 0;
+    }
+}
+
+}  // namespace
+
+const char* interestName(int bit) {
+    switch (bit) {
+        case 0: return "历史人文";
+        case 1: return "自然风光";
+        case 2: return "美食";
+        case 3: return "购物";
+        case 4: return "休闲娱乐";
+        case 5: return "运动健身";
+        case 6: return "校园学习";
+        case 7: return "摄影打卡";
+        default: return "未知兴趣";
+    }
+}
+
+int interestMaskFromName(const std::string& raw) {
+    const std::string name = trim(raw);
+    if (name.empty()) return 0;
+    for (int b = 0; b < kInterestCount; ++b) {
+        if (name == interestName(b)) return 1 << b;
+    }
+    // 兼容类别名（完全匹配或前缀匹配，如“咖啡”→咖啡馆、“图书”→图书馆）
+    for (int c = 1; c <= 22; ++c) {
+        const std::string cn = categoryName(c);
+        if (name == cn || (cn.size() > name.size() && cn.compare(0, name.size(), name) == 0)) {
+            const int m = categoryInterestMask(c);
+            if (m != 0) return m;
+        }
+    }
+    return 0;
+}
+
+int interestMaskFromText(const std::string& text) {
+    int mask = 0;
+    std::string cur;
+    for (std::size_t i = 0; i <= text.size(); ++i) {
+        const bool atEnd = i == text.size();
+        const char c = atEnd ? ';' : text[i];
+        const bool sep = c == ';' || (static_cast<unsigned char>(c) == 0xEF && i + 2 < text.size() &&
+                                      static_cast<unsigned char>(text[i + 1]) == 0xBC &&
+                                      static_cast<unsigned char>(text[i + 2]) == 0x9B);  // 全角；
+        if (sep) {
+            mask |= interestMaskFromName(cur);
+            cur.clear();
+            if (static_cast<unsigned char>(c) == 0xEF) i += 2;
+        } else {
+            cur.push_back(c);
+        }
+    }
+    return mask;
 }
 
 }  // namespace ds
