@@ -1,0 +1,3 @@
+exp,algorithm,dataset,n,seed,ms,mem_mb,correct,note
+E3,顺序查找,北邮西土城校区,143,42,0.00,0.0,1,
+E3,哈希查找,北邮西土城校区,143,42,0.00,0.0,1,

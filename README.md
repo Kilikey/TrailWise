@@ -9,7 +9,11 @@
 > 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
 >
 > **团队协作**（仓库地址、分支约定、三人分工、210 个场景怎么拆）见 [docs/TEAM.md](docs/TEAM.md)；
-> 数据是否达标用 `python tools/check_scenes.py` 检查。
+> **完整执行计划（200 场景冲刺 + 每个人到验收前的周任务 + 任务模板）**见
+> `docs/计划书v2-200场景与三人分工.docx`（预览 PDF 同名）；
+> 数据是否达标用 `python tools/check_scenes.py` 检查；
+> 模板文件：`tools/scenes_meta_template.csv`、`tools/scene_names_start.csv`、`.github/pull_request_template.md`、
+> `docs/weekly/TEMPLATE.md`、`docs/experiments/TEMPLATE.md`、`docs/llm-log/TEMPLATE.md`、`docs/report/TEMPLATE.md`。
 
 ## 先看效果
 

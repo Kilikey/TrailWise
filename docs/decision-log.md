@@ -104,3 +104,16 @@
   - 优化点：bigram 求交最初是“每个 bigram 新建一张 12.5 KB 位图再与”，10 万条下只有 2×；
     改成倒排表有序归并后升到 3×（省掉每查询约 10 次 12.5 KB 分配/清零）。位图仍用于类别过滤与最终候选集。
 - 影响：后续 F1（推荐）、F4（多关键字排序）都复用 `SceneIndex`；`AppService::search` 只委托，不再含扫描代码。
+
+## D14 执行计划书 v2 与 200 场景模板（12/15）
+
+- 背景：v1 计划书的排期与分工过于笼统；讨论后确定“先三人一起把 210 个场景搭起来，再按三条功能线并行”。
+- 交付：
+  - `docs/计划书v2-200场景与三人分工.docx`（23 页，含 PPT 要求对照、现状、7 模板方案、200 场景冲刺分工与步骤、F1–F15/E1–E11 负责人与日期、接口/数据契约、协作流程、风险、任务模板）；同名 PDF 预览。
+  - `tools/scene_names_start.csv`：210 个起步场景名（105 景区 + 105 校园），owner = 闭/石/王 各 70。
+  - `tools/make_meta_files.py` 已生成 `tools/scenes_meta_{bi,shi,wang}.csv`（各 70 行，`template/heat/rating` 待填）。
+  - `tools/scenes_meta_template.csv`（示例）、`.github/pull_request_template.md`、`.github/ISSUE_TEMPLATE/{task,bug_report}.md`、
+    `docs/weekly/TEMPLATE.md`、`docs/experiments/{TEMPLATE.md,_template.csv}`、`docs/llm-log/TEMPLATE.md`、`docs/report/TEMPLATE.md`。
+  - 计划书由 `docs/_plan_build/build_plan_v2.py` 生成，改计划后重跑该脚本即可。
+- 数据现状（check_scenes.py）：场景 2/200；北邮西土城校区 PASS；颐和园 设施 32/50（10 种 PASS）；用户 0。
+- 排期：12/16–12/17 场景冲刺（tag `w3`）；12/18 起 闭=路线、石=数据+推荐/查询（含日记索引）、王=日记/用户/界面；M3 12/20、M4 12/27、M5 01/03、M6 01/10、M7 01/15。
