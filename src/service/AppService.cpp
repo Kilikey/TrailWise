@@ -7,6 +7,7 @@
 #include <random>
 
 #include "algo/TopK.h"
+#include "algo/TimeRoute.h"
 #include "core/Sha256.h"
 
 namespace ds {
@@ -17,6 +18,7 @@ const char* AppService::modeName(int mode) {
     switch (mode) {
         case 1: return "自行车";
         case 2: return "电瓶车";
+        case 3: return "混合";
         default: return "步行";
     }
 }
@@ -369,6 +371,26 @@ RouteResult AppService::route(int sceneIndex, int fromNode, int toNode, int mode
     if (sceneIndex < 0 || sceneIndex >= sceneCount()) return RouteResult{};
     const SceneData& sc = scene(sceneIndex);
     return ds::route(sc.graph, fromNode, toNode, maskOfMode(mode), byTime);
+}
+
+RouteResult AppService::routeTime(int sceneIndex, int fromNode, int toNode, int mode,
+                                  int departSlice) const {
+    RouteResult empty;
+    if (sceneIndex < 0 || sceneIndex >= sceneCount()) return empty;
+    if (mode < 0 || mode > 3) return empty;
+    const SceneData& sc = scene(sceneIndex);
+    if (mode == 3) {
+        // 站点：乘车点 POI（cat=17）最近的道路顶点
+        Vector<unsigned char> isStation;
+        isStation.resize(static_cast<std::size_t>(sc.graph.nodeCount()), 0);
+        for (const Poi& p : sc.pois) {
+            if (p.cat == 17 && p.nodeId >= 0 && p.nodeId < sc.graph.nodeCount()) {
+                isStation[static_cast<std::size_t>(p.nodeId)] = 1;
+            }
+        }
+        return ds::routeMixed(sc.graph, fromNode, toNode, departSlice, sc.congestion, isStation);
+    }
+    return ds::routeTime(sc.graph, fromNode, toNode, mode, departSlice, sc.congestion);
 }
 
 }  // namespace ds

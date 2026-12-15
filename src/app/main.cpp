@@ -70,11 +70,20 @@ int main(int argc, char** argv) {
         const int demoUserIdx = args.indexOf("--demo-user");
         const int demoUser = (demoUserIdx >= 0 && demoUserIdx + 1 < args.size())
                                  ? args.at(demoUserIdx + 1).toInt() : 0;
+        const int routePoiIdx = args.indexOf("--route-poi");
+        const int routePoi = (routePoiIdx >= 0 && routePoiIdx + 1 < args.size())
+                                 ? args.at(routePoiIdx + 1).toInt() : -1;
+        const int departIdx = args.indexOf("--depart");
+        const int depart = (departIdx >= 0 && departIdx + 1 < args.size())
+                               ? args.at(departIdx + 1).toInt() : -1;
         QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu, sceneQuery,
-                                         sortKey, nearby, nearbyPoi, nearbyCat, recommend, demoUser]() {
+                                         sortKey, nearby, nearbyPoi, nearbyCat, recommend, demoUser,
+                                         routePoi, depart]() {
             if (demoUser > 0) window.loginUserForDemo(demoUser);
             if (demo) window.runDemo();
+            if (routePoi >= 0) window.routeToForDemo(routePoi);
             if (mode >= 0) window.setModeForDemo(mode);
+            if (depart >= 0) window.setDepartForDemo(depart);
             if (!search.isEmpty()) window.setSearchText(search);
             if (sortKey >= 0) window.setSearchSortForDemo(sortKey);
             if (layers) window.openLayersForDemo();

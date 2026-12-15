@@ -6,7 +6,8 @@
 
 > 当前状态：可运行。场景数据为 **OpenStreetMap 真实数据**：7 套真实模板（北邮、颐和园、圆明园、天坛、清华、奥森、北海），
 > 已按模板实例化出 **210 个场景**（`data/`），场景菜单可搜索；推荐支持兴趣 Top-10（F1）与点赞后动态刷新（F2），
-> 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
+> 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
+> 多用户登录/注册与按用户兴趣推荐已接入（F15）。
 > 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
 > 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
 >
@@ -34,6 +35,7 @@
 | ![场景菜单](docs/shot_scene_menu.png) | ![场景搜索](docs/shot_scene_menu_search.png) |
 | ![推荐](docs/shot_recommend.png) | ![周边类别](docs/shot_nearby.png) |
 | ![登录](docs/shot_login.png) | ![注册](docs/shot_register.png) |
+| ![时变路线](docs/shot_route_f6.png) | ![混合交通](docs/shot_route_mixed.png) |
 
 ## 构建
 
@@ -52,7 +54,7 @@ cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Releas
       -DCMAKE_PREFIX_PATH=D:/Qtc/6.11.1/mingw_64 `
       -DCMAKE_CXX_COMPILER=D:/Qtc/Tools/mingw1310_64/bin/g++.exe
 cmake --build D:/dev/travel/build -j 8
-.\build\test_core.exe        # 核心层 1055 项断言（含索引对拍、210 场景、推荐/排序/周边、登录注册）
+.\build\test_core.exe        # 核心层 1183 项断言（含索引对拍、210 场景、推荐/排序/周边、登录、时变/混合路由）
 .\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
 ```
 
@@ -95,25 +97,26 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\package_release.ps1
 travel/
 ├── CMakeLists.txt              三个目标：ds_core（静态库）、travel（界面）、test_core（测试）
 ├── include/
-│   ├── core/                   自研容器与图：Vector / Heap / HashMap / Graph / Bitmap / Sha256
-│   ├── algo/                   TopK（小顶堆）/ Dijkstra（含截断）
+│   ├── core/                   自研容器与图：Vector / Heap / HashMap / Graph / Bitmap / Sha256 / Congestion
+│   ├── algo/                   TopK（小顶堆）/ Dijkstra（含截断）/ TimeRoute（F6/F7）
 │   ├── index/                  SceneIndex：名称哈希 / 前缀 Trie / bigram 倒排 / 类别 + 兴趣位图
 │   ├── store/                  DataStore：CSV -> 场景数据 + 用户表
 │   ├── service/                AppService：搜索 / 路线 / 周边 / 推荐 / 登录注册
 │   └── ui/                     Theme / Icons / Widgets / MapCanvas / LoginDialog / MainWindow
 ├── src/                        与 include 一一对应的实现
-├── data/                       210 个场景（由模板实例化生成，约 118 MB）
+├── data/                       210 个场景（约 119 MB）+ users.csv + congestion.csv
 ├── data_templates/             真实模板（7 套）
 ├── data/users.csv              12 个账号（salt + 口令散列 + 兴趣掩码；见 docs/测试账号.md）
 ├── tools/fetch_osm.py          从 OpenStreetMap 抓真实模板 → data_templates/
 ├── tools/build_scenes.py       模板 + scenes_meta_*.csv → data/（210 场景）
+├── tools/build_congestion.py   生成 F6 时变拥挤度 data/congestion.csv（96 片 × 3 道路类型）
 ├── tools/assign_templates.py   把 210 个场景均衡分到 7 套模板
 ├── tools/make_users.py         生成 data/users.csv（12 个账号）
 ├── tools/check_scenes.py       数据体检（--templates 可只查模板）
 ├── tools/scene_names_start.csv 210 个场景名单（每人 70，owner 列）
 ├── tools/scenes_meta_*.csv     每个场景的 template/heat/rating
 ├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
-├── tests/test_core.cpp         核心层断言（当前 1055 项，含索引与朴素实现对拍）
+├── tests/test_core.cpp         核心层断言（当前 1183 项，含索引与朴素实现对拍）
 └── docs/                       截图、决策记录、测试账号说明
 ```
 
@@ -138,35 +141,42 @@ ui  →  service  →  algo  →  core
 - `ds::Graph`：head/next/to 三数组的邻接表，边带 `vehMask`（步行/自行车/电瓶车）、`cong` 拥挤度、`roadType`
 - `ds::topK`：**小顶堆只维护 K 个**，不做全排序（计划书 5.1）
 - `ds::route`：Dijkstra，支持交通方式掩码、距离/时间两种权重、`maxDist` 截断
+- `ds::RoadTimeProfile` + `ds::routeTime` / `ds::routeMixed`（F6/F7）：时变 Dijkstra（按到达时间推进时间片）、
+  多交通状态图 `(顶点, 方式)`（步行/自行车/电瓶车 + 换乘边；站点 POI 17 约束电瓶车上下车，默认上车即走）
 - `ds::SceneIndex`（**新**）：名称哈希（完全匹配）、UTF-8 前缀 Trie、名称字节 bigram 倒排（子串检索）、
   类别位图、8 个兴趣位图；多关键字空格分隔按 AND 求交；候选集上再做 top-K；支持综合 / 热度 / 评分三种排序键（F4）。**查询不再扫描全表**
 - `AppService`：名称/类别/关键字搜索（`search` / `searchSort`）、周边设施（截断 Dijkstra + 距离堆 + 类别过滤，F9）、
-  兴趣推荐（`recommend` / `recommendByMask`，兴趣 ∩ 类别 + 评分/热度 top-K，F1）、
+ 兴趣推荐（`recommend` / `recommendByMask`，兴趣 ∩ 类别 + 评分/热度 top-K，F1）、
   动态热度（`bumpHeat` 内存加热度 + 版本号使推荐缓存惰性重算，F2）、三种方式的路线、
+  时变/混合路线（`routeTime(scene, from, to, mode=0..3, departSlice)`，F6/F7）、
   登录/注册（`login` / `registerUser`：StrMap 查账号 + 盐 + SHA-256；连续失败 5 次锁 30 秒；注册追加 users.csv，F15）
 
 **界面**（自绘，无第三方 UI 库）
 - 全屏地图画布：拖拽平移、滚轮缩放（以光标为锚点）、平滑缩放动画、点选/悬停
-- 底图：真实建筑轮廓（OSM 多边形）/ 绿地 / 水面 / 校园面域 / 步行广场 / 白色道路（含描边）、蓝色路线（白描边）
+- 底图：真实建筑轮廓（OSM 多边形）/ 绿地 / 水面 / 校园面域 / 步行广场 / 白色道路（含描边）、路线（白描边；步行蓝 / 自行车绿 / 电瓶车橙分段着色）
 - POI：类别配色圆点、**真实楼宇轮廓 + 名称**（放得下才画，自动避让）、选中水滴针、悬停放大
 - 顶部：品牌 + 场景切换（210 项，可搜索、可滚动）、账号 chip（未登录 / 当前用户名）、搜索框（实时结果列表）、7 个类别 chip、排序按钮（综合/热度/评分）、推荐入口
 - 左下：POI 详情卡（评分/热度/步行距离）+「到这里」「周边」「点赞」（周边面板支持类别下拉/输入类别名过滤）
 - 推荐面板：兴趣可多选（登录后默认取当前用户的兴趣，未登录为全部兴趣），候选 = 兴趣 ∩ 当前类别，按评分+热度取 Top 10；点赞 +100 热度后重开面板会按新热度刷新
 - 登录 / 注册对话框：用户名 + 密码；可退出登录/切换账号；注册可选 8 个兴趣并自动登录；当前用户与角色显示在账号 chip / 对话框中
-- 底部：路线卡（步行/自行车/电瓶车切换、里程、时间、开始导航）；出路线时自动把整条线框进视口
+- 底部：路线卡（步行/自行车/电瓶车/混合切换、出发时段 96 片下拉、里程、总时间、逐段拥挤度、开始导航）；出路线时自动把整条线框进视口
 - 右侧：图层（4 个开关）、定位、放大、缩小；左下比例尺；右下 OSM 署名
 
 **交互**：点击 POI 或搜索结果 → 详情卡；「到这里」→ 出路线；「周边」→ 300 米内设施按图距离排序，
 面板内可按类别过滤或直接输入类别名（如“洗手间”“咖啡”）；顶部排序按钮切换搜索结果的综合/热度/评分排序；
 「推荐」→ 兴趣 Top 10（勾选兴趣会即时重排）→ 点结果看详情 →「点赞」增加热度 → 再开推荐按新热度重算；
 点左上角账号 chip（未登录 / 用户名）→ 登录 / 注册 / 退出登录；登录后推荐默认使用该用户的兴趣；
+「到这里」后可在路线卡切换方式（含“混合”）与出发时段（96 个 15 分钟片）；混合路线按方式分段着色并显示
+“步行 → 电瓶车 → 步行”等分段与逐段拥挤度（单方式显示该方式全程拥挤度范围/均值）；
 类别 chip 过滤；场景切换；Esc/点击空白处收起弹层（弹层在点击地图时收起）。
 
 **调试开关**（做文档截图用，不影响正常使用）
 
 ```powershell
 .\build\travel.exe --shot out.png --demo            # 选中“最远建筑”并画路线
-.\build\travel.exe --shot out.png --demo --mode 1   # 自行车（0 步行 / 1 自行车 / 2 电瓶车）
+.\build\travel.exe --shot out.png --demo --mode 1   # 自行车（0 步行 / 1 自行车 / 2 电瓶车 / 3 混合）
+.\build\travel.exe --shot out.png --scene 1 --route-poi 6 --mode 0 --depart 40   # F6：颐和园 10:00 步行（--depart 0..95 = ×15 分钟）
+.\build\travel.exe --shot out.png --scene 1 --route-poi 6 --mode 3 --depart 40   # F7：混合方式（路线卡分段拥挤度 + 分段着色）
 .\build\travel.exe --shot out.png --search 咖啡      # 搜索下拉
 .\build\travel.exe --shot out.png --search 楼 --sort 1   # 搜索排序（0 综合 / 1 热度 / 2 评分）
 .\build\travel.exe --shot out.png --scene 178 --nearby --nearby-poi 45 --nearby-cat 5  # 周边面板 + 类别过滤
@@ -189,6 +199,7 @@ ui  →  service  →  algo  →  core
 | `footprints.csv` | `poiId,x1,y1,x2,y2,…`（真实建筑轮廓，一个 POI 一行） |
 | `areas.csv` | `sceneId,kind,x1,y1,x2,y2,…`（1 绿地 2 水面 3 运动场 4 普通楼宇 5 校园/园区 6 步行广场） |
 | `users.csv` | `id,name,salt,hash,interests,role`（至少 10 个账号；当前 12 个；`hash = sha256(salt + 初始密码)`；初始密码见 [docs/测试账号.md](docs/测试账号.md)） |
+| `congestion.csv` | `sceneId,roadType,slice,factor`（F6 时变拥挤度：210 场景 × 3 道路类型 × 96 个 15 分钟片） |
 
 `cat` 分类号：1 景点 / 2 教学楼 / 3 办公楼 / 4 宿舍楼 / 5 食堂 / 6 超市 / 7 咖啡 / 8 洗手间 / 9 图书馆 /
 10 运动场 / 11 校门 / 12 快递 / 13 停车点 / 14 医务室 / 15 打印店 / 16 游客服务 / 17 乘车点 / 18 码头 /
@@ -202,8 +213,14 @@ ui  →  service  →  algo  →  core
 连续 5 次失败锁定该账号 30 秒。注册（`registerUser`）要求用户名唯一、密码 ≥ 6 位，随机 16 位 salt，
 并把新行追加到 `data/users.csv`（不存明文）；成功后自动登录。角色 `admin/user` 已入库，基于角色的内容权限随日记模块接入。
 
+`congestion.csv` 的 `factor` 是通行效率系数（越小越拥挤，范围约 0.48–1.0）；实际速度 =
+`v0 × 基础 cong × factor × 方式倍率`，有效拥挤度夹到 0.2–1.0。`tools/build_congestion.py` 按场景类型生成日曲线
+（校园：早/午/晚三个高峰；景区：白天游客高峰），每个场景加 ±1.5 小时相位偏移和 ±0.02 噪声，固定种子可复现。
+主路（roadType=1）高峰降速最明显，步道次之，台阶/窄巷最小；不逐边存 96 个数。
+
 **真实数据来源**：`tools/fetch_osm.py` 用 Overpass API 抓 bbox 内的 OSM 要素，转成本地米制坐标（等距圆柱投影，以场景中心为原点，`y` 向下），
-输出到 `data_templates/`；`tools/build_scenes.py` 按 `tools/scenes_meta_*.csv` 把模板实例化为 210 个场景写到 `data/`。
+输出到 `data_templates/`；`tools/build_scenes.py` 按 `tools/scenes_meta_*.csv` 把模板实例化为 210 个场景写到 `data/`；
+`tools/build_congestion.py` 再生成 `data/congestion.csv`。
 
 当前模板（7 套，`check_scenes.py --templates` 全部 PASS）：
 
@@ -217,14 +234,15 @@ ui  →  service  →  algo  →  core
 | 奥林匹克森林公园 | 景区 | 9744 | 18785 | 210 | 58 | 152（14 种） |
 | 北海公园 | 景区 | 1222 | 2377 | 122 | 44 | 78（13 种） |
 
-- 210 个场景（`data/`）：906351 节点、1909814 有向边、76325 POI、120325 面域、33868 轮廓；CSV 约 118 MB。
+- 210 个场景（`data/`）：906351 节点、1909814 有向边、76325 POI、120325 面域、33868 轮廓；CSV 约 119 MB（含 congestion.csv 60480 行）。
 - `tools/assign_templates.py --force` 把场景均衡分到 7 套模板：校园 53/52，景区 5×21；
   7 个与模板同名的场景分别用各自的模板。
-- 场景菜单（QLineEdit + QScrollArea）可搜索 210 项；`python tools/check_scenes.py` 总体 PASS（场景 210/210、用户 12 ≥ 10、tags 合法）。
+- 场景菜单（QLineEdit + QScrollArea）可搜索 210 项；`python tools/check_scenes.py` 总体 PASS（场景 210/210、用户 12 ≥ 10、tags 合法、时变拥挤度 60480 行）。
 - 7 套模板的起点到 POI 的可达比例实测 93%～100%（奥森 195/210 最低，北邮 150/151、颐和园 105/108、清华 946/948、北海 122/122）。
 - 颐和园服务设施原来只有 32 个/10 种，补充 OSM 里无名的厕所/小卖部/停车场/游客服务等节点后达标；
   仍不足时 `fetch_osm.py` 会沿主连通分量补通用设施（模板先达标，实例化才有意义）。
-- 性能：210 个场景全部在启动时载入，冷启动约 9 秒、内存约 330 MB；`test_core`（1055 项）约 33 秒。
+- 性能：210 个场景全部在启动时载入；本机当前实测冷启动约 17 秒、内存约 330 MB；`test_core`（1183 项）约 70–85 秒
+  （含 5 次全量装载）。数据载入时间会随磁盘/安全软件负载波动（前几轮空载约 9 秒 / 33 秒）。
   数据体积主要来自“每个场景复制一份模板数据”；后续可做模板共享/懒加载来降低（不影响当前功能验收）。
 - 只改 `data/` 不改代码时，CMake 的 POST_BUILD 不会触发；跑界面/重新打包前记得手动同步 `build/data`、`dist/data`（或重新链接一次 travel）。
 
@@ -260,6 +278,9 @@ ui  →  service  →  algo  →  core
 4. 推荐缓存采用「版本号 + 惰性 top-K 重算」，不是增量索引堆；`bumpHeat` 后下一次 `recommend` 才重算。单次「点赞」只 +100 热度，可能不足以改变名次，测试里用大幅改热度验证了刷新逻辑。
 5. 推荐面板未登录时默认按全部兴趣（只过滤带兴趣标签的 POI）；登录后默认取当前用户兴趣，仍可临时勾选。口令采用 SHA-256 + 16 位 salt（非 bcrypt/argon2，课程演示用）；登录失败锁定只在内存中，重启清零。
 6. 角色 `admin/user` 已入库并随登录会话显示；基于角色的内容权限（如日记本人的编辑/删除、管理员管理）等日记模块落地时再加。
+7. F6 出发时段默认 08:00（`departSlice_=32`），可切 96 片；`congestion.csv` 的 factor 是通行效率系数（越小越堵），
+   路线卡单方式显示全程拥挤度范围/均值，混合方式按连续同方式分段显示。F7 换乘时间：取/还自行车 30/20 秒、
+   上/下电瓶车 60/30 秒（仅站点 POI 17）；默认上车即走，不模拟班次等待。E5/E6 对比实验暂未做。
 
 下一步按计划书顺序：
 
@@ -268,7 +289,8 @@ ui  →  service  →  algo  →  core
 - [x] 推荐入口 + 兴趣位图 + 热度动态更新（F1/F2；8 位兴趣掩码、用户兴趣初始化、Top-10、版本号惰性重算、点赞热度）
 - [x] 搜索排序策略：综合 / 热度 / 评分（F4）
 - [x] 周边类别过滤 + 类别名输入（F9）
-- [ ] 时变拥挤度（96 时间片）与多交通状态扩展（F6/F7）
+- [x] 时变拥挤度（96 时间片）与多交通状态扩展（F6/F7；congestion.csv、时间依赖 Dijkstra、混合状态图、分段着色/拥挤度）
+- [ ] E5/E6 对比实验（8/16/32/96 片耗时与路径差异、状态扩展代价）与其余基准
 - [ ] 多点闭环（Held-Karp + 2-opt + gap，F8）
 - [ ] 日记模块（编辑器、哈希精确查找、bigram 倒排、Huffman 压缩，F10–F14）
 - [ ] AIGC 接口与本地兜底

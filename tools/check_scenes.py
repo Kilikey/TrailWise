@@ -5,8 +5,9 @@
   服务设施 ≥ 10 种、≥ 50 个（其余 POI）
   有向边 ≥ 200
   场景总数 ≥ 200（整体，--templates 模式不要求）
-  用户 ≥ 10（data/users.csv；当前 12 个账号；登录功能在 F15 接入）
+  用户 ≥ 10（data/users.csv；当前 12 个账号；登录/注册已在 F15 接入）
   Poi.tags 为 8 位兴趣掩码（0..255）
+  data/congestion.csv：210 场景 × 3 roadType × 96 时间片（F6）
 
 用法：
   python tools/check_scenes.py                 # 检查 data/（210 个场景 + 用户）
@@ -48,6 +49,7 @@ def main():
     edges = load(base, "edges.csv")
     fps = {f[0] for f in load(base, "footprints.csv")}
     users = load(base, "users.csv")
+    congestion = load(base, "congestion.csv")
 
     print("目录: %s%s" % (base, "  [模板模式]" if args.templates else ""))
     need_count = not args.templates
@@ -107,6 +109,41 @@ def main():
             u_ok = len(users) >= 10
             print("用户数: %d  （要求 ≥ 10）  %s" % (len(users), "PASS" if u_ok else "FAIL"))
             all_ok = all_ok and u_ok
+
+        expected = {(s[0], str(rt), str(sl)) for s in scenes
+                    for rt in range(3) for sl in range(96)}
+        seen = set()
+        bad_cong = 0
+        fmin, fmax = 9.0, 0.0
+        for row in congestion:
+            if len(row) < 4:
+                bad_cong += 1
+                continue
+            key = (row[0], row[1], row[2])
+            if key in seen or key not in expected:
+                bad_cong += 1
+                continue
+            seen.add(key)
+            try:
+                factor = float(row[3])
+            except ValueError:
+                bad_cong += 1
+                continue
+            if factor <= 0.0 or factor > 1.0:
+                bad_cong += 1
+                continue
+            fmin = min(fmin, factor)
+            fmax = max(fmax, factor)
+        missing = len(expected - seen)
+        if not congestion:
+            print("时变拥挤度: 缺少 congestion.csv  FAIL（运行 tools/build_congestion.py）")
+            all_ok = False
+        elif bad_cong or missing:
+            print("时变拥挤度: %d 行，格式/越界/缺失 %d  FAIL" % (len(congestion), bad_cong + missing))
+            all_ok = False
+        else:
+            print("时变拥挤度: %d 行（%d 场景 × 3 × 96），factor %.3f~%.3f  PASS"
+                  % (len(congestion), len(scenes), fmin, fmax))
 
     print("总体:", "PASS" if all_ok else "FAIL")
     return 0 if all_ok else 1

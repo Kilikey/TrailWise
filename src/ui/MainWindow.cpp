@@ -42,6 +42,20 @@ QString fmtMinutes(double seconds) {
     return mins <= 0 ? QStringLiteral("<1 分钟") : QString("%1 分钟").arg(mins);
 }
 
+QString timeOfSlice(int slice) {
+    const int s = ((slice % 96) + 96) % 96;
+    const int mins = s * 15;
+    return QString("%1:%2")
+        .arg(mins / 60, 2, 10, QChar('0'))
+        .arg(mins % 60, 2, 10, QChar('0'));
+}
+
+QString segModeName(unsigned char bit) {
+    if (bit == ds::kBike) return QStringLiteral("自行车");
+    if (bit == ds::kShuttle) return QStringLiteral("电瓶车");
+    return QStringLiteral("步行");
+}
+
 QString fmtHeat(double heat) {
     return QLocale(QLocale::Chinese, QLocale::China).toString(static_cast<qlonglong>(heat));
 }
@@ -251,8 +265,8 @@ void MainWindow::buildUi() {
 
     auto* seg = new QHBoxLayout();
     seg->setSpacing(6);
-    const char* kModes[] = {"步行", "自行车", "电瓶车"};
-    for (int i = 0; i < 3; ++i) {
+    const char* kModes[] = {"步行", "自行车", "电瓶车", "混合"};
+    for (int i = 0; i < 4; ++i) {
         auto* b = new QPushButton(QString::fromUtf8(kModes[i]), routeCard_);
         b->setCheckable(true);
         b->setStyleSheet(kSegQss);
@@ -265,10 +279,40 @@ void MainWindow::buildUi() {
     modeBtns_[0]->setChecked(true);
     rl->addLayout(seg);
 
+    auto* departRow = new QHBoxLayout();
+    departRow->setSpacing(6);
+    departRow->addWidget(makeLabel(QStringLiteral("出发时段"), 12, theme::muted()));
+    departBox_ = new QComboBox(routeCard_);
+    for (int s = 0; s < 96; ++s) {
+        const int mins = s * 15;
+        departBox_->addItem(QString("%1:%2")
+                                .arg(mins / 60, 2, 10, QChar('0'))
+                                .arg(mins % 60, 2, 10, QChar('0')),
+                            s);
+    }
+    departBox_->setCurrentIndex(32);  // 默认 08:00
+    departBox_->setFixedHeight(30);
+    departBox_->setStyleSheet(
+        "QComboBox{background:#F5F7FA;border:1px solid #E5E8EF;border-radius:8px;"
+        "padding:2px 8px;font-size:12px;color:#1D2129;}"
+        "QComboBox::drop-down{border:none;}"
+        "QComboBox QAbstractItemView{background:#FFFFFF;selection-background-color:#E8F1FF;}");
+    departRow->addWidget(departBox_);
+    departRow->addStretch();
+    rl->addLayout(departRow);
+    connect(departBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int idx) {
+        departSlice_ = idx;
+        if (routePoi_ >= 0 && modeBtns_[0]) applyMode(mode_);
+    });
+
     routeStat_ = makeLabel(QString(), 20, theme::ink(), true);
     routeSub_ = makeLabel(QString(), 12, theme::muted());
+    routeDetail_ = makeLabel(QString(), 12, theme::ink2());
+    routeSub_->setWordWrap(true);
+    routeDetail_->setWordWrap(true);
     rl->addWidget(routeStat_);
     rl->addWidget(routeSub_);
+    rl->addWidget(routeDetail_);
 
     auto* rBtns = new QHBoxLayout();
     rBtns->setSpacing(8);
@@ -280,7 +324,7 @@ void MainWindow::buildUi() {
         if (routePoi_ < 0 || sceneIdx_ < 0) return;
         const ds::SceneData& sc = svc_.scene(sceneIdx_);
         navigating_ = true;
-        showToast(QStringLiteral("导航中 · 沿蓝色路线前往 %1")
+        showToast(QStringLiteral("导航中 · 沿高亮路线前往 %1")
                       .arg(qs(sc.pois[static_cast<std::size_t>(routePoi_)].name)));
     });
     auto* bClear = new QPushButton(QStringLiteral("清除"), routeCard_);
@@ -457,6 +501,25 @@ void MainWindow::switchScene(int index) { applyScene(index); }
 void MainWindow::setSearchText(const QString& text) { search_->edit()->setText(text); }
 
 void MainWindow::setModeForDemo(int mode) { applyMode(mode); }
+
+void MainWindow::setDepartForDemo(int departSlice) {
+    const int s = ((departSlice % 96) + 96) % 96;
+    departSlice_ = s;
+    if (departBox_) {
+        const bool blocked = departBox_->blockSignals(true);
+        departBox_->setCurrentIndex(s);
+        departBox_->blockSignals(blocked);
+    }
+    if (routePoi_ >= 0 && modeBtns_[0]) applyMode(mode_);
+}
+
+void MainWindow::routeToForDemo(int poiIndex) {
+    if (sceneIdx_ < 0) return;
+    const ds::SceneData& sc = svc_.scene(sceneIdx_);
+    if (poiIndex < 0 || poiIndex >= static_cast<int>(sc.pois.size())) return;
+    hideDetail();
+    requestRoute(poiIndex);
+}
 
 void MainWindow::openLayersForDemo() { showLayersPanel(); }
 
@@ -849,27 +912,95 @@ void MainWindow::requestRoute(int poiIndex) {
 }
 
 void MainWindow::applyMode(int mode) {
+    if (mode < 0 || mode > 3) mode = 0;
     mode_ = mode;
-    for (int i = 0; i < 3; ++i) modeBtns_[i]->setChecked(i == mode);
+    for (int i = 0; i < 4; ++i) modeBtns_[i]->setChecked(i == mode);
     if (routePoi_ < 0 || sceneIdx_ < 0) return;
 
     const ds::SceneData& sc = svc_.scene(sceneIdx_);
     const ds::Poi& target = sc.pois[static_cast<std::size_t>(routePoi_)];
-    const ds::RouteResult r = svc_.route(sceneIdx_, sc.meta.startNode, target.nodeId, mode);
+    const ds::RouteResult r =
+        svc_.routeTime(sceneIdx_, sc.meta.startNode, target.nodeId, mode, departSlice_);
 
-    const QString label = QString("%1 · 我的位置 → %2")
+    const QString label = QString("出发 %1 · %2 · 我的位置 → %3")
+                              .arg(timeOfSlice(departSlice_))
                               .arg(qs(ds::AppService::modeName(mode)))
                               .arg(qs(target.name));
     if (!r.ok) {
         routeStat_->setText(QStringLiteral("该方式暂不可达"));
         routeSub_->setText(label);
+        routeDetail_->clear();
         canvas_->clearRoute();
+        routeCard_->adjustSize();
+        relayout();
         return;
     }
-    canvas_->setRoute(r.nodes);
+
+    ds::Vector<unsigned char> modes;
+    modes.reserve(r.segments.size());
+    for (const ds::RouteSegment& seg : r.segments) modes.push_back(seg.mode);
+    if (modes.size() + 1 != r.nodes.size()) modes.clear();
+    canvas_->setRoute(r.nodes, modes);
     canvas_->focusRoute(r.nodes);
     routeStat_->setText(QString("%1 · %2").arg(fmtDist(r.length)).arg(fmtMinutes(r.time)));
     routeSub_->setText(label);
+
+    // 把连续同方式的路段聚合为“分段”，用于路线卡展示逐段拥挤度与方式序列
+    struct Leg {
+        unsigned char mode = 0;
+        double len = 0.0;
+        double time = 0.0;
+        double congWeighted = 0.0;
+        double minCong = 1e9;
+        double maxCong = -1.0;
+    };
+    ds::Vector<Leg> legs;
+    for (const ds::RouteSegment& seg : r.segments) {
+        if (legs.empty() || legs.back().mode != seg.mode) {
+            Leg l;
+            l.mode = seg.mode;
+            legs.push_back(l);
+        }
+        Leg& l = legs.back();
+        l.len += seg.len;
+        l.time += seg.time;
+        l.congWeighted += seg.cong * seg.time;
+        if (seg.cong < l.minCong) l.minCong = seg.cong;
+        if (seg.cong > l.maxCong) l.maxCong = seg.cong;
+    }
+    QString detail;
+    if (!legs.empty()) {
+        if (legs.size() == 1) {
+            const Leg& l = legs.front();
+            const double avg = l.time > 1e-9 ? l.congWeighted / l.time : l.maxCong;
+            if (l.maxCong - l.minCong < 0.005) {
+                detail = QString("逐段：%1 %2（均 %3）")
+                             .arg(segModeName(l.mode))
+                             .arg(avg, 0, 'f', 2)
+                             .arg(avg, 0, 'f', 2);
+            } else {
+                detail = QString("逐段：%1 %2–%3（均 %4）")
+                             .arg(segModeName(l.mode))
+                             .arg(l.minCong, 0, 'f', 2)
+                             .arg(l.maxCong, 0, 'f', 2)
+                             .arg(avg, 0, 'f', 2);
+            }
+        } else {
+            QString seq;
+            for (const Leg& l : legs) {
+                const double avg = l.time > 1e-9 ? l.congWeighted / l.time : l.maxCong;
+                if (!seq.isEmpty()) seq += QStringLiteral(" → ");
+                seq += QString("%1 %2").arg(segModeName(l.mode)).arg(avg, 0, 'f', 2);
+            }
+            detail = QStringLiteral("逐段：") + seq;
+        }
+        if (r.transferTime > 0.5) {
+            detail += QString(" · 换乘约 %1 秒").arg(qRound(r.transferTime));
+        }
+    }
+    routeDetail_->setText(detail);
+    routeCard_->adjustSize();
+    relayout();
 }
 
 void MainWindow::clearRoute() {

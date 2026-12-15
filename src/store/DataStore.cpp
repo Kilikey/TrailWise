@@ -95,6 +95,7 @@ bool DataStore::load(const std::string& dir, std::string* err) {
         }
         scenes_.push_back(std::move(sd));
     }
+    for (SceneData& sd : scenes_) sd.congestion.reset();
 
     // 顶点（节点 id 是全局唯一的，需转成本场景内的局部下标）
     if (!readLines(dir + "/nodes.csv", lines)) {
@@ -230,6 +231,18 @@ bool DataStore::load(const std::string& dir, std::string* err) {
                 target->w = maxx - minx;
                 target->h = maxy - miny;
             }
+        }
+    }
+
+    // 时变拥挤度（F6）：sceneId,roadType,slice,factor；缺失时保持全 1.0
+    if (readLines(dir + "/congestion.csv", lines)) {
+        for (const auto& ln : lines) {
+            const auto c = splitCsv(ln);
+            if (c.size() < 4) continue;
+            const int si = indexOfScene(toInt(c[0]));
+            if (si < 0) continue;
+            scenes_[static_cast<std::size_t>(si)].congestion.set(
+                toInt(c[1]), toInt(c[2]), static_cast<float>(toDouble(c[3])));
         }
     }
     loadUsers(dir);

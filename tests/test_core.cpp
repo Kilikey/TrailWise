@@ -7,8 +7,10 @@
 #include <string>
 
 #include "algo/Dijkstra.h"
+#include "algo/TimeRoute.h"
 #include "algo/TopK.h"
 #include "core/Bitmap.h"
+#include "core/Congestion.h"
 #include "core/Graph.h"
 #include "core/Heap.h"
 #include "core/HashMap.h"
@@ -684,6 +686,48 @@ static void testRecommend() {
             CHECK(after[0] == target);
         }
     }
+
+    // F6/F7：时变 + 多交通集成（真实场景数据）
+    {
+        const SceneData& sr = svc.scene(scenicIdx);
+        int dest = -1;
+        RouteResult peak, night, mixed;
+        for (std::size_t i = 0; i < sr.pois.size(); ++i) {
+            if (sr.pois[i].cat != 1 || sr.pois[i].nodeId < 0) continue;
+            const int node = sr.pois[i].nodeId;
+            RouteResult p = svc.routeTime(scenicIdx, sr.meta.startNode, node, 0, 40);
+            RouteResult n = svc.routeTime(scenicIdx, sr.meta.startNode, node, 0, 80);
+            if (p.ok && n.ok && p.time > n.time + 1.0) {
+                dest = static_cast<int>(i);
+                peak = p;
+                night = n;
+                mixed = svc.routeTime(scenicIdx, sr.meta.startNode, node, 3, 40);
+                break;
+            }
+        }
+        CHECK(dest >= 0);
+        if (dest >= 0) {
+            CHECK(peak.ok);
+            CHECK(night.ok);
+            CHECK(peak.time > night.time + 1.0);
+            CHECK(!peak.segments.empty());
+            CHECK(peak.nodes.front() == sr.meta.startNode);
+            CHECK(peak.nodes.back() == sr.pois[static_cast<std::size_t>(dest)].nodeId);
+            CHECK(mixed.ok);
+            CHECK(!mixed.segments.empty());
+            CHECK(mixed.time <= peak.time + 1e-6);
+            if (mixed.ok) {
+                double sumLen = 0.0;
+                for (const RouteSegment& s : mixed.segments) {
+                    CHECK(s.mode == kWalk || s.mode == kBike || s.mode == kShuttle);
+                    sumLen += s.len;
+                }
+                CHECK(std::fabs(sumLen - mixed.length) < 1e-6);
+                CHECK(mixed.nodes.front() == sr.meta.startNode);
+                CHECK(mixed.nodes.back() == sr.pois[static_cast<std::size_t>(dest)].nodeId);
+            }
+        }
+    }
     std::printf("  recommend: 兴趣过滤/类别/top-K/动态热度 OK（user0 mask=%d）\n", userMask);
 }
 
@@ -791,6 +835,122 @@ static void testAuth() {
     std::printf("  auth: SHA-256 / 登录失败限制 / 注册写盘与重载 OK\n");
 }
 
+// ---------------------------------------------------------------- 时变路由 / 多交通（F6/F7）
+
+static void testTimeRoute() {
+    // F6：单边在不同时间片的速度；多边走完跨片后按到达时间推进
+    Graph g;
+    const int a = g.addNode(0, 0), b = g.addNode(100, 0), c = g.addNode(200, 0);
+    Edge e;
+    e.len = 900.f;
+    e.v0 = 1.f;
+    e.cong = 1.f;
+    e.vehMask = kWalk;
+    e.roadType = 1;
+    g.addEdge(a, b, e);
+    g.addEdge(b, c, e);
+
+    RoadTimeProfile prof;
+    prof.reset();
+    prof.set(1, 0, 0.5f);
+    prof.set(1, 2, 0.25f);
+    RouteResult one = routeTime(g, a, b, 0, 0, prof);
+    CHECK(one.ok);
+    CHECK(std::fabs(one.time - 1800.0) < 1e-6);
+    CHECK(one.segments.size() == 1);
+    if (!one.segments.empty()) {
+        CHECK(one.segments[0].mode == kWalk);
+        CHECK(one.segments[0].slice == 0);
+        CHECK(std::fabs(one.segments[0].cong - 0.5) < 1e-6);
+    }
+    // 第一条 1800s（0.5 速度）到达时间片 2，再按 0.25 速度走第二条 3600s
+    RouteResult two = routeTime(g, a, c, 0, 0, prof);
+    CHECK(two.ok);
+    CHECK(std::fabs(two.time - 5400.0) < 1e-6);
+    CHECK(two.nodes.size() == 3);
+    CHECK(two.segments.size() == 2);
+    if (two.segments.size() == 2) {
+        CHECK(two.segments[1].slice == 2);
+        CHECK(std::fabs(two.segments[1].cong - 0.25) < 1e-6);
+        CHECK(std::fabs(two.segments[1].time - 3600.0) < 1e-6);
+    }
+    CHECK(std::fabs(two.length - 1800.0) < 1e-6);
+    // departSlice 环绕：96 → 0；factors 全 1 时与静态权重一致
+    RouteResult wrap = routeTime(g, a, b, 0, 96, prof);
+    CHECK(wrap.ok);
+    CHECK(std::fabs(wrap.time - 1800.0) < 1e-6);
+    RoadTimeProfile flat;
+    flat.reset();
+    RouteResult flatRoute = routeTime(g, a, c, 0, 32, flat);
+    CHECK(flatRoute.ok);
+    CHECK(std::fabs(flatRoute.time - 1800.0) < 1e-6);
+
+    // F7：长主路（可骑车/电瓶车）+ 末端步道；站点只在 0、1 时电瓶车胜出
+    Graph g2;
+    const int n0 = g2.addNode(0, 0), n1 = g2.addNode(2000, 0), n2 = g2.addNode(2100, 0);
+    Edge main;
+    main.len = 2000.f;
+    main.v0 = 1.3f;
+    main.cong = 1.f;
+    main.vehMask = static_cast<std::uint8_t>(kWalk | kBike | kShuttle);
+    main.roadType = 1;
+    g2.addEdge(n0, n1, main);
+    g2.addEdge(n1, n0, main);
+    Edge foot;
+    foot.len = 100.f;
+    foot.v0 = 1.15f;
+    foot.cong = 1.f;
+    foot.vehMask = kWalk;
+    foot.roadType = 0;
+    g2.addEdge(n1, n2, foot);
+    g2.addEdge(n2, n1, foot);
+    RoadTimeProfile flat2;
+    flat2.reset();
+    Vector<unsigned char> stations;
+    stations.resize(3, 0);
+    stations[0] = 1;
+    stations[1] = 1;
+
+    RouteResult mixed = routeMixed(g2, n0, n2, 32, flat2, stations);
+    const double shuttleTime = 2000.0 / (static_cast<double>(main.v0) * 4.6);
+    const double expMixed = kBoardShuttleSeconds + shuttleTime + kAlightShuttleSeconds +
+                            100.0 / static_cast<double>(foot.v0);
+    CHECK(mixed.ok);
+    CHECK(std::fabs(mixed.time - expMixed) < 1e-3);
+    CHECK(mixed.nodes.size() == 3);
+    CHECK(mixed.segments.size() == 2);
+    if (mixed.segments.size() == 2) {
+        CHECK(mixed.segments[0].mode == kShuttle);
+        CHECK(mixed.segments[1].mode == kWalk);
+        CHECK(mixed.segments[0].from == n0);
+        CHECK(mixed.segments[0].to == n1);
+        CHECK(mixed.segments[1].from == n1);
+        CHECK(mixed.segments[1].to == n2);
+    }
+    CHECK(std::fabs(mixed.transferTime - 90.0) < 1e-3);
+
+    // 没有站点时电瓶车不可用，改骑车
+    Vector<unsigned char> noStations;
+    noStations.resize(3, 0);
+    RouteResult mixed2 = routeMixed(g2, n0, n2, 32, flat2, noStations);
+    const double bikeTime = kMountBikeSeconds + 2000.0 / (static_cast<double>(main.v0) * 3.4) +
+                            kDismountBikeSeconds + 100.0 / static_cast<double>(foot.v0);
+    CHECK(mixed2.ok);
+    CHECK(std::fabs(mixed2.time - bikeTime) < 1e-3);
+    CHECK(mixed2.segments.size() == 2);
+    if (mixed2.segments.size() == 2) {
+        CHECK(mixed2.segments[0].mode == kBike);
+        CHECK(mixed2.segments[1].mode == kWalk);
+    }
+    for (const RouteSegment& seg : mixed2.segments) CHECK(seg.mode != kShuttle);
+
+    // 混合方式一定不比纯步行差（纯步行路径也在状态图里）
+    RouteResult walk = routeTime(g2, n0, n2, 0, 32, flat2);
+    CHECK(walk.ok);
+    CHECK(mixed.time <= walk.time + 1e-6);
+    std::printf("  time-route: 时间片推进/环绕 + 多交通换乘/站点约束 OK\n");
+}
+
 int main() {
     testVector();
     testHeap();
@@ -805,6 +965,7 @@ int main() {
     testRecommend();
     testSha256();
     testAuth();
+    testTimeRoute();
     std::printf("pass=%d fail=%d\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

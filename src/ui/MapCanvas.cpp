@@ -57,6 +57,7 @@ void MapCanvas::setScene(const ds::SceneData* scene) {
     selectedPoi_ = -1;
     hoverPoi_ = -1;
     routeNodes_.clear();
+    routeModes_.clear();
     needFit_ = true;
     userZoomed_ = false;
     update();
@@ -75,11 +76,20 @@ void MapCanvas::setHoverPoi(int poiIndex) {
 
 void MapCanvas::setRoute(const ds::Vector<int>& nodes) {
     routeNodes_ = nodes;
+    routeModes_.clear();
+    update();
+}
+
+void MapCanvas::setRoute(const ds::Vector<int>& nodes,
+                         const ds::Vector<unsigned char>& modeBits) {
+    routeNodes_ = nodes;
+    routeModes_ = modeBits;
     update();
 }
 
 void MapCanvas::clearRoute() {
     routeNodes_.clear();
+    routeModes_.clear();
     update();
 }
 
@@ -508,8 +518,21 @@ void MapCanvas::drawRoute(QPainter& p) const {
     p.setBrush(Qt::NoBrush);
     p.setPen(QPen(QColor(255, 255, 255), 11.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     p.drawPath(path);
-    p.setPen(QPen(theme::accent(), 6.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    p.drawPath(path);
+    if (routeModes_.size() + 1 == routeNodes_.size()) {
+        // 按方式分段着色：步行=蓝、自行车=绿、电瓶车=橙
+        for (std::size_t i = 0; i + 1 < routeNodes_.size(); ++i) {
+            const int va = routeNodes_[i], vb = routeNodes_[i + 1];
+            if (va < 0 || vb < 0 || va >= g.nodeCount() || vb >= g.nodeCount()) continue;
+            QColor col = theme::accent();
+            if (routeModes_[i] == ds::kBike) col = QColor(0x00, 0xA8, 0x70);
+            else if (routeModes_[i] == ds::kShuttle) col = QColor(0xFF, 0x7D, 0x00);
+            p.setPen(QPen(col, 6.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            p.drawLine(toScreen(g.x(va), g.y(va)), toScreen(g.x(vb), g.y(vb)));
+        }
+    } else {
+        p.setPen(QPen(theme::accent(), 6.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p.drawPath(path);
+    }
 }
 
 void MapCanvas::drawLabels(QPainter& p) const {

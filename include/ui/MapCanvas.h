@@ -21,6 +21,8 @@ public:
     void setSelectedPoi(int poiIndex);
     void setHoverPoi(int poiIndex);
     void setRoute(const ds::Vector<int>& nodes);
+    // F7：按方式分段着色；modes 与 nodes 的相邻段一一对应（nodes.size()-1 段）
+    void setRoute(const ds::Vector<int>& nodes, const ds::Vector<unsigned char>& modeBits);
     void clearRoute();
     void focusRoute(const ds::Vector<int>& nodes);   // 把整条路线框进视口（避开底部路线卡）
 
@@ -77,6 +79,7 @@ private:
 
     const ds::SceneData* scene_ = nullptr;
     ds::Vector<int> routeNodes_;
+    ds::Vector<unsigned char> routeModes_;
 
     double scale_ = 1.0;
     double fitScale_ = 1.0;

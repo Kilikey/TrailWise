@@ -5,6 +5,7 @@
   tools/fetch_osm.py       -> data_templates/（真实模板，7 套）
   tools/scenes_meta_*.csv  -> 每个场景一行 name,type,template,heat,rating
   tools/build_scenes.py    -> data/（210 个场景，全局唯一 id）
+  tools/build_congestion.py -> data/congestion.csv（F6 时变拥挤度 96 片）
   tools/check_scenes.py    -> 体检，必须总体 PASS
 
 规则：
@@ -226,7 +227,7 @@ def main():
             print("   ", b)
         return 1
     print("全部场景达到数据下限（建筑≥20、设施≥50、设施种类≥10）")
-    print("下一步：python tools/check_scenes.py")
+    print("下一步：python tools/build_congestion.py && python tools/check_scenes.py")
     return 0
 
 

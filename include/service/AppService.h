@@ -61,6 +61,10 @@ public:
     // mode: 0 步行 / 1 自行车 / 2 电瓶车
     RouteResult route(int sceneIndex, int fromNode, int toNode, int mode, bool byTime = true) const;
 
+    // F6/F7：时变最短时间；mode = 0 步行 / 1 自行车 / 2 电瓶车 / 3 混合（可换乘）
+    // departSlice：出发时间片 0..95（每片 15 分钟）；混合方式按站点约束与换乘耗时计算
+    RouteResult routeTime(int sceneIndex, int fromNode, int toNode, int mode, int departSlice) const;
+
     static const char* catName(int cat);
     static const char* modeName(int mode);
     // 按类别名查类别号（完全匹配或前缀匹配，如 “洗手间”“咖啡”）；找不到返回 0

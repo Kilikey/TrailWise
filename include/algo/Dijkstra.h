@@ -9,11 +9,24 @@
 
 namespace ds {
 
+// 一段路径（一条物理边）；F6/F7 的路线卡与分段着色用
+struct RouteSegment {
+    int from = -1;
+    int to = -1;
+    double len = 0.0;      // 本段长度，米
+    double time = 0.0;     // 本段用时（秒）
+    double cong = 0.0;     // 本段有效拥挤度（0.2..1.0，越小越堵）
+    int slice = 0;         // 本段出发时的时间片 0..95
+    std::uint8_t mode = 0; // kWalk / kBike / kShuttle
+};
+
 struct RouteResult {
     bool ok = false;
     Vector<int> nodes;     // 顶点序列
     double length = 0.0;   // 总长度，米
     double time = 0.0;     // 总时间，秒
+    double transferTime = 0.0;       // F7：换乘耗时（已计入 time）
+    Vector<RouteSegment> segments;   // F6/F7：逐边明细；旧 route() 不填
 };
 
 struct NearbyResult {

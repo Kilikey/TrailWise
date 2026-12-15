@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "core/Congestion.h"
 #include "core/Graph.h"
 #include "core/Vector.h"
 
@@ -48,6 +49,7 @@ struct SceneData {
     Graph graph;
     Vector<Poi> pois;
     Vector<Area> areas;
+    RoadTimeProfile congestion;  // F6 时变拥挤度：roadType × 96 时间片
 };
 
 // 用户（data/users.csv）：口令只存 salt + 散列；interests 为 8 位兴趣掩码

@@ -9,6 +9,7 @@
 class QLabel;
 class QLineEdit;
 class QPushButton;
+class QComboBox;
 class QScrollArea;
 class QVBoxLayout;
 class QTimer;
@@ -32,6 +33,8 @@ public:
     void runDemo();  // 选中一个 POI 并规划路线（用于截图 / 演示）
     void setSearchText(const QString& text);
     void setModeForDemo(int mode);
+    void setDepartForDemo(int departSlice);
+    void routeToForDemo(int poiIndex);
     void openLayersForDemo();
     void openSceneMenuForDemo();
     void setSceneSearchForDemo(const QString& text);
@@ -107,7 +110,10 @@ private:
     Card* routeCard_ = nullptr;
     QLabel* routeStat_ = nullptr;
     QLabel* routeSub_ = nullptr;
-    QPushButton* modeBtns_[3] = {nullptr, nullptr, nullptr};
+    QLabel* routeDetail_ = nullptr;
+    QComboBox* departBox_ = nullptr;
+    int departSlice_ = 32;  // 默认 08:00 出发
+    QPushButton* modeBtns_[4] = {nullptr, nullptr, nullptr, nullptr};
 
     IconButton* btnLayers_ = nullptr;
     IconButton* btnLocate_ = nullptr;
