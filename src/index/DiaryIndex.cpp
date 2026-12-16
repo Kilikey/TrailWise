@@ -1,6 +1,6 @@
 #include "index/DiaryIndex.h"
 
-#include <algorithm>
+#include "core/Heap.h"
 
 namespace ds {
 namespace {
@@ -28,7 +28,15 @@ void uniqueBigrams(const std::string& raw, Vector<std::string>& out) {
     if (s.size() < 2) return;
     out.reserve(s.size() - 1);
     for (std::size_t i = 0; i + 1 < s.size(); ++i) out.push_back(s.substr(i, 2));
-    std::sort(out.begin(), out.end());
+    // 用自研二叉堆做升序排序（不调用 std::sort）；堆顶是字典序最小的 bigram。
+    {
+        auto less = [](const std::string& a, const std::string& b) { return a < b; };
+        Heap<std::string, decltype(less)> heap(less);
+        for (const std::string& g : out) heap.push(g);
+        out.clear();
+        out.reserve(heap.size());
+        while (!heap.empty()) out.push_back(heap.pop());
+    }
     std::size_t w = 0;
     for (std::size_t i = 0; i < out.size(); ++i) {
         if (w == 0 || out[i] != out[w - 1]) out[w++] = out[i];

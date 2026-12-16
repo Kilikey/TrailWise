@@ -12,6 +12,7 @@
 #include "algo/TopK.h"
 #include "algo/Tsp.h"
 #include "algo/TimeRoute.h"
+#include "core/Heap.h"
 #include "core/Huffman.h"
 #include "core/Sha256.h"
 
@@ -830,7 +831,9 @@ void AppService::sortDiaryIds(Vector<int>& ids, int sortKey) const {
         const Diary* d = diaryById(id);
         return d ? d->createdAt : 0LL;
     };
-    std::sort(ids.begin(), ids.end(), [&](int a, int b) {
+    // 核心排序用自研二叉堆完成（不调用 std::sort）：
+    // 把所有 id 入堆，再按“优先级”逐个弹出，等价于一次堆排序。
+    auto before = [&](int a, int b) {
         if (sortKey == kDiaryByDestination) {
             if (scene(a) != scene(b)) return scene(a) < scene(b);
             if (heat(a) != heat(b)) return heat(a) > heat(b);
@@ -846,7 +849,12 @@ void AppService::sortDiaryIds(Vector<int>& ids, int sortKey) const {
             if (heat(a) != heat(b)) return heat(a) > heat(b);
         }
         return a < b;
-    });
+    };
+    Heap<int, decltype(before)> heap(before);
+    for (int id : ids) heap.push(id);
+    ids.clear();
+    ids.reserve(heap.size());
+    while (!heap.empty()) ids.push_back(heap.pop());
 }
 
 void AppService::listDiaries(int sortKey, int k, Vector<int>& outIds) const {
@@ -923,14 +931,22 @@ void AppService::recommendDiaries(int userIndex, int k, Vector<int>& outIds) con
     };
     Vector<Item> items = build(mask);
     if (items.empty() && mask != 0) items = build(0);
-    // 同分时按 id 升序，保证结果稳定
-    std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
-        if (a.score != b.score) return a.score > b.score;
-        return a.id < b.id;
-    });
-    const int take = std::min(k, static_cast<int>(items.size()));
-    outIds.reserve(static_cast<std::size_t>(take));
-    for (int i = 0; i < take; ++i) outIds.push_back(items[static_cast<std::size_t>(i)].id);
+    // F14 只需要 Top-K：用自研小顶堆（ds::topK）维护 K 个，不调用 std::sort。
+    // key 把 id 纳入比较：同分时 id 小的优先，结果与原来的“分数降序、id 升序”一致。
+    struct ItemKey {
+        double score;
+        int id;
+        bool operator<(const ItemKey& o) const {
+            if (score != o.score) return score < o.score;
+            return id > o.id;
+        }
+        bool operator>(const ItemKey& o) const { return o < *this; }
+    };
+    auto key = [](const Item& it) { return ItemKey{it.score, it.id}; };
+    Vector<Item> top;
+    ds::topK(items, k, key, top);
+    outIds.reserve(top.size());
+    for (const Item& it : top) outIds.push_back(it.id);
 }
 
 int AppService::addDiary(int userId, const Diary& in, std::string* err) {
