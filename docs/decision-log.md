@@ -384,3 +384,13 @@
 - 协作守则升级 **v1.1**（`docs/三方AI约束守则.md`）：新增 0.0 七条硬规则与 13 节微信速记版（先认领/一稿一主、共享文件唯一写者、禁止直接推 main（分支+PR）、2 小时内推送、分叉即停、同机同版本更新数字、队友使用本人 GitHub 账号）；同步 `docs/三方AI约束守则-微信版.md`、README/TEAM 引用；事故复盘与合并记录即本条。
 - 验证：合并后 `test_core` **1456 项通过/0 失败**（约 32 s）；`check_scenes.py` 总体 PASS；`travel.exe --check-load` 退出码 0；E1–E11 数据与报告沿用队友同机（i5-11400H）已验收结果，本地未重跑覆盖；`--check-load` 中文目录冒烟沿用队友验收记录。
 - 影响：`main` 现在是一份完整成果（E1–E11 + 验收/打包 + 中文路径修复 + 报告 8 章草稿/用户手册/小论文/周报/可用性模板 + 守则 v1.1）；剩余：报告套学校模板、5 人可用性测试、`std::sort` 合规、真实 AIGC 模型对比、最终提交包。
+
+## D27 日记排序/推荐与 bigram 去重去掉 `std::sort`（12/16 晚；合并在 D26 之后）
+
+- 背景：D25 的[要求对照表](acceptance/要求对照表.md)把 F12/F14（`AppService::sortDiaryIds`、`recommendDiaries`）和 `DiaryIndex` bigram 去重使用 `std::sort` 列为“核心算法自研”高风险点。用户要求继续做，优先处理这个扣分风险。
+- 改动：
+  - `AppService::sortDiaryIds`：把全部 id 压入自研 `ds::Heap`，按原来的“目的地/热度/评分”比较器逐个弹出，等价于一次堆排序；同分/同热度等仍按 id 升序，不改变排序结果。
+  - `AppService::recommendDiaries`：不再全排序，改用自研 `ds::topK`（小顶堆维护 K 个）；key 把 id 纳入比较，保持“分数降序、同分 id 升序”。F14 的语义本来就是 Top-K，这也更贴近题目“不必完全排序”的要求。
+  - `DiaryIndex::uniqueBigrams`：用自研 `ds::Heap<std::string>` 做升序排序后去重，不再调用 `std::sort`。
+- 影响：生产 `src/` 已无 `std::sort` 调用（`tests/bench` 的 `std::sort` 仅作为对照基准，保留）；CSV 解析仍用 `std::vector`，属于 I/O 辅助，不改。
+- 验证：`cmake --build build` 通过；`test_core` 1456 项通过；`check_scenes.py` 总体 PASS；重跑 E9/E11 并同步更新 CSV/报告（E9 构建时间因堆排序略增：10k 篇约 263 ms；E11 单跑工作集约 247 MB，吞吐 10.6k→96.0k ops/s，旧版 322 MB 是同一进程连续跑完全部实验后的分配器保活值）；提交包冒烟复验通过。

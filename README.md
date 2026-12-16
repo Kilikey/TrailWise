@@ -371,9 +371,9 @@ ui  →  service  →  algo  →  core
 | E6 | 单层 V vs 混合 3V 状态 | 状态 3×、转移 2.6×、耗时 2.3–3.0×；混合 25/25 可达（单层常不可达），圆明园 5/25 用上电瓶车 | [E6.md](docs/experiments/E6.md) |
 | E7 | TSP 四算法规模/质量 | Held-Karp k=14 约 7.1 ms；B&B 在 k≥14 达 3M 节点上限但 k=18 仅 0.22% gap；NN+2-opt 微秒级，20 子集平均 gap 0.06–0.41%、最大 4.26% | [E7.md](docs/experiments/E7.md) |
 | E8 | 范围查询：BFS / 截断 Dijkstra / 全图 | 300 m 清华：截断+堆 0.015 ms，全图 0.463 ms，线性选点 1.65 ms；BFS 多返回 482 个节点（跳数≠米制半径） | [E8.md](docs/experiments/E8.md) |
-| E9 | 日记全文检索：线性 vs bigram 倒排 | 1 万篇无命中：线性 5.78 ms → 倒排 0.010 ms（567×）；常见词倒排 6.92 ms vs 线性 5.86 ms（候选过多时倒排不占优） | [E9.md](docs/experiments/E9.md) |
+| E9 | 日记全文检索：线性 vs bigram 倒排 | 1 万篇无命中：线性 4.34 ms → 倒排 0.011 ms（402.8×）；常见词倒排 6.46 ms vs 线性 4.42 ms（候选过多时倒排不占优） | [E9.md](docs/experiments/E9.md) |
 | E10 | 压缩：无压缩 / Huffman / LZSS | 真实 24 篇：Huffman 3,474 B（1.278×），LZSS 4,697 B（0.945×）；1 MB 长文 LZSS 1.772× 优于 Huffman 1.395×；Base64 存档另 +约 33% | [E10.md](docs/experiments/E10.md) |
-| E11 | 多用户并发：1 / 10 / 50 用户 | 1→50 用户吞吐 16.8k→141k ops/s（约 8.4×），平均延迟 0.05–0.08 ms，工作集约 322 MB（+0.1 MB） | [E11.md](docs/experiments/E11.md) |
+| E11 | 多用户并发：1 / 10 / 50 用户 | 1→50 用户吞吐 10.6k→96.0k ops/s（约 9.1×），平均延迟 0.07–0.08 ms，工作集约 247 MB（+0.8 MB） | [E11.md](docs/experiments/E11.md) |
 
 实验口径/限制：
 - E5 通过“按桶平均后复制回 96 格”模拟粗时间片，Dijkstra 状态空间不变；衡量的是**时间离散精度**，不是内存/扩展量差异。
@@ -392,7 +392,7 @@ ui  →  service  →  algo  →  core
 - 小论文草稿：[docs/小论文.md](docs/小论文.md)（≥2 页 A4，待排版定稿）。
 - 周报：[docs/weekly/2026-12-16.md](docs/weekly/2026-12-16.md)；可用性测试表：[docs/可用性测试.md](docs/可用性测试.md)（待执行）；提交包说明见 [docs/report/README.md](docs/report/README.md)。
 - 协作提醒：三方 AI 守则已升级 **v1.1**（[完整版](docs/三方AI约束守则.md) / [微信速记版](docs/三方AI约束守则-微信版.md)），本次 E9–E11/文档撞车复盘见 `docs/decision-log.md` D26。
-- 仍待办：报告套模板与真实姓名、5 人可用性测试、`std::sort` 合规处理、真实 AIGC 多模型对比、最终提交包。
+- 仍待办：报告套模板与真实姓名、5 人可用性测试、真实 AIGC 多模型对比、最终提交包。
 
 已经踩过并修掉的坑记在 `docs/decision-log.md`，其中若干条值得后来人注意：
 
@@ -425,8 +425,7 @@ ui  →  service  →  algo  →  core
     用户导入的媒体文件不会被脚本自动清理（只清旧示例图名）。
 15. 中文目录下读写数据：`std::ifstream/ofstream` 直接接收 UTF-8 路径在 Windows 上会按 ANSI 代码页解释，含中文的提交目录（`姓名1-姓名2-姓名3`）会“数据装载失败”。
     已改用 `std::filesystem::u8path`（`DataStore.cpp`、`AppService.cpp`），并加 `--check-load` 自检；打包脚本在中文目录下冒烟通过。
-16. 自研合规风险：F12/F14 的日记排序/推荐（`AppService.cpp` 的 `sortDiaryIds`、`recommendDiaries`）以及日记索引去重仍使用 `std::sort`；
-    严格按“核心算法自己实现”检查会被问，建议由负责同学改用自研排序/top-K。详见 `docs/acceptance/要求对照表.md`。
+16. 核心算法自研：F12/F14 的日记排序/推荐已改用自研二叉堆 / `ds::topK`（`AppService.cpp`），`DiaryIndex` 的 bigram 去重也改用自研堆排序，生产 `src/` 已没有 `std::sort` 调用（CSV 解析中仍用 `std::vector`，属于 I/O 辅助，不是核心算法）。
 
 下一步按计划书顺序：
 
@@ -445,5 +444,6 @@ ui  →  service  →  algo  →  core
 - [x] 角色权限细化（日记本人/管理员权限）
 - [x] 验收走查、PPT 要求对照、提交包脚本与中文路径修复（`docs/acceptance/`、`tools/package_submission.ps1`）
 - [x] 11 组对比实验 E1–E11 与报告表汇总；报告 8 章草稿、用户手册、小论文、周报、可用性测试模板
-- [ ] 报告套学校模板成 `report.doc`；5 人可用性测试；`std::sort` 合规处理；最终提交包（含真实姓名/最终报告）
+- [x] F12/F14 日记排序/推荐与 DiaryIndex 去重改用自研堆/top-K（`AppService.cpp`、`DiaryIndex.cpp`；D27）
+- [ ] 报告套学校模板成 `report.doc`；5 人可用性测试；最终提交包（含真实姓名/最终报告）
 - [ ] 真实大模型/AIGC 接入与多模型对比（需要 API key）
