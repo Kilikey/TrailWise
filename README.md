@@ -8,6 +8,7 @@
 > 已按模板实例化出 **210 个场景**（`data/`），场景菜单可搜索；推荐支持兴趣 Top-10（F1）与点赞后动态刷新（F2），
 > 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
 > 多点闭环支持全排列 / Held-Karp / 分支限界 / 最近邻+2-opt 与 gap（F8）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
+> 路线线四组对比实验 E4–E7 已入库（`docs/experiments/`）。
 > 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
 > 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
 >
@@ -57,6 +58,7 @@ cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Releas
 cmake --build D:/dev/travel/build -j 8
 .\build\test_core.exe        # 核心层 1239 项断言（含索引对拍、210 场景、推荐/排序/周边、登录、时变/混合路由、TSP）
 .\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
+.\build\bench_core.exe data docs\experiments   # E4–E7 对比实验（或 tools\run_experiments.ps1）
 ```
 
 **中文路径的坑（必读）**
@@ -118,7 +120,9 @@ travel/
 ├── tools/scenes_meta_*.csv     每个场景的 template/heat/rating
 ├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
 ├── tests/test_core.cpp         核心层断言（当前 1239 项，含索引与朴素实现对拍、TSP 四算法对拍）
-└── docs/                       截图、决策记录、测试账号说明
+├── tests/bench/bench_core.cpp  E4–E7 对比实验（线性/堆、时间片、状态扩展、TSP）
+├── tools/run_experiments.ps1   一键编译并复现 E4–E7，写 docs/experiments/E*.csv
+└── docs/                       截图、决策记录、测试账号说明；docs/experiments/E4–E7
 ```
 
 分层依赖（**只允许向下**，core/algo/index 里不出现 Qt）：
@@ -255,7 +259,7 @@ ui  →  service  →  algo  →  core
 - 7 套模板的起点到 POI 的可达比例实测 93%～100%（奥森 195/210 最低，北邮 150/151、颐和园 103/108、清华 946/948、北海 122/122）。
 - 颐和园服务设施原来只有 32 个/10 种，补充 OSM 里无名的厕所/小卖部/停车场/游客服务等节点后达标；
   仍不足时 `fetch_osm.py` 会沿主连通分量补通用设施（模板先达标，实例化才有意义）。
-- 性能：210 个场景全部在启动时载入；本机当前实测冷启动约 17 秒、内存约 330 MB；`test_core`（1239 项）约 70–85 秒
+- 性能：210 个场景全部在启动时载入；本机当前实测冷启动约 17 秒、内存约 330 MB；`test_core`（1239 项）约 35–85 秒
   （含 5 次全量装载）。数据载入时间会随磁盘/安全软件负载波动（前几轮空载约 9 秒 / 33 秒）。
   数据体积主要来自“每个场景复制一份模板数据”；后续可做模板共享/懒加载来降低（不影响当前功能验收）。
 - 只改 `data/` 不改代码时，CMake 的 POST_BUILD 不会触发；跑界面/重新打包前记得手动同步 `build/data`、`dist/data`（或重新链接一次 travel）。
@@ -284,6 +288,23 @@ ui  →  service  →  algo  →  core
 | `canvas` | `#F4F6F9` | 地图底色 |
 | 字体 | Microsoft YaHei UI | 正文 13px，标题 15–20px，小字 11–12px |
 
+## 对比实验（E4–E7，路线线）
+
+实验程序：`tests/bench/bench_core.cpp`（目标 `bench_core`），原始 CSV 与报告在 [`docs/experiments/`](docs/experiments/README.md)。
+一键复现：`powershell -NoProfile -ExecutionPolicy Bypass -File tools\run_experiments.ps1`（本机约 8–20 秒，含数据装载）。
+
+| 编号 | 问题 | 关键结果 | 报告 |
+| --- | --- | --- | --- |
+| E4 | 线性选择 vs 二叉堆 Dijkstra | 颐和园/清华：堆比线性快 **55–61×**（1.38→0.025 ms、2.81→0.046 ms） | [E4.md](docs/experiments/E4.md) |
+| E5 | 时间片 8/16/32/96 | 耗时几乎不变（~0.03 ms）；8/16 片到达时间平均误差 5%、最大 12%，32 片 1.6%；96 片仅多 1 KB 表 | [E5.md](docs/experiments/E5.md) |
+| E6 | 单层 V vs 混合 3V 状态 | 状态 3×、转移 2.6×、耗时 2.6–4×；混合 25/25 可达（单层常不可达），圆明园 5/25 用上电瓶车 | [E6.md](docs/experiments/E6.md) |
+| E7 | TSP 四算法规模/质量 | Held-Karp k=14 约 5.6 ms；B&B 在 k≥14 达 3M 节点上限但 k=18 仅 0.22% gap；NN+2-opt 微秒级，20 子集平均 gap 0.06–0.41%、最大 4.26% | [E7.md](docs/experiments/E7.md) |
+
+实验口径/限制：
+- E5 通过“按桶平均后复制回 96 格”模拟粗时间片，Dijkstra 状态空间不变；衡量的是**时间离散精度**，不是内存/扩展量差异。
+- E6 的单层自行车/电瓶车只测“起点/终点就在该方式层”的可行性；混合模式含换乘。E6 的 25 个目标含 5 个站点，用于触发圆明园的电瓶车层。
+- E7 的 k=16/18 参考最优由**实验用扩展 Held-Karp**计算（生产 Held-Karp 限制 ≤14）；生产 `TourResult.gap` 在 B&B 截断时相对下界，E7 为评估质量相对精确参考。B&B 3M 节点上限是生产限制。
+
 ## 已知问题 / 下一步（按计划书里程碑）
 
 已经踩过并修掉的坑记在 `docs/decision-log.md`，其中两条值得后来人注意：
@@ -296,13 +317,15 @@ ui  →  service  →  algo  →  core
 6. 角色 `admin/user` 已入库并随登录会话显示；基于角色的内容权限（如日记本人的编辑/删除、管理员管理）等日记模块落地时再加。
 7. F6 出发时段默认 08:00（`departSlice_=32`），可切 96 片；`congestion.csv` 的 factor 是通行效率系数（越小越堵），
    路线卡单方式显示全程拥挤度范围/均值，混合方式按连续同方式分段显示。F7 换乘时间：取/还自行车 30/20 秒、
-   上/下电瓶车 60/30 秒（仅站点 POI 17）；默认上车即走，不模拟班次等待。E5/E6 对比实验暂未做。
+   上/下电瓶车 60/30 秒（仅站点 POI 17）；默认上车即走，不模拟班次等待。E5/E6 已由 E4–E7 对比实验覆盖。
 8. F8 的多点 TSP 以**同一个出发时间片**下两两最短时间为矩阵（计划书的“时间矩阵”口径），总时间是各段矩阵时间之和，
    没有逐腿推进时间片；如需更真实的时变闭环，可在得到顺序后再按顺序重算各腿。`TourResult.order` 返回 POI 下标；
    全排列 ≤8、Held-Karp ≤14、分支限界 ≤18（3M 节点上限，超限会标 `capped` 并返回当前最好解）、最近邻+2-opt 任意规模；
    近似解在 k≤14 时 gap 相对 Held-Karp 最优值，k>14 或分支限界截断时相对下界。
 9. 多点界面最多选 8 个目标（保证交互响应）；服务层 `tour` 支持到 18 个。起始点“我的位置”在颐和园已从单向门道修正到
    主 SCC 内约 18 m 处（21 个实例同步），因此颐和园相关路线数字与旧截图不同；`docs/decision-log.md` D21 记录了原因。
+10. 实验耗时随本机负载波动约 10–20%；E5 的 40 条样本未出现选路变化，只观察到到达时间误差。E4/E5/E6/E7 均可由
+   `tools/run_experiments.ps1` 重跑；E1–E3、E8–E11 仍由其他成员负责。
 
 下一步按计划书顺序：
 
@@ -313,9 +336,10 @@ ui  →  service  →  algo  →  core
 - [x] 周边类别过滤 + 类别名输入（F9）
 - [x] 时变拥挤度（96 时间片）与多交通状态扩展（F6/F7；congestion.csv、时间依赖 Dijkstra、混合状态图、分段着色/拥挤度）
 - [x] 多点闭环（F8；全排列 / Held-Karp / 分支限界 / 最近邻+2-opt、gap、多点选点/拖动排序/删除/总览界面）
-- [ ] E5/E6/E7 对比实验（8/16/32/96 片耗时与路径差异、状态扩展代价、TSP 规模–最优/近似质量–gap）与其余基准
+- [x] E4–E7 对比实验（线性/堆 Dijkstra、8/16/32/96 时间片、状态扩展 V→3V、TSP 四算法规模/质量；`tests/bench/bench_core.cpp` + `docs/experiments/`）
+- [ ] E1–E3、E8–E11（其他成员负责）与实验汇总
 - [ ] 日记模块（编辑器、哈希精确查找、bigram 倒排、Huffman 压缩，F10–F14）
 - [ ] AIGC 接口与本地兜底
 - [x] 登录 / 注册 / 多用户（F15；12 个账号、salt + SHA-256、失败 5 次锁 30 秒、注册写回 users.csv、按登录用户兴趣推荐）
 - [ ] 角色权限细化（`admin/user` 已入库；日记的本人/管理员权限随 F10–F14 接入）
-- [ ] 11 组对比实验（`tests/bench`）与报告
+- [ ] 11 组对比实验汇总与报告（E4–E7 已入库；其余待其他成员）

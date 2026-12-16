@@ -1,0 +1,5 @@
+exp,algorithm,dataset,n,seed,ms,mem_mb,correct,note
+E4,线性选择,颐和园,2885,0,1.381,0.0,1,edges=5898;queries=10;reps=3;total_ms=41.44;sample_route_sec=2072.3;note=O(V^2)
+E4,二叉堆,颐和园,2885,0,0.025,0.0,1,edges=5898;queries=10;reps=3;total_ms=0.75;note=speedup=55.08x_over_linear
+E4,线性选择,清华大学,6740,0,2.807,0.0,1,edges=14993;queries=10;reps=3;total_ms=84.20;sample_route_sec=355.0;note=O(V^2)
+E4,二叉堆,清华大学,6740,0,0.046,0.0,1,edges=14993;queries=10;reps=3;total_ms=1.38;note=speedup=61.19x_over_linear

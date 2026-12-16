@@ -41,6 +41,10 @@ target_link_libraries(travel PRIVATE ds_core Qt6::Widgets)
 add_executable(test_core tests/test_core.cpp)
 target_link_libraries(test_core PRIVATE ds_core)
 
+# E4–E7 对比实验（无 Qt；输出 docs/experiments/E*.csv）
+add_executable(bench_core tests/bench/bench_core.cpp)
+target_link_libraries(bench_core PRIVATE ds_core)
+
 enable_testing()
 add_test(NAME core COMMAND test_core WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
