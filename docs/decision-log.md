@@ -341,3 +341,21 @@
   - 截图：`docs/shot_diary.png`、`shot_diary_editor.png`、`shot_diary_recommend.png`、`shot_diary_search.png`、`shot_aigc.png`（图片帧）、`shot_aigc_cover.png`、`shot_aigc_remote.png`（mock 外部模型）。
 - 已知限制：短日记压缩依赖静态表；评分无“一人一评”去重；全文为短语子串非分词/相关度；推荐只按 tags 兴趣；AIGC 外部模型未真实接入（接口+mock 验证），动画不导出 MP4/GIF，视频媒体只存路径不参与画面；E9/E10/E11 尚未做。
 - 下一步：E9（全文线性 vs 倒排）、E10（无压缩/Huffman/LZ77）、E11（10/50 用户并发）；之后报告与用户手册。
+
+## D24 补齐 E1–E3 / E8–E11 对比实验（12/16）
+
+- 背景：D22/D23 已交付 E4–E7 与日记/AIGC；计划书表 5-2 中 E1–E3、E8（排序/top-K/查找/范围查询）和 E9–E11（全文检索/压缩/并发）尚缺，报告第 6 章没有对应数据。用户确认先补这些实验，报告与用户手册稍后。
+- 结论：只扩展基准程序与文档，不改生产算法/数据/界面。
+  - `tests/bench/bench_core.cpp` 新增 `runE1/runE2/runE3/runE8/runE9/runE10/runE11`，CLI 第 4 个参数支持 `E1..E11`；无参数仍全跑。
+  - `CMakeLists.txt`：`bench_core` 链接 `Threads::Threads`（E11 的 `std::thread`）和 Windows `psapi`（E11 读取工作集）；`travel`、`test_core`、`ds_core` 不变。
+  - `tools/run_experiments.ps1`：自动探测 `D:\Qt` / `D:\Qtc`，传 `E1..E11` 可只跑一组；脚本改为 UTF-8 BOM，兼容 Windows PowerShell 5。
+  - 新增 `docs/experiments/E1/E2/E3/E8/E9/E10/E11.md` 与 CSV，索引改为 E1–E11；E4–E7 在本机重跑并同步更新报告中的绝对耗时。
+- 关键设计/口径：
+  - E1/E2：计时不含输入复制与校验；快排/堆排/归并均为基准内自研实现，`std::sort` 作对照；E2 的 top-K 直接调用生产 `ds::topK`。
+  - E3：在 948/1,000/10,000/76,325 个名称上分别测精确/前缀/子串；`mem_mb` 是按结构布局估算的索引内存（不含公共名称池与类别/兴趣位图）；全库名称池含模板重复名称，结论偏保守。
+  - E8：BFS 按跳数（不是米制半径），CSV 中标 `correct=0` 并给出 `extra_nodes`；生产用的截断 Dijkstra+堆与线性选点、全图 Dijkstra 对照。
+  - E9：按命中数分“常见词/稀有词/无命中”三类查询；合成 1,000/10,000 篇用真实日记句子拼接，重复度高，故 1 万篇时常见词的倒排 6.92 ms 略慢于线性 5.86 ms；稀有词/无命中倒排优势明显（6.3×/567×）。生产检索不变，优化建议写入 E9 报告。
+  - E10：Huffman 用生产 `ds::huffmanCompress`（自适应/静态/原文自动取最小），LZSS 仅基准内实现；`ms` 列是压缩耗时，`decompress_ms`/`ratio`/`base64` 在 note；真实 24 篇 Huffman 3,474 B（1.278×），Base64 后 4,656 B 超过原文 4,440 B，已作为改进点记录（当前 `comp` 是附加存档，`text` 仍在 CSV）。
+  - E11：单进程多线程、共享同一 `AppService`、只读操作混合（搜索/路线/周边/日记检索/精确查找），1/10/50 用户；不覆盖登录/写日记/评分/写热度等写路径（当前按单线程界面设计），报告明确标注。
+- 验证：`cmake --build build` 通过；`tools/run_experiments.ps1` 全跑 11 组约 20.5 s（另加载数据约 10 s），`E1..E11.csv` 全部 `correct=1`（E8 的 BFS 对照行除外）；`test_core` 1456 项通过；`check_scenes.py` 总体 PASS（210 场景 / 12 用户 / 24 日记 / 60,480 拥挤度行）。
+- 影响：不影响 `ds_core`/`travel` 行为；只多一个基准构建依赖（Threads/psapi，仅 bench）；README/TEAM/实验索引同步更新。剩余：报告 8 章正文、用户手册、小论文、最终提交包；AIGC 真实外部模型与多模型对比仍待有 key 后补。

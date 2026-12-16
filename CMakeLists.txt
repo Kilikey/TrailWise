@@ -11,6 +11,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network)
+find_package(Threads REQUIRED)
 qt_standard_project_setup()
 
 # 核心库：不依赖 Qt（可在无界面环境下单测 / 基准测试）
@@ -49,7 +50,10 @@ target_link_libraries(test_core PRIVATE ds_core)
 
 # E4–E7 对比实验（无 Qt；输出 docs/experiments/E*.csv）
 add_executable(bench_core tests/bench/bench_core.cpp)
-target_link_libraries(bench_core PRIVATE ds_core)
+target_link_libraries(bench_core PRIVATE ds_core Threads::Threads)
+if (WIN32)
+  target_link_libraries(bench_core PRIVATE psapi)
+endif()
 
 enable_testing()
 add_test(NAME core COMMAND test_core WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})

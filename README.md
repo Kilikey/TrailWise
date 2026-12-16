@@ -8,7 +8,7 @@
 > 已按模板实例化出 **210 个场景**（`data/`），场景菜单可搜索；推荐支持兴趣 Top-10（F1）与点赞后动态刷新（F2），
 > 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
 > 多点闭环支持全排列 / Held-Karp / 分支限界 / 最近邻+2-opt 与 gap（F8）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
-> 路线线四组对比实验 E4–E7 已入库（`docs/experiments/`）。
+> 11 组对比实验 E1–E11 已全部入库（`docs/experiments/`）；`tools/run_experiments.ps1` 可一键复现。
 > 旅游日记 F10–F14（标题精确查找 / 全文检索 / 目的地·热度·评分排序 / Huffman 压缩 / 日记推荐）与 AIGC 旅游动画（外部接口 + 本地 Qt 兜底）已接入。
 > 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
 > 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
@@ -45,7 +45,7 @@
 
 ## 构建
 
-环境：Qt 6.11.1（mingw_64）+ MinGW-w64 GCC 13.1 + CMake 3.30 + Ninja，装在 `D:\Qtc`。
+环境：Qt 6.11.1（mingw_64）+ MinGW-w64 GCC 13.1 + CMake 3.30 + Ninja，装在 `D:\Qt`。
 
 **一、Qt Creator（推荐）**
 1. 打开 `D:\dev\travel\CMakeLists.txt`（见下面「中文路径的坑」，请打开 junction 路径，不要直接打开中文目录）。
@@ -55,14 +55,14 @@
 **二、命令行**
 
 ```powershell
-$env:PATH = "D:\Qtc\Tools\mingw1310_64\bin;D:\Qtc\Tools\Ninja;D:\Qtc\Tools\CMake_64\bin;D:\Qtc\6.11.1\mingw_64\bin;" + $env:PATH
+$env:PATH = "D:\Qt\Tools\mingw1310_64\bin;D:\Qt\Tools\Ninja;D:\Qt\Tools\CMake_64\bin;D:\Qt\6.11.1\mingw_64\bin;" + $env:PATH
 cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Release `
-      -DCMAKE_PREFIX_PATH=D:/Qtc/6.11.1/mingw_64 `
-      -DCMAKE_CXX_COMPILER=D:/Qtc/Tools/mingw1310_64/bin/g++.exe
+      -DCMAKE_PREFIX_PATH=D:/Qt/6.11.1/mingw_64 `
+      -DCMAKE_CXX_COMPILER=D:/Qt/Tools/mingw1310_64/bin/g++.exe
 cmake --build D:/dev/travel/build -j 8
 .\build\test_core.exe        # 核心层 1456 项断言（含索引对拍、210 场景、路线、TSP、Huffman、日记索引/服务）
 .\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
-.\build\bench_core.exe data docs\experiments   # E4–E7 对比实验（或 tools\run_experiments.ps1）
+.\build\bench_core.exe data docs\experiments   # E1–E11 对比实验（或 tools\run_experiments.ps1）
 ```
 
 **中文路径的坑（必读）**
@@ -127,9 +127,9 @@ travel/
 ├── tools/scenes_meta_*.csv     每个场景的 template/heat/rating
 ├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
 ├── tests/test_core.cpp         核心层断言（当前 1456 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
-├── tests/bench/bench_core.cpp  E4–E7 对比实验（线性/堆、时间片、状态扩展、TSP）
-├── tools/run_experiments.ps1   一键编译并复现 E4–E7，写 docs/experiments/E*.csv
-└── docs/                       截图、决策记录、测试账号、experiments/E4–E7、llm-log/AIGC
+├── tests/bench/bench_core.cpp  E1–E11 对比实验（排序/top-K/查找/路线/范围查询/日记检索/压缩/并发）
+├── tools/run_experiments.ps1   一键编译并复现 E1–E11，写 docs/experiments/E*.csv
+└── docs/                       截图、决策记录、测试账号、experiments/E1–E11、llm-log/AIGC
 ```
 
 分层依赖（**只允许向下**，core/algo/index 里不出现 Qt）：
@@ -336,22 +336,33 @@ ui  →  service  →  algo  →  core
 | `canvas` | `#F4F6F9` | 地图底色 |
 | 字体 | Microsoft YaHei UI | 正文 13px，标题 15–20px，小字 11–12px |
 
-## 对比实验（E4–E7，路线线）
+## 对比实验（E1–E11）
 
 实验程序：`tests/bench/bench_core.cpp`（目标 `bench_core`），原始 CSV 与报告在 [`docs/experiments/`](docs/experiments/README.md)。
-一键复现：`powershell -NoProfile -ExecutionPolicy Bypass -File tools\run_experiments.ps1`（本机约 8–20 秒，含数据装载）。
+一键复现：`powershell -NoProfile -ExecutionPolicy Bypass -File tools\run_experiments.ps1`（本机全部 11 组约 20 秒，另加数据装载约 10 秒）。
 
 | 编号 | 问题 | 关键结果 | 报告 |
 | --- | --- | --- | --- |
-| E4 | 线性选择 vs 二叉堆 Dijkstra | 颐和园/清华：堆比线性快 **55–61×**（1.38→0.025 ms、2.81→0.046 ms） | [E4.md](docs/experiments/E4.md) |
-| E5 | 时间片 8/16/32/96 | 耗时几乎不变（~0.03 ms）；8/16 片到达时间平均误差 5%、最大 12%，32 片 1.6%；96 片仅多 1 KB 表 | [E5.md](docs/experiments/E5.md) |
-| E6 | 单层 V vs 混合 3V 状态 | 状态 3×、转移 2.6×、耗时 2.6–4×；混合 25/25 可达（单层常不可达），圆明园 5/25 用上电瓶车 | [E6.md](docs/experiments/E6.md) |
-| E7 | TSP 四算法规模/质量 | Held-Karp k=14 约 5.6 ms；B&B 在 k≥14 达 3M 节点上限但 k=18 仅 0.22% gap；NN+2-opt 微秒级，20 子集平均 gap 0.06–0.41%、最大 4.26% | [E7.md](docs/experiments/E7.md) |
+| E1 | 排序：冒泡/插入/快排/归并/堆排/std::sort | 20k 时快排 0.94 ms、冒泡 391.9 ms；200k 时快排 10.92 ms、std::sort 9.63 ms；`ds::Vector` 与 `std::vector` 差 2–7% | [E1.md](docs/experiments/E1.md) |
+| E2 | top-K：全排序 vs 小顶堆 | 76,325 个 POI 取前 10：全排序 4.39 ms vs top-K 0.035 ms（**125.8×**）；1M 取前 10 约 130×；K 越大优势越小 | [E2.md](docs/experiments/E2.md) |
+| E3 | 名称查找：顺序/二分/哈希/Trie/bigram | 76,325 名称：精确 0.067→0.0003 ms（哈希，约 224×），前缀 0.207→0.0013 ms，子串 1.38→0.13 ms；索引内存 0.29–6.63 MB | [E3.md](docs/experiments/E3.md) |
+| E4 | 线性选择 vs 二叉堆 Dijkstra | 颐和园/清华：堆比线性快 **56.9–88.5×**（2.35→0.041 ms、4.48→0.051 ms） | [E4.md](docs/experiments/E4.md) |
+| E5 | 时间片 8/16/32/96 | 耗时几乎不变（0.037–0.058 ms）；8/16 片到达时间平均误差 5%、最大 12%，32 片 1.6%；96 片仅多 1 KB 表 | [E5.md](docs/experiments/E5.md) |
+| E6 | 单层 V vs 混合 3V 状态 | 状态 3×、转移 2.6×、耗时 2.3–3.0×；混合 25/25 可达（单层常不可达），圆明园 5/25 用上电瓶车 | [E6.md](docs/experiments/E6.md) |
+| E7 | TSP 四算法规模/质量 | Held-Karp k=14 约 7.1 ms；B&B 在 k≥14 达 3M 节点上限但 k=18 仅 0.22% gap；NN+2-opt 微秒级，20 子集平均 gap 0.06–0.41%、最大 4.26% | [E7.md](docs/experiments/E7.md) |
+| E8 | 范围查询：BFS / 截断 Dijkstra / 全图 | 300 m 清华：截断+堆 0.015 ms，全图 0.463 ms，线性选点 1.65 ms；BFS 多返回 482 个节点（跳数≠米制半径） | [E8.md](docs/experiments/E8.md) |
+| E9 | 日记全文检索：线性 vs bigram 倒排 | 1 万篇无命中：线性 5.78 ms → 倒排 0.010 ms（567×）；常见词倒排 6.92 ms vs 线性 5.86 ms（候选过多时倒排不占优） | [E9.md](docs/experiments/E9.md) |
+| E10 | 压缩：无压缩 / Huffman / LZSS | 真实 24 篇：Huffman 3,474 B（1.278×），LZSS 4,697 B（0.945×）；1 MB 长文 LZSS 1.772× 优于 Huffman 1.395×；Base64 存档另 +约 33% | [E10.md](docs/experiments/E10.md) |
+| E11 | 多用户并发：1 / 10 / 50 用户 | 1→50 用户吞吐 16.8k→141k ops/s（约 8.4×），平均延迟 0.05–0.08 ms，工作集约 322 MB（+0.1 MB） | [E11.md](docs/experiments/E11.md) |
 
 实验口径/限制：
 - E5 通过“按桶平均后复制回 96 格”模拟粗时间片，Dijkstra 状态空间不变；衡量的是**时间离散精度**，不是内存/扩展量差异。
 - E6 的单层自行车/电瓶车只测“起点/终点就在该方式层”的可行性；混合模式含换乘。E6 的 25 个目标含 5 个站点，用于触发圆明园的电瓶车层。
 - E7 的 k=16/18 参考最优由**实验用扩展 Held-Karp**计算（生产 Held-Karp 限制 ≤14）；生产 `TourResult.gap` 在 B&B 截断时相对下界，E7 为评估质量相对精确参考。B&B 3M 节点上限是生产限制。
+- E4–E7 本轮在本机重跑并刷新了 CSV/报告；机器从旧报告的 Ryzen 7 8845H 换成了 i5-11400H，绝对耗时随之变化，结论不变。
+- E8 的 BFS 是**按跳数**的范围遍历（非米制半径），CSV 标 `correct=0` 并给出 `extra_nodes`，只作对照；生产用截断 Dijkstra。
+- E3/E9 的 `mem_mb` 是结构布局估算；E11 的 `mem_mb` 是进程工作集。E11 只覆盖只读查询，登录/写日记/评分/写热度等写路径未做并发测试。
+- E10 的 `ms` 列是压缩耗时，`note` 中另有 `decompress_ms`、`raw`、`packed`、`ratio`、`base64`；LZSS 只在基准中实现，不改变生产代码。
 
 ## 已知问题 / 下一步（按计划书里程碑）
 
@@ -372,12 +383,14 @@ ui  →  service  →  algo  →  core
    近似解在 k≤14 时 gap 相对 Held-Karp 最优值，k>14 或分支限界截断时相对下界。
 9. 多点界面最多选 8 个目标（保证交互响应）；服务层 `tour` 支持到 18 个。起始点“我的位置”在颐和园已从单向门道修正到
    主 SCC 内约 18 m 处（21 个实例同步），因此颐和园相关路线数字与旧截图不同；`docs/decision-log.md` D21 记录了原因。
-10. 实验耗时随本机负载波动约 10–20%；E5 的 40 条样本未出现选路变化，只观察到到达时间误差。E4/E5/E6/E7 均可由
-   `tools/run_experiments.ps1` 重跑；E1–E3、E8 仍由其他成员负责，E9–E11 待补。
+10. 实验耗时随本机负载波动约 10–20%；E5 的 40 条样本未出现选路变化，只观察到到达时间误差。E1–E11 均可由
+   `tools/run_experiments.ps1` 重跑；E4–E7 本轮按当前机器重跑刷新；E8 的 BFS 只作跳数对照（非米制半径），
+   E9 在 1 万篇重复语料上常见词的倒排略慢于线性、稀有词/无命中倒排优势明显，均已在对应报告里说明。
 11. 日记：标题精确查找同名取最新一条；全文检索是大小写不敏感的**短语子串**匹配（bigram 倒排 + 逐条子串复核），不切词/不做相关度排序，结果按热度降序；
     推荐按「兴趣 ∩ tags」+ 评分/热度打分（无命中时回退全部）；评分允许重复提交（无“一人一评”存储）；浏览量在打开详情时 +1 并写回 CSV。
-12. 压缩：`comp` 字段为「静态 Huffman / 自适应 Huffman / 原文」三者取最小（1 字节模式 + 4 字节长度 + 载荷），短日记约 76–79%；
+12. 压缩：`comp` 字段为「静态 Huffman / 自适应 Huffman / 原文」三者取最小（1 字节模式 + 4 字节长度 + 载荷），短日记压缩到约 78–85%；
     种子 CSV 的 `comp` 可空，加载时按需计算、保存/评分/“压缩存档”时写回；`comp` 损坏可由 `decompressDiary` 报错。
+    `comp` 以 Base64 写回 CSV，存储体积约 +33%，且 `diaries.csv` 同时保存正文；若要把磁盘占用真正降下来，应只存二进制压缩载荷（见 E10）。
 13. AIGC：外部模型只负责生成分镜字幕（JSON），画面由本地 Qt 渲染；未配置 key 或失败时自动本地兜底。目前**未实际调用真实外部模型**（无 key），
     只用本地 mock HTTP 验证了接口与回退；动画为窗口内播放，不导出 MP4/GIF；媒体只展示图片，视频路径可存储/导入但不参与动画。
 14. 日记数据模型在计划书字段上追加 `tags`、`comp` 两列；`data/media/` 与 `diaries.csv` 为本轮新增；`make_diaries.py` 可重建种子，
@@ -395,8 +408,7 @@ ui  →  service  →  algo  →  core
 - [x] E4–E7 对比实验（线性/堆 Dijkstra、8/16/32/96 时间片、状态扩展 V→3V、TSP 四算法规模/质量；`tests/bench/bench_core.cpp` + `docs/experiments/`）
 - [x] 日记模块 F10–F14（编辑/浏览/评分、标题哈希、bigram 全文检索、目的地/热度/评分排序、Huffman 压缩、兴趣推荐、本人/admin 权限）
 - [x] AIGC 旅游动画（外部 HTTP 接口可配置 + 本地 Qt 动画兜底 + `docs/llm-log/` 记录）
-- [ ] E9–E11 对比实验（全文检索线性 vs 倒排、无压缩/Huffman/LZ77、10/50 用户并发）
-- [ ] E1–E3、E8（其他成员负责）与实验汇总
+- [x] E1–E3、E8–E11 对比实验（排序/top-K/查找结构/范围查询/全文检索/Huffman-LZSS/并发；报告与原始数据见 `docs/experiments/`）
 - [x] 登录 / 注册 / 多用户（F15；12 个账号、salt + SHA-256、失败 5 次锁 30 秒、注册写回 users.csv、按登录用户兴趣推荐）
 - [x] 角色权限细化（日记本人/管理员权限）
-- [ ] 11 组对比实验汇总与报告（E4–E7、E9–E11 进行中；E1–E3/E8 待其他成员）
+- [ ] 11 组对比实验已入库并汇总进报告（E1–E11 数据齐全）；剩余：报告 8 章正文、用户手册、小论文与提交包

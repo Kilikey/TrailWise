@@ -1,0 +1,4 @@
+exp,algorithm,dataset,n,seed,ms,mem_mb,correct,note
+E11,并发1用户,读操作混合(搜索/路线/周边/日记),1,42,0.0528,322.0078,1,users=1;ops_per_user=40;ops=40;wall_ms=2.4;throughput_ops_s=16831;p95_ms=0.2329;max_ms=0.3249;ws_before_mb=322.0;ws_after_mb=322.0;delta_mb=0.0;mode=read_only_mix
+E11,并发10用户,读操作混合(搜索/路线/周边/日记),10,42,0.0779,322.0391,1,users=10;ops_per_user=40;ops=400;wall_ms=4.7;throughput_ops_s=84825;p95_ms=0.3406;max_ms=1.1082;ws_before_mb=322.0;ws_after_mb=322.0;delta_mb=0.0;mode=read_only_mix
+E11,并发50用户,读操作混合(搜索/路线/周边/日记),50,42,0.0638,322.0977,1,users=50;ops_per_user=40;ops=2000;wall_ms=14.2;throughput_ops_s=141328;p95_ms=0.3045;max_ms=0.8371;ws_before_mb=322.0;ws_after_mb=322.1;delta_mb=0.1;mode=read_only_mix

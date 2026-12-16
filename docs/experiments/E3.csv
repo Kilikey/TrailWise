@@ -1,0 +1,29 @@
+exp,algorithm,dataset,n,seed,ms,mem_mb,correct,note
+E3,顺序查找(精确),清华大学(948 POI),948,42,0.0008,0.0000,1,build_ms=0.00;queries=20;reps=100;range=exact;no_index
+E3,顺序前缀,清华大学(948 POI),948,42,0.0030,0.0000,1,build_ms=0.00;queries=20;reps=100;range=prefix;no_index
+E3,顺序子串,清华大学(948 POI),948,42,0.0229,0.0000,1,build_ms=0.00;queries=20;reps=100;range=substring;no_index
+E3,二分查找(精确),清华大学(948 POI),948,42,0.0001,0.0036,1,build_ms=0.09;queries=20;reps=100;range=exact;sorted_index
+E3,哈希查找(精确),清华大学(948 POI),948,42,0.0001,0.0843,1,build_ms=0.18;queries=20;reps=100;range=exact;hash_index
+E3,Trie前缀,清华大学(948 POI),948,42,0.0003,0.5082,1,build_ms=0.90;queries=20;reps=100;range=prefix;trie
+E3,bigram倒排子串,清华大学(948 POI),948,42,0.0012,0.1962,1,build_ms=0.35;queries=20;reps=100;range=substring;bigrams=1696;postings=12910;mem_estimated=1
+E3,顺序查找(精确),全库名称池(1000),1000,42,0.0007,0.0000,1,build_ms=0.00;queries=20;reps=100;range=exact;no_index
+E3,顺序前缀,全库名称池(1000),1000,42,0.0030,0.0000,1,build_ms=0.00;queries=20;reps=100;range=prefix;no_index
+E3,顺序子串,全库名称池(1000),1000,42,0.0251,0.0000,1,build_ms=0.00;queries=20;reps=100;range=substring;no_index
+E3,二分查找(精确),全库名称池(1000),1000,42,0.0001,0.0038,1,build_ms=0.10;queries=20;reps=100;range=exact;sorted_index
+E3,哈希查找(精确),全库名称池(1000),1000,42,0.0001,0.0883,1,build_ms=0.15;queries=20;reps=100;range=exact;hash_index
+E3,Trie前缀,全库名称池(1000),1000,42,0.0003,0.3688,1,build_ms=0.46;queries=20;reps=100;range=prefix;trie
+E3,bigram倒排子串,全库名称池(1000),1000,42,0.0012,0.1807,1,build_ms=0.39;queries=20;reps=100;range=substring;bigrams=1526;postings=13430;mem_estimated=1
+E3,顺序查找(精确),全库名称池(10000),10000,42,0.0141,0.0000,1,build_ms=0.00;queries=20;reps=20;range=exact;no_index
+E3,顺序前缀,全库名称池(10000),10000,42,0.0409,0.0000,1,build_ms=0.00;queries=20;reps=20;range=prefix;no_index
+E3,顺序子串,全库名称池(10000),10000,42,0.2218,0.0000,1,build_ms=0.00;queries=20;reps=20;range=substring;no_index
+E3,二分查找(精确),全库名称池(10000),10000,42,0.0003,0.0381,1,build_ms=1.54;queries=20;reps=20;range=exact;sorted_index
+E3,哈希查找(精确),全库名称池(10000),10000,42,0.0001,0.8663,1,build_ms=0.70;queries=20;reps=20;range=exact;hash_index
+E3,Trie前缀,全库名称池(10000),10000,42,0.0005,0.8415,1,build_ms=3.61;queries=20;reps=20;range=prefix;trie
+E3,bigram倒排子串,全库名称池(10000),10000,42,0.0082,0.9059,1,build_ms=3.20;queries=20;reps=20;range=substring;bigrams=2070;postings=132816;mem_estimated=1
+E3,顺序查找(精确),全库名称池(76325),76325,42,0.0671,0.0000,1,build_ms=0.00;queries=20;reps=5;range=exact;no_index
+E3,顺序前缀,全库名称池(76325),76325,42,0.2070,0.0000,1,build_ms=0.00;queries=20;reps=5;range=prefix;no_index
+E3,顺序子串,全库名称池(76325),76325,42,1.3773,0.0000,1,build_ms=0.00;queries=20;reps=5;range=substring;no_index
+E3,二分查找(精确),全库名称池(76325),76325,42,0.0006,0.2912,1,build_ms=11.63;queries=20;reps=5;range=exact;sorted_index
+E3,哈希查找(精确),全库名称池(76325),76325,42,0.0003,6.6284,1,build_ms=2.28;queries=20;reps=5;range=exact;hash_index
+E3,Trie前缀,全库名称池(76325),76325,42,0.0013,1.2873,1,build_ms=8.78;queries=20;reps=5;range=prefix;trie
+E3,bigram倒排子串,全库名称池(76325),76325,42,0.1315,5.9125,1,build_ms=16.63;queries=20;reps=5;range=substring;bigrams=2140;postings=1007017;mem_estimated=1

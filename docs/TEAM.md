@@ -6,11 +6,11 @@
 > 完整执行计划（23 页，含 200 场景冲刺与每人周任务）见
 > `docs/计划书v2-200场景与三人分工.docx`（预览 PDF 同名）。本文件是它的速查版。
 >
-> 当前进度（2026-12-16 早）：7 套真实模板（210 场景）与 12 个用户账号已就绪，`check_scenes.py` 总体 PASS；
+> 当前进度（2026-12-16）：7 套真实模板（210 场景）与 12 个用户账号已就绪，`check_scenes.py` 总体 PASS；
 > 推荐入口/兴趣位图/动态热度（F1/F2）、搜索排序（F4）、周边类别过滤（F9）、时变与多交通（F6/F7）、
-> 多点闭环（F8）、登录/注册（F15）已完成，路线线实验 E4–E7 已入库。
+> 多点闭环（F8）、登录/注册（F15）已完成；对比实验 **E1–E11 已全部入库**（`docs/experiments/`）。
 > 日记 F10–F14、AIGC 旅游动画、本人/admin 日记权限已完成，`test_core` 1456 项通过。
-> 下一步：E9–E11 对比实验、E1–E3/E8（其他成员）、报告与用户手册。
+> 下一步：报告 8 章正文 + 用户手册 + 小论文 + 最终提交包；AIGC 真实外部模型/多模型对比（有 API key 时）。
 >
 > 三方 AI 协作细则见 `docs/三方AI约束守则.md`（v1.0，2026-12-15）。
 
@@ -22,11 +22,11 @@
 - `data/users.csv` 已有 12 个账号（salt + 口令散列 + 兴趣掩码）；登录 / 注册 / 退出、失败锁定、注册写盘已接入（F15）。
 - `data/congestion.csv` 已有 210 场景 × 3 道路类型 × 96 时间片（F6）；`tools/build_congestion.py` 可复现生成。
 - 颐和园模板起点已从单向门道修正到主 SCC 节点（约 18 m），21 个实例同步；`fetch_osm.py` 已加入起点 SCC 检查（F8 闭环需要）。
-- 路线线 E4–E7 已入库：`tests/bench/bench_core.cpp`（CMake 目标 `bench_core`）+ `tools/run_experiments.ps1` + `docs/experiments/E4..E7.md/csv`。
+- 对比实验 E1–E11 已入库：`tests/bench/bench_core.cpp`（CMake 目标 `bench_core`）+ `tools/run_experiments.ps1` + `docs/experiments/E1..E11.md/csv`。
 - 日记线 F10–F14 已接入：`data/diaries.csv`（24 条）+ `data/media/`（4 张示例图）+ `DiaryIndex` + Huffman + `DiaryDialog`/编辑/评分/推荐/AIGC；AIGC 外部接口可配置，默认走本地 Qt 兜底，记录在 `docs/llm-log/AIGC.md`。
-- 还没做的（按计划书编号）：
-  - E9（全文检索线性 vs 倒排）、E10（压缩：无/Huffman/LZ77）、E11（10/50 用户并发）
-  - E1–E3、E8（其他成员）与实验汇总、报告 8 项 + 用户手册
+- 还没做的：
+  - 报告 8 项（`report.doc`）+ 用户手册 + 2 页小论文 + 最终提交包（`姓名1-姓名2-姓名3/`）
+  - AIGC 外部真实模型调用与多模型能力对比（当前接口+mock 验证、本地兜底；记录见 `docs/llm-log/`）
 
 ## 2. 仓库与第一次推送
 
