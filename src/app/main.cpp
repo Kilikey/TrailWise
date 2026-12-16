@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QDialog>
 #include <QDir>
 #include <QFileInfo>
 #include <QFont>
@@ -86,9 +87,27 @@ int main(int argc, char** argv) {
             const int v = s.trimmed().toInt(&ok);
             if (ok && v >= 0) tourPois.push_back(v);
         }
+        const int diaryModeIdx = args.indexOf("--diary-mode");
+        const int diaryMode = (diaryModeIdx >= 0 && diaryModeIdx + 1 < args.size())
+                                  ? args.at(diaryModeIdx + 1).toInt() : 0;
+        const int diaryQueryIdx = args.indexOf("--diary-query");
+        const QString diaryQuery = (diaryQueryIdx >= 0 && diaryQueryIdx + 1 < args.size())
+                                       ? args.at(diaryQueryIdx + 1) : QString();
+        const int diaryIdIdx = args.indexOf("--diary-id");
+        const int diaryId = (diaryIdIdx >= 0 && diaryIdIdx + 1 < args.size())
+                                ? args.at(diaryIdIdx + 1).toInt() : -1;
+        const bool diaryAigc = args.contains("--diary-aigc");
+        const bool diaryNew = args.contains("--diary-new");
+        const bool diary = diaryAigc || diaryNew || args.contains("--diary") || !diaryQuery.isEmpty() ||
+                           args.contains("--diary-mode") || args.contains("--diary-id");
+        const bool diaryShot = diary || diaryAigc;
+        const int shotDelayIdx = args.indexOf("--shot-delay");
+        const int shotDelay = (shotDelayIdx >= 0 && shotDelayIdx + 1 < args.size())
+                                  ? args.at(shotDelayIdx + 1).toInt() : 500;
         QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu, sceneQuery,
                                          sortKey, nearby, nearbyPoi, nearbyCat, recommend, demoUser,
-                                         routePoi, depart, tour, tourPois]() {
+                                         routePoi, depart, tour, tourPois, diary, diaryAigc, diaryMode,
+                                         diaryQuery, diaryId, diaryShot, diaryNew, shotDelay]() {
             if (demoUser > 0) window.loginUserForDemo(demoUser);
             if (demo) window.runDemo();
             if (routePoi >= 0) window.routeToForDemo(routePoi);
@@ -102,8 +121,27 @@ int main(int argc, char** argv) {
             if (!sceneQuery.isEmpty()) window.setSceneSearchForDemo(sceneQuery);
             if (nearby) window.openNearbyForDemo(nearbyPoi, nearbyCat);
             if (recommend) window.openRecommendForDemo();
-            QTimer::singleShot(500, &window, [&window, path]() {
-                window.grab().save(path);
+            if (diaryAigc) {
+                window.openAigcForDemo(diaryId);
+            } else if (diaryNew) {
+                window.openDiaryNewForDemo();
+            } else if (diary) {
+                window.openDiaryForDemo(diaryMode, diaryQuery, diaryId);
+            }
+            QTimer::singleShot(shotDelay > 0 ? shotDelay : 500, &window, [&window, path, diaryShot]() {
+                QWidget* target = &window;
+                if (diaryShot) {
+                    QWidget* aw = QApplication::activeWindow();
+                    if (aw && aw != &window && qobject_cast<QDialog*>(aw)) {
+                        target = aw;
+                    } else {
+                        const auto tops = QApplication::topLevelWidgets();
+                        for (QWidget* w : tops) {
+                            if (w != &window && w->isVisible() && qobject_cast<QDialog*>(w)) target = w;
+                        }
+                    }
+                }
+                target->grab().save(path);
                 QCoreApplication::quit();
             });
         });

@@ -308,3 +308,36 @@
 - 文档：README 新增“对比实验（E4–E7）”小节与限制；`docs/experiments/README.md` 总索引；E4–E7 报告 + CSV；`tools/run_experiments.ps1` 一键复现（本机约 8 秒，另加数据装载）。
 - 测试：未改核心算法，`test_core` 仍 1239 项；`bench_core` 已编译通过。数据与 `dist/` 不受影响。
 - 下一步：日记模块 F10–F14（哈希精确查找、bigram 倒排、Huffman、排序/推荐/UI）+ AIGC；E1–E3/E8–E11 等其余成员。
+
+## D23 旅游日记 F10–F14 + AIGC 旅游动画（12/16 上午）
+
+- 数据：
+  - 新增 `data/diaries.csv`（24 条种子日记，字段 `id,userId,sceneId,title,text,media,heat,scoreSum,scoreCnt,createdAt,tags,comp`）：在计划书字段上追加 `tags`（8 位兴趣掩码，F14 用）和 `comp`（Huffman+Base64 存档，F13 用）；`media` 分号分隔、只存相对路径。
+  - 新增 `data/media/` 4 张示例图（`docs/shot_route_f6.png` / `shot_route_mixed.png` / `shot_tour.png` / `shot_tour_mixed.png` 的副本，均为颐和园）；`tools/make_diaries.py` 可重建 24 条 + 图片。
+  - CSV 文本里的换行转义为 `\n`、反斜杠转义，标题/正文可含逗号/引号（CSV 引号+双引号转义）；`check_scenes.py` 新增日记体检（24 条、作者/目的地/标签/媒体路径/comp base64 合法）。
+- 索引 `include/index/DiaryIndex.h` + `src/index/DiaryIndex.cpp`：
+  - F10 标题哈希：`StrMap<Vector<int>>` 标题→多个 id，同名返回最新加入；删除时从 vector 移除，保留更早同名的 id；高频增删测试 200 条添加+删半数后 exact/search 仍一致。
+  - F11 全文 bigram：字节 bigram（ASCII 大小写归一），倒排 `StrMap<Vector<int>>`；查询取 bigram 交集，`AppService::searchDiaries` 再做短语子串复核（避免 bigram 交集误报），结果按热度降序。搜索 1 字节/空查询回退全部 id，由调用方复核。
+- 压缩 `include/core/Huffman.h` + `src/core/Huffman.cpp`：
+  - 格式：`[1 字节模式: 0 自适应树 / 1 静态表 / 2 原文][4 字节小端长度][载荷]`，三者自动取最小，保证空串/单符号/任意二进制字节可往返。
+  - 静态表由 24 条日记语料字节频次统计（每字节 ≥1）；静态 Huffman 省掉约 80–100 字节树头，种子日记正文压缩到 **76–79%**（原 228 B → 174 B 等）；自适应树保留作备选，随机构造不佳时退回原文。
+  - 自测覆盖：中文/英文/二进制/单符号/长重复串往返、Base64 标准向量、压缩率；`AppService::compressAllDiaries` / `decompressDiary` 校验还原。
+- 服务 `AppService`：
+  - `load()` 额外加载 `diaries.csv`（缺失时为空）；`addDiary(userId, Diary)` / `updateDiary(actor, id, Diary)` / `deleteDiary(actor, id)`（本人或 admin；`canModifyDiary`）；`findDiaryByName`、`searchDiaries`、`listDiaries`（目的地/热度/评分）、`listUserDiaries`、`recommendDiaries(userIndex, k)`（兴趣 ∩ tags + 评分/热度，复用 F1 打分思路，无命中回退全部）、`rateDiary`（1–5，允许重复提交）、`viewDiary`（heat+1）、`compressAllDiaries`、`decompressDiary`、`importMedia`（复制到 `data/media/`，返回相对路径）。
+  - 写回 `diaries.csv`：任何增删改/评分/浏览/压缩存档都会重写；正文转义、comp 写回；种子 `comp` 已由 `compressAllDiaries` 写入，加载时若为空则按需计算并用于展示；`make_diaries.py` 会保留未改正文的旧 comp。
+  - 权限：`admin` 可编辑/删除任意日记，普通用户只能改自己的；未登录可浏览/搜索/推荐/AIGC，写日记与评分提示登录。
+- UI `include/ui/DiaryDialog.h` + `src/ui/DiaryDialog.cpp`：
+  - 顶部“日记”chip（与多点并列）打开旅游日记窗口：搜索（全文/标题精确）、排序（目的地/热度/评分）、推荐、我的日记、压缩存档、写日记；左列表右详情（标题/作者/目的地/日期/评分/热度/标签/图片/正文/Huffman 比例/解压校验/生成动画/编辑/删除/评分）。
+  - 写日记/编辑：标题、210 目的地下拉、8 兴趣标签（新建默认取当前用户兴趣）、图片/视频导入、多行正文；保存走 AppService，失败 QMessageBox；本人/admin 权限校验。
+  - “我的日记”按当前用户 id 过滤；未登录时提示；推荐按当前用户兴趣 Top 10；全文检索与排序互斥（搜索时排序置灰），结果保持当前选中项。
+- AIGC `include/ui/AigcDialog.h` + `src/ui/AigcDialog.cpp`：
+  - 外部接口：环境变量 `TRAILWISE_AIGC_ENDPOINT / _KEY / _MODEL`；POST JSON `{model,prompt,diary}`，6 秒超时；响应取 `captions[]`（兼容 `frames[].caption` / `text`）。外部模型只生成分镜字幕，画面由本地 Qt 渲染。
+  - 本地兜底：封面（渐变+标题/作者/日期）→ 日记图片（Ken Burns 1.08→1.0 缩放 + 底部暗角 + 字幕）→ 正文摘录/多句文本分镜 → “行迹 · TrailWise”结尾；4 帧左右，底部进度条、暂停/继续、重播、关闭；用 `QElapsedTimer` 以真实时间推进，避免定时器漂移。
+  - 状态栏显示来源；未配置/超时/HTTP 失败/无 captions 全部回退。`data/aigc_log.csv` 记录 time,diaryId,provider,usedRemote,status；`docs/llm-log/AIGC.md` 记录 prompt、mock 抓包、真实模型未调用说明；`docs/llm-log/2026-12-16.md` 记录本轮 AI 使用。
+  - 已用本地 mock（127.0.0.1:8765，`mock-travel-v1`）验证外部路径：返回 4 条 captions，界面显示“来源：外部模型 mock-travel-v1”，日志 `usedRemote=1`；真实外部模型因无 key 未调用。
+- 测试/验证：
+  - `test_core` **1456 项通过**：新增 Huffman、DiaryIndex（含高频增删）、日记服务（临时数据目录：加载/精确/全文/排序/推荐/浏览评分/权限/增改删/压缩/媒体导入/重载），以及真实 24 条日记的查找/搜索/排序/推荐/解压检查。
+  - `check_scenes.py` 总体 PASS（新增“日记 24 条… PASS”）；`--templates` 仍 PASS。
+  - 截图：`docs/shot_diary.png`、`shot_diary_editor.png`、`shot_diary_recommend.png`、`shot_diary_search.png`、`shot_aigc.png`（图片帧）、`shot_aigc_cover.png`、`shot_aigc_remote.png`（mock 外部模型）。
+- 已知限制：短日记压缩依赖静态表；评分无“一人一评”去重；全文为短语子串非分词/相关度；推荐只按 tags 兴趣；AIGC 外部模型未真实接入（接口+mock 验证），动画不导出 MP4/GIF，视频媒体只存路径不参与画面；E9/E10/E11 尚未做。
+- 下一步：E9（全文线性 vs 倒排）、E10（无压缩/Huffman/LZ77）、E11（10/50 用户并发）；之后报告与用户手册。

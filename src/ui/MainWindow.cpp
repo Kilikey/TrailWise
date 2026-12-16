@@ -22,6 +22,8 @@
 #include <QVBoxLayout>
 #include "ui/LoginDialog.h"
 #include "ui/MapCanvas.h"
+#include "ui/AigcDialog.h"
+#include "ui/DiaryDialog.h"
 #include "ui/Theme.h"
 #include "ui/Widgets.h"
 
@@ -191,6 +193,14 @@ void MainWindow::buildUi() {
     tourBtn_->setToolTip(QStringLiteral("多点闭环：在图上多选目标并规划 TSP 闭环"));
     applyShadow(tourBtn_, 16, 4, 20);
     connect(tourBtn_, &QAbstractButton::clicked, this, [this] { setTourMode(tourBtn_->isChecked()); });
+
+    // ---- 日记入口（F10–F14 / AIGC）
+    diaryBtn_ = new ChipButton(QStringLiteral("日记"), host_);
+    diaryBtn_->setCheckable(false);
+    diaryBtn_->setFixedHeight(32);
+    diaryBtn_->setToolTip(QStringLiteral("旅游日记：浏览、评分、搜索、推荐、生成旅游动画"));
+    applyShadow(diaryBtn_, 16, 4, 20);
+    connect(diaryBtn_, &QAbstractButton::clicked, this, [this] { openDiaryForDemo(); });
 
     // ---- 搜索结果 / 周边设施面板
     panel_ = new Card(host_);
@@ -620,6 +630,10 @@ void MainWindow::relayout() {
         const int tx = recommendBtn_ ? recommendBtn_->x() + recommendBtn_->width() + 8 : x + 8;
         tourBtn_->move(tx, chipY);
     }
+    if (diaryBtn_) {
+        const int dx = tourBtn_ ? tourBtn_->x() + tourBtn_->width() + 8 : x + 8;
+        diaryBtn_->move(dx, chipY);
+    }
 
     const int panelY = chipY + 32 + 10;
     panel_->move(M, panelY);
@@ -778,6 +792,51 @@ void MainWindow::openTourForDemo(const QVector<int>& pois) {
         }
     }
     if (!tourTargets_.empty()) planTour();
+}
+
+void MainWindow::openDiaryForDemo(int mode, const QString& query, int diaryId) {
+    if (sceneIdx_ < 0) return;
+    const int sceneId = svc_.scene(sceneIdx_).meta.id;
+    auto* dlg = new DiaryDialog(svc_, currentUser_, sceneId, this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose, true);
+    dlg->show();
+    dlg->raise();
+    dlg->activateWindow();
+    if (mode == 1 || (mode == 0 && !query.isEmpty())) {
+        dlg->applySearch(0, query);
+    } else if (mode == 2) {
+        dlg->applySearch(1, query);
+    } else if (mode == 3) {
+        dlg->showRecommendForDemo();
+    } else if (mode == 4) {
+        dlg->showMyForDemo();
+    }
+    if (diaryId > 0) dlg->openDiaryForDemo(diaryId);
+}
+
+void MainWindow::openAigcForDemo(int diaryId) {
+    if (diaryId <= 0) {
+        ds::Vector<int> ids;
+        svc_.listDiaries(ds::kDiaryByHeat, 1, ids);
+        if (!ids.empty()) diaryId = ids[0];
+    }
+    if (diaryId <= 0 || !svc_.diaryById(diaryId)) return;
+    auto* dlg = new AigcDialog(svc_, diaryId, this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose, true);
+    dlg->show();
+    dlg->raise();
+    dlg->activateWindow();
+}
+
+void MainWindow::openDiaryNewForDemo() {
+    if (sceneIdx_ < 0) return;
+    const int sceneId = svc_.scene(sceneIdx_).meta.id;
+    auto* dlg = new DiaryDialog(svc_, currentUser_, sceneId, this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose, true);
+    dlg->show();
+    dlg->raise();
+    dlg->activateWindow();
+    dlg->openNewForDemo();
 }
 
 void MainWindow::applyScene(int index) {

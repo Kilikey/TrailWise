@@ -10,13 +10,15 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   add_compile_options(-finput-charset=UTF-8 -fexec-charset=UTF-8 -Wall -Wextra)
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Network)
 qt_standard_project_setup()
 
 # 核心库：不依赖 Qt（可在无界面环境下单测 / 基准测试）
 add_library(ds_core STATIC
   src/core/Sha256.cpp
+  src/core/Huffman.cpp
   src/store/DataStore.cpp
+  src/index/DiaryIndex.cpp
   src/index/SceneIndex.cpp
   src/service/AppService.cpp
 )
@@ -30,12 +32,16 @@ qt_add_executable(travel WIN32
   src/ui/MapCanvas.cpp
   src/ui/LoginDialog.cpp
   src/ui/MainWindow.cpp
+  src/ui/DiaryDialog.cpp
+  src/ui/AigcDialog.cpp
   include/ui/LoginDialog.h
   include/ui/MainWindow.h
   include/ui/MapCanvas.h
   include/ui/Widgets.h
+  include/ui/DiaryDialog.h
+  include/ui/AigcDialog.h
 )
-target_link_libraries(travel PRIVATE ds_core Qt6::Widgets)
+target_link_libraries(travel PRIVATE ds_core Qt6::Widgets Qt6::Network)
 
 # 核心层测试
 add_executable(test_core tests/test_core.cpp)

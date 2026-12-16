@@ -14,9 +14,11 @@
 #include "core/Congestion.h"
 #include "core/Graph.h"
 #include "core/Heap.h"
+#include "core/Huffman.h"
 #include "core/HashMap.h"
 #include "core/Sha256.h"
 #include "core/Vector.h"
+#include "index/DiaryIndex.h"
 #include "index/SceneIndex.h"
 #include "service/AppService.h"
 
@@ -791,6 +793,35 @@ static void testRecommend() {
             CHECK(!svc.tour(scenicIdx, st.meta.startNode, dup, 0, 40).ok);
         }
     }
+
+    // F10–F14：真实种子日记（24 条）
+    {
+        CHECK(svc.diaryCount() >= 20);
+        int did = -1;
+        CHECK(svc.findDiaryByName("颐和园清晨：从新建宫门到昆明湖", did));
+        CHECK(did > 0);
+        Vector<int> dsearch;
+        svc.searchDiaries("颐和园", 5, dsearch);
+        CHECK(!dsearch.empty());
+        Vector<int> dlist;
+        svc.listDiaries(kDiaryByHeat, 10, dlist);
+        CHECK(dlist.size() == 10u);
+        for (std::size_t i = 1; i < dlist.size(); ++i) {
+            const Diary* a = svc.diaryById(dlist[i - 1]);
+            const Diary* b = svc.diaryById(dlist[i]);
+            CHECK(a && b && a->heat >= b->heat);
+        }
+        Vector<int> drec;
+        svc.recommendDiaries(0, 5, drec);
+        CHECK(!drec.empty());
+        if (did > 0) {
+            std::string out;
+            CHECK(svc.decompressDiary(did, out));
+            const Diary* d = svc.diaryById(did);
+            CHECK(d && out == d->text);
+            CHECK(d && !d->comp.empty());
+        }
+    }
     std::printf("  recommend: 兴趣过滤/类别/top-K/动态热度 OK（user0 mask=%d）\n", userMask);
 }
 
@@ -1124,6 +1155,244 @@ static void testTsp() {
     std::printf("  tsp: 全排列/Held-Karp/分支限界/最近邻+2-opt 对拍 + 上限 OK\n");
 }
 
+// ---------------------------------------------------------------- F13 Huffman / Base64
+
+static void testHuffman() {
+    CHECK(huffmanCompress("").empty());
+    CHECK(huffmanDecompress("").empty());
+    auto roundTrip = [](const std::string& raw) {
+        const std::string packed = huffmanCompress(raw);
+        CHECK(huffmanDecompress(packed) == raw);
+        CHECK(base64Decode(base64Encode(packed)) == packed);
+    };
+    roundTrip("a");
+    roundTrip("aaaa");
+    roundTrip("The quick brown fox jumps over the lazy dog");
+    roundTrip("颐和园昆明湖十七孔桥，秋天的银杏和芦苇很好看。");
+    std::string binary;
+    for (int i = 0; i < 1024; ++i) binary.push_back(static_cast<char>((i * i + 7 * i + 3) & 0xFF));
+    roundTrip(binary);
+    std::string longCn;
+    for (int i = 0; i < 200; ++i) longCn += "颐和园昆明湖十七孔桥";
+    roundTrip(longCn);
+
+    std::string repetitive(5000, 'a');
+    const std::string packed = huffmanCompress(repetitive);
+    CHECK(packed.size() < repetitive.size());
+    CHECK(huffmanDecompress(packed) == repetitive);
+    CHECK(base64Encode("") == "");
+    CHECK(base64Encode("f") == "Zg==");
+    CHECK(base64Encode("fo") == "Zm8=");
+    CHECK(base64Encode("foo") == "Zm9v");
+    CHECK(base64Decode("Zm9v") == "foo");
+    CHECK(base64Decode("Zg==") == "f");
+    std::printf("  huffman: 中文/二进制/单符号往返 + Base64 + 压缩率 OK\n");
+}
+
+// ---------------------------------------------------------------- F10/F11 日记索引
+
+static void testDiaryIndex() {
+    auto inVec = [](const Vector<int>& v, int target) {
+        for (int x : v) {
+            if (x == target) return true;
+        }
+        return false;
+    };
+    DiaryIndex idx;
+    idx.add(1, "颐和园清晨", "昆明湖和十七孔桥");
+    idx.add(2, "清华骑行", "校园骑行 TRAVEL 很开心");
+    idx.add(3, "颐和园", "颐和园和昆明湖");
+    int id = -1;
+    CHECK(idx.findByName("颐和园", id) && id == 3);  // 同名取最新
+    CHECK(idx.findByName("颐和园清晨", id) && id == 1);
+    CHECK(!idx.findByName("颐和", id));
+
+    Vector<int> ids;
+    idx.searchIds("颐和园", ids);
+    CHECK(ids.size() == 2u);
+    CHECK(inVec(ids, 1) && inVec(ids, 3) && !inVec(ids, 2));
+    idx.searchIds("travel", ids);
+    CHECK(ids.size() == 1u && ids[0] == 2);
+    idx.searchIds("昆明湖", ids);
+    CHECK(ids.size() == 2u && inVec(ids, 1) && inVec(ids, 3));
+    idx.searchIds("不存在的词", ids);
+    CHECK(ids.empty());
+
+    idx.remove(3, "颐和园", "颐和园和昆明湖");
+    CHECK(!idx.findByName("颐和园", id));
+    idx.searchIds("颐和园", ids);
+    CHECK(ids.size() == 1u && ids[0] == 1);
+    idx.add(4, "颐和园", "新的颐和园");
+    CHECK(idx.findByName("颐和园", id) && id == 4);
+
+    // 高频增删：200 条添加，再删掉偶数编号，精确查找/倒排/标题映射仍一致
+    for (int i = 0; i < 200; ++i) {
+        idx.add(100 + i, "日记" + std::to_string(i), "内容 昆明湖 " + std::to_string(i));
+    }
+    CHECK(idx.findByName("日记150", id) && id == 250);
+    for (int i = 0; i < 200; i += 2) {
+        idx.remove(100 + i, "日记" + std::to_string(i), "内容 昆明湖 " + std::to_string(i));
+    }
+    CHECK(!idx.findByName("日记150", id));
+    CHECK(idx.findByName("日记151", id) && id == 251);
+    idx.searchIds("日记199", ids);
+    CHECK(ids.size() == 1u && ids[0] == 299);
+    idx.searchIds("日记150", ids);
+    CHECK(ids.empty());
+    // 已删除的 100 号不应再出现在“昆明湖”候选里
+    idx.searchIds("昆明湖", ids);
+    for (int x : ids) CHECK(!(x >= 100 && x < 300 && (x - 100) % 2 == 0));
+    CHECK(inVec(ids, 101));
+    std::printf("  diary-index: 标题精确 / bigram 倒排 / 高频增删 OK\n");
+}
+
+// ---------------------------------------------------------------- F10–F14 日记服务（临时数据目录）
+
+static void testDiaryService() {
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / "trailwise_diary_test";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    CHECK(!ec);
+    auto writeText = [&dir](const char* name, const std::string& text) {
+        std::ofstream f(dir / name, std::ios::binary);
+        f << text;
+    };
+    writeText("scenes.csv",
+              "id,name,type,startNode,heat,rating,viewMinX,viewMinY,viewMaxX,viewMaxY\n"
+              "1,颐和园,景区,1,100,4.5,0,0,1,1\n"
+              "2,清华,校园,2,100,4.5,0,0,1,1\n");
+    writeText("nodes.csv", "id,sceneId,x,y,kind\n1,1,0,0,0\n2,2,0,0,0\n");
+    writeText("edges.csv", "sceneId,from,to,len,v0,cong,vehMask,roadType\n");
+    writeText("poi.csv", "id,sceneId,name,cat,x,y,heat,rating,tags,nodeId,w,h\n");
+    fs::copy_file("data/users.csv", dir / "users.csv", fs::copy_options::overwrite_existing, ec);
+    CHECK(!ec);
+    // 第 1 行故意包含逗号、引号、换行转义；第 2 行是英文与大小写
+    writeText("diaries.csv",
+              "id,userId,sceneId,title,text,media,heat,scoreSum,scoreCnt,createdAt,tags,comp\n"
+              "1,1,1,\"颐和园,清晨\",\"早上好,\"\"颐和园\"\"\\n第二行\",,10,18,4,100,7,\n"
+              "2,2,2,清华骑行,校园里骑行 TRAVEL 很舒服,,50,15,3,200,96,\n"
+              "3,3,1,颐和园,颐和园和昆明湖,,5,5,1,300,18,\n");
+
+    AppService svc;
+    std::string err;
+    CHECK(svc.load(dir.string(), &err));
+    CHECK(svc.diaryCount() == 3);
+    const Diary* d1 = svc.diaryById(1);
+    CHECK(d1 != nullptr);
+    if (d1) {
+        CHECK(d1->title == "颐和园,清晨");
+        CHECK(d1->text == "早上好,\"颐和园\"\n第二行");
+        CHECK(!d1->comp.empty());
+        CHECK(d1->tags == 7);
+        CHECK(std::fabs(d1->avgScore() - 4.5) < 1e-9);
+    }
+    std::string restored;
+    CHECK(svc.decompressDiary(1, restored, &err));
+    CHECK(restored == (d1 ? d1->text : std::string()));
+    // 精确标题 / 全文检索
+    int id = -1;
+    CHECK(svc.findDiaryByName("颐和园,清晨", id) && id == 1);
+    CHECK(svc.findDiaryByName("颐和园", id) && id == 3);
+    CHECK(!svc.findDiaryByName("颐和", id));
+    Vector<int> ids;
+    svc.searchDiaries("颐和园", 10, ids);
+    CHECK(ids.size() == 2u && ids[0] == 1 && ids[1] == 3);  // 热度降序
+    svc.searchDiaries("travel", 10, ids);
+    CHECK(ids.size() == 1u && ids[0] == 2);
+    svc.searchDiaries("第二行", 10, ids);
+    CHECK(ids.size() == 1u && ids[0] == 1);
+    svc.searchDiaries("不存在的词", 10, ids);
+    CHECK(ids.empty());
+    // F12 三种排序
+    svc.listDiaries(kDiaryByDestination, 0, ids);
+    CHECK(ids.size() == 3u && ids[0] == 1 && ids[1] == 3 && ids[2] == 2);
+    svc.listDiaries(kDiaryByHeat, 0, ids);
+    CHECK(ids.size() == 3u && ids[0] == 2 && ids[1] == 1 && ids[2] == 3);
+    svc.listDiaries(kDiaryByScore, 0, ids);
+    CHECK(ids.size() == 3u && ids[0] == 2 && ids[1] == 3 && ids[2] == 1);
+    svc.listUserDiaries(1, kDiaryByHeat, 0, ids);
+    CHECK(ids.size() == 1u && ids[0] == 1);
+    // F14 推荐：石同学（下标 1，兴趣=美食+购物+休闲娱乐）应命中 tags 含美食/休闲的 1、3
+    svc.recommendDiaries(1, 5, ids);
+    CHECK(ids.size() == 2u && ids[0] == 3 && ids[1] == 1);
+    svc.recommendDiaries(-1, 5, ids);
+    CHECK(ids.size() == 3u && ids[0] == 2);
+    // 浏览 / 评分
+    svc.viewDiary(1);
+    CHECK(svc.diaryById(1) && svc.diaryById(1)->heat == 11);
+    CHECK(svc.rateDiary(1, 5, &err));
+    CHECK(svc.diaryById(1) && svc.diaryById(1)->scoreCnt == 5 && svc.diaryById(1)->scoreSum == 23);
+    CHECK(!svc.rateDiary(1, 0, &err));
+    CHECK(!err.empty());
+    // 权限：王同学（下标 2）不能改/删石同学（下标 1）的日记；本人和管理员可以
+    Diary d;
+    d.userId = 2;
+    d.sceneId = 2;
+    d.title = "新日记";
+    d.text = "今天喝了咖啡";
+    d.tags = 4;
+    const int nid = svc.addDiary(2, d, &err);
+    CHECK(nid > 0);
+    CHECK(svc.diaryCount() == 4);
+    svc.searchDiaries("咖啡", 10, ids);
+    CHECK(ids.size() == 1u && ids[0] == nid);
+    Diary upd = d;
+    upd.title = "新日记（改）";
+    upd.text = "更新后 咖啡与蛋糕";
+    CHECK(!svc.canModifyDiary(2, nid));
+    CHECK(svc.canModifyDiary(0, nid));
+    CHECK(svc.canModifyDiary(1, nid));
+    CHECK(!svc.updateDiary(2, nid, upd, &err));
+    CHECK(svc.updateDiary(1, nid, upd, &err));
+    CHECK(!svc.findDiaryByName("新日记", id));
+    CHECK(svc.findDiaryByName("新日记（改）", id) && id == nid);
+    svc.searchDiaries("蛋糕", 10, ids);
+    CHECK(ids.size() == 1u && ids[0] == nid);
+    CHECK(!svc.deleteDiary(2, nid, &err));
+    CHECK(svc.deleteDiary(1, nid, &err));
+    CHECK(svc.diaryCount() == 3);
+    svc.searchDiaries("蛋糕", 10, ids);
+    CHECK(ids.empty());
+    // 管理员可以删除他人日记
+    Diary other;
+    other.userId = 3;
+    other.sceneId = 1;
+    other.title = "王同学的日记";
+    other.text = "北海划船";
+    other.tags = 2;
+    const int oid = svc.addDiary(3, other, &err);
+    CHECK(oid > 0);
+    CHECK(svc.deleteDiary(0, oid, &err));
+    // 压缩存档 + 媒体导入
+    CHECK(svc.compressAllDiaries(&err));
+    const fs::path srcMedia = dir / "source_photo.png";
+    {
+        std::ofstream f(srcMedia, std::ios::binary);
+        f << "fake-png-bytes";
+    }
+    const std::string rel = svc.importMedia(srcMedia.string(), &err);
+    CHECK(rel.rfind("media/", 0) == 0);
+    CHECK(err.empty());
+    CHECK(fs::exists(dir / rel));
+    // 写盘后重载：标题/正文/换行/压缩档/索引都还在
+    AppService svc2;
+    CHECK(svc2.load(dir.string(), &err));
+    CHECK(svc2.diaryCount() == 3);
+    CHECK(svc2.findDiaryByName("颐和园,清晨", id) && id == 1);
+    const Diary* r1 = svc2.diaryById(1);
+    CHECK(r1 && r1->text == "早上好,\"颐和园\"\n第二行");
+    CHECK(r1 && !r1->comp.empty());
+    std::string out;
+    CHECK(svc2.decompressDiary(1, out, &err));
+    CHECK(out == "早上好,\"颐和园\"\n第二行");
+    svc2.searchDiaries("第二行", 10, ids);
+    CHECK(ids.size() == 1u && ids[0] == 1);
+    std::printf("  diary: 加载/精确/全文/排序/推荐/评分/权限/压缩/重载 OK\n");
+    fs::remove_all(dir, ec);
+}
+
 int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     testVector();
@@ -1141,6 +1410,9 @@ int main() {
     testAuth();
     testTimeRoute();
     testTsp();
+    testHuffman();
+    testDiaryIndex();
+    testDiaryService();
     std::printf("pass=%d fail=%d\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

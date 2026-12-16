@@ -9,6 +9,7 @@
 > 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
 > 多点闭环支持全排列 / Held-Karp / 分支限界 / 最近邻+2-opt 与 gap（F8）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
 > 路线线四组对比实验 E4–E7 已入库（`docs/experiments/`）。
+> 旅游日记 F10–F14（标题精确查找 / 全文检索 / 目的地·热度·评分排序 / Huffman 压缩 / 日记推荐）与 AIGC 旅游动画（外部接口 + 本地 Qt 兜底）已接入。
 > 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
 > 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
 >
@@ -38,6 +39,9 @@
 | ![登录](docs/shot_login.png) | ![注册](docs/shot_register.png) |
 | ![时变路线](docs/shot_route_f6.png) | ![混合交通](docs/shot_route_mixed.png) |
 | ![多点闭环](docs/shot_tour.png) | ![混合多点闭环](docs/shot_tour_mixed.png) |
+| ![旅游日记](docs/shot_diary.png) | ![写日记](docs/shot_diary_editor.png) |
+| ![日记推荐](docs/shot_diary_recommend.png) | ![AIGC 旅游动画](docs/shot_aigc.png) |
+| ![日记全文检索](docs/shot_diary_search.png) | ![AIGC 外部接口验证](docs/shot_aigc_remote.png) |
 
 ## 构建
 
@@ -56,7 +60,7 @@ cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Releas
       -DCMAKE_PREFIX_PATH=D:/Qtc/6.11.1/mingw_64 `
       -DCMAKE_CXX_COMPILER=D:/Qtc/Tools/mingw1310_64/bin/g++.exe
 cmake --build D:/dev/travel/build -j 8
-.\build\test_core.exe        # 核心层 1239 项断言（含索引对拍、210 场景、推荐/排序/周边、登录、时变/混合路由、TSP）
+.\build\test_core.exe        # 核心层 1456 项断言（含索引对拍、210 场景、路线、TSP、Huffman、日记索引/服务）
 .\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
 .\build\bench_core.exe data docs\experiments   # E4–E7 对比实验（或 tools\run_experiments.ps1）
 ```
@@ -98,31 +102,34 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\package_release.ps1
 
 ```
 travel/
-├── CMakeLists.txt              三个目标：ds_core（静态库）、travel（界面）、test_core（测试）
+├── CMakeLists.txt              四个目标：ds_core（静态库）、travel（界面）、test_core（测试）、bench_core（实验）
 ├── include/
-│   ├── core/                   自研容器与图：Vector / Heap / HashMap / Graph / Bitmap / Sha256 / Congestion
+│   ├── core/                   自研容器与图：Vector / Heap / HashMap / Graph / Bitmap / Sha256 / Congestion / Huffman
 │   ├── algo/                   TopK（小顶堆）/ Dijkstra（含截断）/ TimeRoute（F6/F7）/ Tsp（F8）
-│   ├── index/                  SceneIndex：名称哈希 / 前缀 Trie / bigram 倒排 / 类别 + 兴趣位图
+│   ├── index/                  SceneIndex（POI）+ DiaryIndex（标题哈希 / 全文 bigram 倒排）
 │   ├── store/                  DataStore：CSV -> 场景数据 + 用户表
-│   ├── service/                AppService：搜索 / 路线 / 多点闭环 / 周边 / 推荐 / 登录注册
-│   └── ui/                     Theme / Icons / Widgets / MapCanvas / LoginDialog / MainWindow
+│   ├── service/                AppService：搜索 / 路线 / 多点闭环 / 周边 / 推荐 / 登录注册 / 日记 F10–F14；Diary 模型
+│   └── ui/                     Theme / Icons / Widgets / MapCanvas / LoginDialog / MainWindow / DiaryDialog / AigcDialog
 ├── src/                        与 include 一一对应的实现
-├── data/                       210 个场景（约 119 MB）+ users.csv + congestion.csv
+├── data/                       210 个场景 + users.csv + congestion.csv + diaries.csv + media/（约 122 MB）
 ├── data_templates/             真实模板（7 套）
 ├── data/users.csv              12 个账号（salt + 口令散列 + 兴趣掩码；见 docs/测试账号.md）
+├── data/diaries.csv            24 条种子日记（标题/正文/媒体/热度/评分/标签/Huffman 存档）
+├── data/media/                 日记与 AIGC 示例图片（4 张；用户导入的图片/视频也放这里）
 ├── tools/fetch_osm.py          从 OpenStreetMap 抓真实模板 → data_templates/
 ├── tools/build_scenes.py       模板 + scenes_meta_*.csv → data/（210 场景）
 ├── tools/build_congestion.py   生成 F6 时变拥挤度 data/congestion.csv（96 片 × 3 道路类型）
 ├── tools/assign_templates.py   把 210 个场景均衡分到 7 套模板
 ├── tools/make_users.py         生成 data/users.csv（12 个账号）
+├── tools/make_diaries.py       生成 data/diaries.csv（24 条）与 data/media/（示例图片）
 ├── tools/check_scenes.py       数据体检（--templates 可只查模板）
 ├── tools/scene_names_start.csv 210 个场景名单（每人 70，owner 列）
 ├── tools/scenes_meta_*.csv     每个场景的 template/heat/rating
 ├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
-├── tests/test_core.cpp         核心层断言（当前 1239 项，含索引与朴素实现对拍、TSP 四算法对拍）
+├── tests/test_core.cpp         核心层断言（当前 1456 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
 ├── tests/bench/bench_core.cpp  E4–E7 对比实验（线性/堆、时间片、状态扩展、TSP）
 ├── tools/run_experiments.ps1   一键编译并复现 E4–E7，写 docs/experiments/E*.csv
-└── docs/                       截图、决策记录、测试账号说明；docs/experiments/E4–E7
+└── docs/                       截图、决策记录、测试账号、experiments/E4–E7、llm-log/AIGC
 ```
 
 分层依赖（**只允许向下**，core/algo/index 里不出现 Qt）：
@@ -150,6 +157,9 @@ ui  →  service  →  algo  →  core
   多交通状态图 `(顶点, 方式)`（步行/自行车/电瓶车 + 换乘边；站点 POI 17 约束电瓶车上下车，默认上车即走）
 - `ds::tspSolve` / `TourResult`（F8）：全排列（n≤8）、Held-Karp（n≤14）、分支限界（n≤18，3M 节点上限）、
   最近邻 + 2-opt；通用 n×n 代价矩阵（起点 0 + 目标 1..n-1）；支持最优/下界 gap；`AppService::tour` 以真实路网时间矩阵驱动
+- `ds::DiaryIndex`（F10/F11）：标题哈希（同名取最新）+ 字节 bigram 倒排（标题+正文，大小写不敏感，增删时同步维护倒排）
+- `ds::huffmanCompress` / `huffmanDecompress` + Base64（F13）：静态语料 Huffman 表 / 自适应树 / 原文三种载荷自动取最小；
+  静态表省掉短日记的树头开销，日记正文压缩到约 76–79%；`Base64` 后写入 `comp` 字段
 - `ds::SceneIndex`（**新**）：名称哈希（完全匹配）、UTF-8 前缀 Trie、名称字节 bigram 倒排（子串检索）、
   类别位图、8 个兴趣位图；多关键字空格分隔按 AND 求交；候选集上再做 top-K；支持综合 / 热度 / 评分三种排序键（F4）。**查询不再扫描全表**
 - `AppService`：名称/类别/关键字搜索（`search` / `searchSort`）、周边设施（截断 Dijkstra + 距离堆 + 类别过滤，F9）、
@@ -158,18 +168,24 @@ ui  →  service  →  algo  →  core
   时变/混合路线（`routeTime(scene, from, to, mode=0..3, departSlice)`，F6/F7）、
   多点闭环（`tour(scene, fromNode, targets, mode, departSlice, algorithm=0..4)`，F8；targets 为 POI 下标，
   返回访问顺序/完整路径/总里程/总时间/算法/gap）、
+  旅游日记（F10–F14）：`findDiaryByName` 精确标题、`searchDiaries` 全文检索、`listDiaries` 目的地/热度/评分排序、
+  `recommendDiaries` 兴趣 ∩ 日记标签 + 评分/热度推荐、`addDiary` / `updateDiary` / `deleteDiary`（本人或 admin 权限）、
+  `rateDiary` / `viewDiary`、`compressAllDiaries` / `decompressDiary`、`importMedia`、
   登录/注册（`login` / `registerUser`：StrMap 查账号 + 盐 + SHA-256；连续失败 5 次锁 30 秒；注册追加 users.csv，F15）
 
 **界面**（自绘，无第三方 UI 库）
 - 全屏地图画布：拖拽平移、滚轮缩放（以光标为锚点）、平滑缩放动画、点选/悬停
 - 底图：真实建筑轮廓（OSM 多边形）/ 绿地 / 水面 / 校园面域 / 步行广场 / 白色道路（含描边）、路线（白描边；步行蓝 / 自行车绿 / 电瓶车橙分段着色）
 - POI：类别配色圆点、**真实楼宇轮廓 + 名称**（放得下才画，自动避让）、选中水滴针、悬停放大
-- 顶部：品牌 + 场景切换（210 项，可搜索、可滚动）、账号 chip（未登录 / 当前用户名）、搜索框（实时结果列表）、7 个类别 chip、排序按钮（综合/热度/评分）、推荐入口、多点入口
+- 顶部：品牌 + 场景切换（210 项，可搜索、可滚动）、账号 chip（未登录 / 当前用户名）、搜索框（实时结果列表）、7 个类别 chip、排序按钮（综合/热度/评分）、推荐入口、多点入口、日记入口
 - 左下：POI 详情卡（评分/热度/步行距离）+「到这里」「周边」「点赞」（周边面板支持类别下拉/输入类别名过滤）
 - 推荐面板：兴趣可多选（登录后默认取当前用户的兴趣，未登录为全部兴趣），候选 = 兴趣 ∩ 当前类别，按评分+热度取 Top 10；点赞 +100 热度后重开面板会按新热度刷新
 - 登录 / 注册对话框：用户名 + 密码；可退出登录/切换账号；注册可选 8 个兴趣并自动登录；当前用户与角色显示在账号 chip / 对话框中
 - 底部：路线卡（步行/自行车/电瓶车/混合切换、出发时段 96 片下拉、里程、总时间、逐段拥挤度、开始导航）；出路线时自动把整条线框进视口
 - 多点闭环卡：地图上多选目标（编号标记）、列表拖动排序/双击或“移除”删除、算法/方式/出发时段选择、规划按钮、访问顺序与总览（里程/时间/最优解或 gap）；可与单目标路线互切
+- 旅游日记窗口（F10–F14）：左侧日记列表 + 右侧详情；支持全文/标题精确检索、目的地/热度/评分排序、“推荐”Top 10、“我的日记”、写日记/编辑/删除（本人或 admin）、1–5 分评分、Huffman 存档比例与解压校验、媒体缩略图
+- 写日记编辑器：标题、210 场景目的地下拉、8 个兴趣标签、图片/视频导入（复制到 `data/media/`）、多行正文
+- AIGC 旅游动画窗口：外部模型可配置生成分镜字幕；无 key/失败时本地兜底——用正文句子 + `data/media/` 图片 + Qt 渐变/Ken Burns 动画播放 4 帧左右的分镜；可暂停/重播
 - 右侧：图层（4 个开关）、定位、放大、缩小；左下比例尺；右下 OSM 署名
 
 **交互**：点击 POI 或搜索结果 → 详情卡；「到这里」→ 出路线；「周边」→ 300 米内设施按图距离排序，
@@ -180,6 +196,9 @@ ui  →  service  →  algo  →  core
 “步行 → 电瓶车 → 步行”等分段与逐段拥挤度（单方式显示该方式全程拥挤度范围/均值）；
 点顶部「多点」进入闭环模式：在地图上点 POI 加入/取消目标（最多 8 个），在卡片里拖动排序、选算法/方式/出发时段后点「规划闭环」，
 地图显示编号与闭环路线、卡片显示顺序与总览；再点「多点」或关闭卡片即退出，回到单目标路线模式；
+点顶部「日记」进入旅游日记：未登录可浏览/搜索/看动画；登录后可写日记、评分、管理自己的日记（admin 可管理全部）；
+搜索框支持全文/标题精确切换，排序支持目的地/热度/评分，点「推荐」按当前用户兴趣（未登录按热度/评分）出 Top 10；
+日记详情可「生成旅游动画」「解压校验」；「压缩存档」为全部日记补 Huffman 存档；
 类别 chip 过滤；场景切换；Esc/点击空白处收起弹层（弹层在点击地图时收起）。
 
 **调试开关**（做文档截图用，不影响正常使用）
@@ -191,6 +210,13 @@ ui  →  service  →  algo  →  core
 .\build\travel.exe --shot out.png --scene 1 --route-poi 6 --mode 3 --depart 40   # F7：混合方式（路线卡分段拥挤度 + 分段着色）
 .\build\travel.exe --shot out.png --scene 1 --tour-pois 1,2,6 --mode 0 --depart 40   # F8：多点闭环（--tour-pois 为 0-based POI 下标）
 .\build\travel.exe --shot out.png --scene 1 --tour-pois 1,2,6 --mode 3 --depart 40   # 混合方式多点闭环
+.\build\travel.exe --shot out.png --demo-user 1 --diary --diary-id 1   # 旅游日记（选中 1 号；--demo-user 模拟登录）
+.\build\travel.exe --shot out.png --demo-user 1 --diary --diary-mode 1 --diary-query 颐和园   # 全文检索
+.\build\travel.exe --shot out.png --demo-user 1 --diary --diary-mode 2 --diary-query 昆明湖边的十七孔桥日落   # 标题精确
+.\build\travel.exe --shot out.png --demo-user 1 --diary --diary-mode 3   # 日记推荐
+.\build\travel.exe --shot out.png --demo-user 1 --diary-new   # 写日记编辑器
+.\build\travel.exe --shot out.png --demo-user 1 --diary-aigc --diary-id 1   # 本地兜底旅游动画
+.\build\travel.exe --shot out.png --diary-aigc --diary-id 1 --shot-delay 4300   # 截动画第 2 帧（图片 + Ken Burns）
 .\build\travel.exe --shot out.png --search 咖啡      # 搜索下拉
 .\build\travel.exe --shot out.png --search 楼 --sort 1   # 搜索排序（0 综合 / 1 热度 / 2 评分）
 .\build\travel.exe --shot out.png --scene 178 --nearby --nearby-poi 45 --nearby-cat 5  # 周边面板 + 类别过滤
@@ -201,6 +227,19 @@ ui  →  service  →  algo  →  core
 .\build\travel.exe --shot out.png --scene 178 --demo  # 切到第 178 个场景（1-based）
 .\build\travel.exe --shot out.png --scene-menu --scene-query 大学   # 场景菜单 + 搜索词
 ```
+
+**AIGC 旅游动画（外部接口 + 本地兜底）**
+
+- 界面入口：日记详情 →「生成旅游动画」；启动后自动播放 4 帧左右分镜（封面 → 日记图片 Ken Burns → 文字摘录 → 结尾），
+  支持暂停/继续、重播、关闭；无媒体时用正文句子生成纯文字分镜。
+- 外部模型配置（环境变量，均可选）：
+  - `TRAILWISE_AIGC_ENDPOINT`：HTTP POST 地址；`TRAILWISE_AIGC_KEY`：Bearer token；`TRAILWISE_AIGC_MODEL`：模型名（默认 `trailwise-remote`）。
+  - 请求 JSON：`{model, prompt, diary:{title, scene, text}}`；期望响应 `{"captions":["…","…"]}`（也接受 `{"frames":[{"caption":"…"}]}` 或 `{"text":"…"}`）。
+  - 外部模型生成的是**分镜字幕**，画面由本地 Qt 用日记图片/渐变渲染（因此无 key 也能演示）。
+- 兜底：未配置 endpoint/key、请求超时（6 秒）、网络错误、非 2xx、响应无 captions 时，全部回退本地分镜；状态栏显示来源与原因。
+- 日志：运行时追加 `data/aigc_log.csv`（time,diaryId,provider,usedRemote,status）；人读记录见 [docs/llm-log/AIGC.md](docs/llm-log/AIGC.md)。
+- 已用本地 mock HTTP 服务验证外部分支：返回 4 条 captions，状态显示“来源：外部模型 mock-travel-v1”，`usedRemote=1`；
+  真实外部模型因当前环境没有 key 未实际调用（详见 llm-log）。
 
 ## 数据格式（`data/*.csv`，UTF-8）
 
@@ -214,6 +253,7 @@ ui  →  service  →  algo  →  core
 | `areas.csv` | `sceneId,kind,x1,y1,x2,y2,…`（1 绿地 2 水面 3 运动场 4 普通楼宇 5 校园/园区 6 步行广场） |
 | `users.csv` | `id,name,salt,hash,interests,role`（至少 10 个账号；当前 12 个；`hash = sha256(salt + 初始密码)`；初始密码见 [docs/测试账号.md](docs/测试账号.md)） |
 | `congestion.csv` | `sceneId,roadType,slice,factor`（F6 时变拥挤度：210 场景 × 3 道路类型 × 96 个 15 分钟片） |
+| `diaries.csv` | `id,userId,sceneId,title,text,media,heat,scoreSum,scoreCnt,createdAt,tags,comp`（`tags` 为 8 位兴趣掩码；`comp` 为 Huffman+Base64 存档，可空） |
 
 `cat` 分类号：1 景点 / 2 教学楼 / 3 办公楼 / 4 宿舍楼 / 5 食堂 / 6 超市 / 7 咖啡 / 8 洗手间 / 9 图书馆 /
 10 运动场 / 11 校门 / 12 快递 / 13 停车点 / 14 医务室 / 15 打印店 / 16 游客服务 / 17 乘车点 / 18 码头 /
@@ -225,7 +265,15 @@ ui  →  service  →  algo  →  core
 由 `ds::interestMaskFromText` 解析；当前 12 个账号覆盖全部 8 个兴趣位。
 登录时用 `name` + 口令调用 `AppService::login`（StrMap 查账号，比较 `sha256(salt + password)` 与 `hash`）；
 连续 5 次失败锁定该账号 30 秒。注册（`registerUser`）要求用户名唯一、密码 ≥ 6 位，随机 16 位 salt，
-并把新行追加到 `data/users.csv`（不存明文）；成功后自动登录。角色 `admin/user` 已入库，基于角色的内容权限随日记模块接入。
+并把新行追加到 `data/users.csv`（不存明文）；成功后自动登录。角色 `admin/user` 已入库；日记的编辑/删除权限已接入：
+本人或 `admin` 可操作。
+
+`diaries.csv` 是 F10–F14 的种子日记（24 条，作者来自 users.csv、目的地来自 scenes.csv）：`heat` 为浏览量，`scoreSum/scoreCnt`
+为评分累计与次数（平均分 = 两者相除），`media` 为分号分隔的相对路径（图片/视频只存路径，实际文件在 `data/media/`），
+`tags` 为 8 位兴趣掩码（与 `Poi.tags` 同一套位），`comp` 为正文的 Huffman + Base64 存档（种子已写入；为空时应用加载时按需计算，
+点“压缩存档”或保存/评分时写回；重跑 `make_diaries.py` 会保留未改正文的旧 comp）。正文里的真实换行在 CSV 内转义为 `\n`，读取时还原；
+标题可含逗号/引号（CSV 引号转义）。
+种子数据由 `tools/make_diaries.py` 生成（24 条 + 4 张示例图）。
 
 `congestion.csv` 的 `factor` 是通行效率系数（越小越拥挤，范围约 0.48–1.0）；实际速度 =
 `v0 × 基础 cong × factor × 方式倍率`，有效拥挤度夹到 0.2–1.0。`tools/build_congestion.py` 按场景类型生成日曲线
@@ -234,7 +282,7 @@ ui  →  service  →  algo  →  core
 
 **真实数据来源**：`tools/fetch_osm.py` 用 Overpass API 抓 bbox 内的 OSM 要素，转成本地米制坐标（等距圆柱投影，以场景中心为原点，`y` 向下），
 输出到 `data_templates/`；`tools/build_scenes.py` 按 `tools/scenes_meta_*.csv` 把模板实例化为 210 个场景写到 `data/`；
-`tools/build_congestion.py` 再生成 `data/congestion.csv`。
+`tools/build_congestion.py` 再生成 `data/congestion.csv`；`tools/make_diaries.py` 生成 `data/diaries.csv` 和 `data/media/`。
 
 > **起点修正（F8 前置）**：颐和园模板原起点在 OSM 单行门道上（起点 SCC 只有 1 个节点，能进园但回不到起点），
 > 闭环绕不回“我的位置”。已把起点改到最近的**主强连通分量**节点（约 18 m），并同步更新 21 个颐和园模板实例；
@@ -252,14 +300,14 @@ ui  →  service  →  algo  →  core
 | 奥林匹克森林公园 | 景区 | 9744 | 18785 | 210 | 58 | 152（14 种） |
 | 北海公园 | 景区 | 1222 | 2377 | 122 | 44 | 78（13 种） |
 
-- 210 个场景（`data/`）：906351 节点、1909814 有向边、76325 POI、120325 面域、33868 轮廓；CSV 约 119 MB（含 congestion.csv 60480 行）。
+- 210 个场景（`data/`）：906351 节点、1909814 有向边、76325 POI、120325 面域、33868 轮廓；CSV 约 122 MB（含 congestion.csv 60480 行、diaries.csv 24 行、media 4 张图）。
 - `tools/assign_templates.py --force` 把场景均衡分到 7 套模板：校园 53/52，景区 5×21；
   7 个与模板同名的场景分别用各自的模板。
-- 场景菜单（QLineEdit + QScrollArea）可搜索 210 项；`python tools/check_scenes.py` 总体 PASS（场景 210/210、用户 12 ≥ 10、tags 合法、时变拥挤度 60480 行）。
+- 场景菜单（QLineEdit + QScrollArea）可搜索 210 项；`python tools/check_scenes.py` 总体 PASS（场景 210/210、用户 12 ≥ 10、tags 合法、时变拥挤度 60480 行、日记 24 条且媒体路径/存档合法）。
 - 7 套模板的起点到 POI 的可达比例实测 93%～100%（奥森 195/210 最低，北邮 150/151、颐和园 103/108、清华 946/948、北海 122/122）。
 - 颐和园服务设施原来只有 32 个/10 种，补充 OSM 里无名的厕所/小卖部/停车场/游客服务等节点后达标；
   仍不足时 `fetch_osm.py` 会沿主连通分量补通用设施（模板先达标，实例化才有意义）。
-- 性能：210 个场景全部在启动时载入；本机当前实测冷启动约 17 秒、内存约 330 MB；`test_core`（1239 项）约 35–85 秒
+- 性能：210 个场景全部在启动时载入；本机当前实测冷启动约 17 秒、内存约 330 MB；`test_core`（1456 项）约 30–85 秒
   （含 5 次全量装载）。数据载入时间会随磁盘/安全软件负载波动（前几轮空载约 9 秒 / 33 秒）。
   数据体积主要来自“每个场景复制一份模板数据”；后续可做模板共享/懒加载来降低（不影响当前功能验收）。
 - 只改 `data/` 不改代码时，CMake 的 POST_BUILD 不会触发；跑界面/重新打包前记得手动同步 `build/data`、`dist/data`（或重新链接一次 travel）。
@@ -314,7 +362,7 @@ ui  →  service  →  algo  →  core
 3. `readLines` 复用缓冲区前必须 `clear()`，否则上一个 CSV 的行会被当成下一个 CSV 的内容解析。
 4. 推荐缓存采用「版本号 + 惰性 top-K 重算」，不是增量索引堆；`bumpHeat` 后下一次 `recommend` 才重算。单次「点赞」只 +100 热度，可能不足以改变名次，测试里用大幅改热度验证了刷新逻辑。
 5. 推荐面板未登录时默认按全部兴趣（只过滤带兴趣标签的 POI）；登录后默认取当前用户兴趣，仍可临时勾选。口令采用 SHA-256 + 16 位 salt（非 bcrypt/argon2，课程演示用）；登录失败锁定只在内存中，重启清零。
-6. 角色 `admin/user` 已入库并随登录会话显示；基于角色的内容权限（如日记本人的编辑/删除、管理员管理）等日记模块落地时再加。
+6. 角色 `admin/user` 已入库并随登录会话显示；日记编辑/删除已按「本人或 admin」鉴权（服务层 `canModifyDiary` + 界面禁用/提示），管理员可管理全部日记。
 7. F6 出发时段默认 08:00（`departSlice_=32`），可切 96 片；`congestion.csv` 的 factor 是通行效率系数（越小越堵），
    路线卡单方式显示全程拥挤度范围/均值，混合方式按连续同方式分段显示。F7 换乘时间：取/还自行车 30/20 秒、
    上/下电瓶车 60/30 秒（仅站点 POI 17）；默认上车即走，不模拟班次等待。E5/E6 已由 E4–E7 对比实验覆盖。
@@ -325,7 +373,15 @@ ui  →  service  →  algo  →  core
 9. 多点界面最多选 8 个目标（保证交互响应）；服务层 `tour` 支持到 18 个。起始点“我的位置”在颐和园已从单向门道修正到
    主 SCC 内约 18 m 处（21 个实例同步），因此颐和园相关路线数字与旧截图不同；`docs/decision-log.md` D21 记录了原因。
 10. 实验耗时随本机负载波动约 10–20%；E5 的 40 条样本未出现选路变化，只观察到到达时间误差。E4/E5/E6/E7 均可由
-   `tools/run_experiments.ps1` 重跑；E1–E3、E8–E11 仍由其他成员负责。
+   `tools/run_experiments.ps1` 重跑；E1–E3、E8 仍由其他成员负责，E9–E11 待补。
+11. 日记：标题精确查找同名取最新一条；全文检索是大小写不敏感的**短语子串**匹配（bigram 倒排 + 逐条子串复核），不切词/不做相关度排序，结果按热度降序；
+    推荐按「兴趣 ∩ tags」+ 评分/热度打分（无命中时回退全部）；评分允许重复提交（无“一人一评”存储）；浏览量在打开详情时 +1 并写回 CSV。
+12. 压缩：`comp` 字段为「静态 Huffman / 自适应 Huffman / 原文」三者取最小（1 字节模式 + 4 字节长度 + 载荷），短日记约 76–79%；
+    种子 CSV 的 `comp` 可空，加载时按需计算、保存/评分/“压缩存档”时写回；`comp` 损坏可由 `decompressDiary` 报错。
+13. AIGC：外部模型只负责生成分镜字幕（JSON），画面由本地 Qt 渲染；未配置 key 或失败时自动本地兜底。目前**未实际调用真实外部模型**（无 key），
+    只用本地 mock HTTP 验证了接口与回退；动画为窗口内播放，不导出 MP4/GIF；媒体只展示图片，视频路径可存储/导入但不参与动画。
+14. 日记数据模型在计划书字段上追加 `tags`、`comp` 两列；`data/media/` 与 `diaries.csv` 为本轮新增；`make_diaries.py` 可重建种子，
+    用户导入的媒体文件不会被脚本自动清理（只清旧示例图名）。
 
 下一步按计划书顺序：
 
@@ -337,9 +393,10 @@ ui  →  service  →  algo  →  core
 - [x] 时变拥挤度（96 时间片）与多交通状态扩展（F6/F7；congestion.csv、时间依赖 Dijkstra、混合状态图、分段着色/拥挤度）
 - [x] 多点闭环（F8；全排列 / Held-Karp / 分支限界 / 最近邻+2-opt、gap、多点选点/拖动排序/删除/总览界面）
 - [x] E4–E7 对比实验（线性/堆 Dijkstra、8/16/32/96 时间片、状态扩展 V→3V、TSP 四算法规模/质量；`tests/bench/bench_core.cpp` + `docs/experiments/`）
-- [ ] E1–E3、E8–E11（其他成员负责）与实验汇总
-- [ ] 日记模块（编辑器、哈希精确查找、bigram 倒排、Huffman 压缩，F10–F14）
-- [ ] AIGC 接口与本地兜底
+- [x] 日记模块 F10–F14（编辑/浏览/评分、标题哈希、bigram 全文检索、目的地/热度/评分排序、Huffman 压缩、兴趣推荐、本人/admin 权限）
+- [x] AIGC 旅游动画（外部 HTTP 接口可配置 + 本地 Qt 动画兜底 + `docs/llm-log/` 记录）
+- [ ] E9–E11 对比实验（全文检索线性 vs 倒排、无压缩/Huffman/LZ77、10/50 用户并发）
+- [ ] E1–E3、E8（其他成员负责）与实验汇总
 - [x] 登录 / 注册 / 多用户（F15；12 个账号、salt + SHA-256、失败 5 次锁 30 秒、注册写回 users.csv、按登录用户兴趣推荐）
-- [ ] 角色权限细化（`admin/user` 已入库；日记的本人/管理员权限随 F10–F14 接入）
-- [ ] 11 组对比实验汇总与报告（E4–E7 已入库；其余待其他成员）
+- [x] 角色权限细化（日记本人/管理员权限）
+- [ ] 11 组对比实验汇总与报告（E4–E7、E9–E11 进行中；E1–E3/E8 待其他成员）

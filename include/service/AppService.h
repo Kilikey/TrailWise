@@ -6,7 +6,9 @@
 #include "algo/Dijkstra.h"
 #include "algo/Tsp.h"
 #include "core/HashMap.h"
+#include "index/DiaryIndex.h"
 #include "index/SceneIndex.h"
+#include "service/Diary.h"
 #include "store/DataStore.h"
 
 namespace ds {
@@ -50,6 +52,34 @@ public:
     // F2 动态热度（仅内存修改；重启恢复）。版本号自增，使推荐缓存在下次调用时惰性重算。
     void bumpHeat(int sceneIndex, int poiIndex, double delta);
 
+    // ---- F10–F14 旅游日记 ----
+    int diaryCount() const { return static_cast<int>(diaries_.size()); }
+    // 按日记 id 取记录；不存在返回 nullptr
+    const Diary* diaryById(int diaryId) const;
+    // 当前用户是否可编辑/删除：本人或 admin
+    bool canModifyDiary(int actorUserIndex, int diaryId) const;
+    // F10 名称精确查找：按完整标题查，返回最新一条的 id
+    bool findDiaryByName(const std::string& title, int& outId) const;
+    // F11 全文检索：标题 + 正文，大小写不敏感；结果按热度降序取前 k
+    void searchDiaries(const std::string& q, int k, Vector<int>& outIds) const;
+    // F12 排序：sortKey 0 目的地 / 1 热度 / 2 评分；k<=0 表示全部
+    void listDiaries(int sortKey, int k, Vector<int>& outIds) const;
+    void listUserDiaries(int userId, int sortKey, int k, Vector<int>& outIds) const;
+    // F14 日记推荐：userIndex 为 users 下标（-1 表示未登录，按热度/评分）；兴趣 ∩ tags + 评分/热度打分
+    void recommendDiaries(int userIndex, int k, Vector<int>& outIds) const;
+    // 写入/修改/删除（修改和删除会校验本人或 admin）；成功返回 id / true
+    int addDiary(int userId, const Diary& d, std::string* err = nullptr);
+    bool updateDiary(int actorUserIndex, int diaryId, const Diary& d, std::string* err = nullptr);
+    bool deleteDiary(int actorUserIndex, int diaryId, std::string* err = nullptr);
+    // 浏览（heat+1）与评分（1..5，更新平均分）；会写回 diaries.csv
+    void viewDiary(int diaryId);
+    bool rateDiary(int diaryId, int score, std::string* err = nullptr);
+    // F13 压缩存档：为所有日记补 comp（Huffman + Base64）并写回；decompress 校验还原
+    bool compressAllDiaries(std::string* err = nullptr);
+    bool decompressDiary(int diaryId, std::string& outText, std::string* err = nullptr) const;
+    // 把外部图片/视频复制到 data/media/，返回相对路径（media/xxx），供日记 media 字段使用
+    std::string importMedia(const std::string& srcPath, std::string* err = nullptr);
+
     // F15 登录 / 注册：users.csv 保存 salt + sha256(salt + password)
     static constexpr int kMaxLoginAttempts = 5;
     static constexpr int kLoginLockSeconds = 30;
@@ -77,11 +107,21 @@ public:
     static const char* modeName(int mode);
     // 按类别名查类别号（完全匹配或前缀匹配，如 “洗手间”“咖啡”）；找不到返回 0
     static int categoryForName(const std::string& name);
+    const std::string& dataDir() const { return dataDir_; }
+    int sceneIndexById(int sceneId) const;  // 找不到返回 -1
+    int userIndexById(int userId) const;    // 找不到返回 -1
+    std::string userNameById(int userId) const;
 
 private:
     void buildIndexes();
     void buildUserIndex();
     bool appendUserRow(const User& u, std::string* err) const;
+    void loadDiaries();
+    bool writeDiaries(std::string* err = nullptr) const;
+    Diary* diaryPtr(int diaryId);
+    int diaryIndexById(int diaryId) const;
+    void rebuildDiaryIndex();
+    void sortDiaryIds(Vector<int>& ids, int sortKey) const;
 
     struct RecommendCache {
         bool valid = false;
@@ -103,6 +143,9 @@ private:
     std::string dataDir_;
     StrMap<int> userIndex_;
     StrMap<LoginState> loginStates_;
+    Vector<Diary> diaries_;
+    DiaryIndex diaryIndex_;
+    int nextDiaryId_ = 1;
 };
 
 }  // namespace ds

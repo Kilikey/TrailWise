@@ -3,12 +3,16 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <random>
+#include <vector>
 
 #include "algo/TopK.h"
 #include "algo/Tsp.h"
 #include "algo/TimeRoute.h"
+#include "core/Huffman.h"
 #include "core/Sha256.h"
 
 namespace ds {
@@ -69,17 +73,150 @@ std::string interestsToText(int mask) {
     return out;
 }
 
+// ---------------- 日记 CSV / 文本工具 ----------------
+// 文本里的反斜杠/换行先转义，保证一条日记在 CSV 里仍是一行；读取时再还原。
+std::string escapeDiaryText(const std::string& s) {
+    std::string out;
+    out.reserve(s.size() + 8);
+    for (char c : s) {
+        if (c == '\\') out += "\\\\";
+        else if (c == '\n') out += "\\n";
+        else if (c == '\r') out += "\\r";
+        else out.push_back(c);
+    }
+    return out;
+}
+
+std::string unescapeDiaryText(const std::string& s) {
+    std::string out;
+    out.reserve(s.size());
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (s[i] != '\\' || i + 1 >= s.size()) {
+            out.push_back(s[i]);
+            continue;
+        }
+        const char n = s[++i];
+        if (n == 'n') out.push_back('\n');
+        else if (n == 'r') out.push_back('\r');
+        else if (n == '\\') out.push_back('\\');
+        else {
+            out.push_back('\\');
+            out.push_back(n);
+        }
+    }
+    return out;
+}
+
+std::string diaryCsvField(const std::string& s) {
+    bool quote = false;
+    for (char c : s) {
+        if (c == ',' || c == '"' || c == '\n' || c == '\r') {
+            quote = true;
+            break;
+        }
+    }
+    if (!quote) return s;
+    std::string out;
+    out.push_back('"');
+    for (char c : s) {
+        if (c == '"') out += "\"\"";
+        else out.push_back(c);
+    }
+    out.push_back('"');
+    return out;
+}
+
+std::vector<std::string> splitDiaryCsv(const std::string& line) {
+    std::vector<std::string> out;
+    std::string cur;
+    bool quoted = false;
+    for (std::size_t i = 0; i < line.size(); ++i) {
+        const char c = line[i];
+        if (quoted) {
+            if (c == '"') {
+                if (i + 1 < line.size() && line[i + 1] == '"') {
+                    cur.push_back('"');
+                    ++i;
+                } else {
+                    quoted = false;
+                }
+            } else {
+                cur.push_back(c);
+            }
+        } else if (c == '"') {
+            quoted = true;
+        } else if (c == ',') {
+            out.push_back(cur);
+            cur.clear();
+        } else {
+            cur.push_back(c);
+        }
+    }
+    out.push_back(cur);
+    return out;
+}
+
+bool readDiaryLines(const std::string& path, std::vector<std::string>& out) {
+    out.clear();
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return false;
+    std::string line;
+    bool first = true;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (first) {
+            first = false;
+            if (line.size() >= 3 && static_cast<unsigned char>(line[0]) == 0xEF &&
+                static_cast<unsigned char>(line[1]) == 0xBB &&
+                static_cast<unsigned char>(line[2]) == 0xBF) {
+                line.erase(0, 3);
+            }
+            if (line.rfind("id,", 0) == 0) continue;  // 表头
+        }
+        if (!line.empty()) out.push_back(line);
+    }
+    return true;
+}
+
+long long nowSeconds() {
+    using namespace std::chrono;
+    return duration_cast<seconds>(system_clock::now().time_since_epoch()).count();
+}
+
+std::string lowerAsciiCopy(const std::string& s) {
+    std::string out = s;
+    for (char& c : out) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    }
+    return out;
+}
+
+bool containsIgnoreCase(const std::string& hay, const std::string& needle) {
+    if (needle.empty()) return true;
+    return lowerAsciiCopy(hay).find(lowerAsciiCopy(needle)) != std::string::npos;
+}
+
+int popcount8(int v) {
+    int c = 0;
+    for (int i = 0; i < 8; ++i) c += (v >> i) & 1;
+    return c;
+}
+
 }  // namespace
 
 bool AppService::load(const std::string& dir, std::string* err) {
     dataDir_.clear();
     userIndex_.clear();
     loginStates_.clear();
+    diaries_.clear();
+    diaryIndex_.clear();
+    nextDiaryId_ = 1;
     const bool ok = store_.load(dir, err);
     if (ok) {
         dataDir_ = dir;
         buildIndexes();
         buildUserIndex();
+        loadDiaries();
     }
     return ok;
 }
@@ -554,6 +691,470 @@ TourResult AppService::tour(int sceneIndex, int fromNode, const Vector<int>& tar
     res.length = totalLen;
     res.time = totalTime;
     return res;
+}
+
+// ---------------------------------------------------------------- 日记 F10–F14
+
+void AppService::loadDiaries() {
+    diaries_.clear();
+    diaryIndex_.clear();
+    nextDiaryId_ = 1;
+    if (dataDir_.empty()) return;
+    std::vector<std::string> lines;
+    if (!readDiaryLines(dataDir_ + "/diaries.csv", lines)) return;
+    const int kMaxTags = (1 << kInterestCount) - 1;
+    for (const std::string& ln : lines) {
+        const std::vector<std::string> c = splitDiaryCsv(ln);
+        if (c.size() < 9) continue;
+        Diary d;
+        d.id = std::atoi(c[0].c_str());
+        d.userId = std::atoi(c[1].c_str());
+        d.sceneId = std::atoi(c[2].c_str());
+        d.title = c[3];
+        d.text = unescapeDiaryText(c[4]);
+        d.media = c[5];
+        d.heat = std::max(0, std::atoi(c[6].c_str()));
+        d.scoreSum = std::max(0, std::atoi(c[7].c_str()));
+        d.scoreCnt = std::max(0, std::atoi(c[8].c_str()));
+        if (d.scoreCnt == 0) d.scoreSum = 0;
+        d.createdAt = c.size() > 9 ? std::atoll(c[9].c_str()) : 0;
+        d.tags = c.size() > 10 ? (std::atoi(c[10].c_str()) & kMaxTags) : 0;
+        d.comp = c.size() > 11 ? trimCopy(c[11]) : std::string();
+        if (d.id <= 0 || d.title.empty()) continue;
+        if (d.comp.empty() && !d.text.empty()) {
+            d.comp = base64Encode(huffmanCompress(d.text));
+        } else if (!d.comp.empty() && d.text.empty()) {
+            d.text = huffmanDecompress(base64Decode(d.comp));
+        }
+        diaries_.push_back(d);
+        if (d.id >= nextDiaryId_) nextDiaryId_ = d.id + 1;
+    }
+    rebuildDiaryIndex();
+}
+
+bool AppService::writeDiaries(std::string* err) const {
+    if (dataDir_.empty()) {
+        if (err) *err = "数据目录未加载";
+        return false;
+    }
+    const std::string path = dataDir_ + "/diaries.csv";
+    std::ofstream out(path, std::ios::binary);
+    if (!out) {
+        if (err) *err = "无法写入 diaries.csv";
+        return false;
+    }
+    out << "id,userId,sceneId,title,text,media,heat,scoreSum,scoreCnt,createdAt,tags,comp\n";
+    for (const Diary& d : diaries_) {
+        out << d.id << ',' << d.userId << ',' << d.sceneId << ','
+            << diaryCsvField(d.title) << ','
+            << diaryCsvField(escapeDiaryText(d.text)) << ','
+            << diaryCsvField(d.media) << ','
+            << d.heat << ',' << d.scoreSum << ',' << d.scoreCnt << ','
+            << d.createdAt << ',' << d.tags << ','
+            << diaryCsvField(d.comp) << '\n';
+    }
+    if (!out.good()) {
+        if (err) *err = "写入 diaries.csv 失败";
+        return false;
+    }
+    return true;
+}
+
+void AppService::rebuildDiaryIndex() {
+    diaryIndex_.clear();
+    for (const Diary& d : diaries_) diaryIndex_.add(d.id, d.title, d.text);
+}
+
+Diary* AppService::diaryPtr(int diaryId) {
+    for (Diary& d : diaries_) {
+        if (d.id == diaryId) return &d;
+    }
+    return nullptr;
+}
+
+int AppService::diaryIndexById(int diaryId) const {
+    for (std::size_t i = 0; i < diaries_.size(); ++i) {
+        if (diaries_[i].id == diaryId) return static_cast<int>(i);
+    }
+    return -1;
+}
+
+const Diary* AppService::diaryById(int diaryId) const {
+    for (const Diary& d : diaries_) {
+        if (d.id == diaryId) return &d;
+    }
+    return nullptr;
+}
+
+int AppService::sceneIndexById(int sceneId) const {
+    for (int i = 0; i < sceneCount(); ++i) {
+        if (store_.scenes()[static_cast<std::size_t>(i)].meta.id == sceneId) return i;
+    }
+    return -1;
+}
+
+int AppService::userIndexById(int userId) const {
+    for (int i = 0; i < userCount(); ++i) {
+        if (store_.users()[static_cast<std::size_t>(i)].id == userId) return i;
+    }
+    return -1;
+}
+
+std::string AppService::userNameById(int userId) const {
+    const int idx = userIndexById(userId);
+    return idx >= 0 ? store_.users()[static_cast<std::size_t>(idx)].name : std::string("未知用户");
+}
+
+bool AppService::canModifyDiary(int actorUserIndex, int diaryId) const {
+    if (actorUserIndex < 0 || actorUserIndex >= userCount()) return false;
+    const Diary* d = diaryById(diaryId);
+    if (!d) return false;
+    const User& u = store_.users()[static_cast<std::size_t>(actorUserIndex)];
+    return u.id == d->userId || u.role == "admin";
+}
+
+void AppService::sortDiaryIds(Vector<int>& ids, int sortKey) const {
+    auto avg = [this](int id) {
+        const Diary* d = diaryById(id);
+        return d ? d->avgScore() : 0.0;
+    };
+    auto heat = [this](int id) {
+        const Diary* d = diaryById(id);
+        return d ? d->heat : 0;
+    };
+    auto scene = [this](int id) {
+        const Diary* d = diaryById(id);
+        return d ? d->sceneId : 0;
+    };
+    auto created = [this](int id) {
+        const Diary* d = diaryById(id);
+        return d ? d->createdAt : 0LL;
+    };
+    std::sort(ids.begin(), ids.end(), [&](int a, int b) {
+        if (sortKey == kDiaryByDestination) {
+            if (scene(a) != scene(b)) return scene(a) < scene(b);
+            if (heat(a) != heat(b)) return heat(a) > heat(b);
+            if (avg(a) != avg(b)) return avg(a) > avg(b);
+        } else if (sortKey == kDiaryByHeat) {
+            if (heat(a) != heat(b)) return heat(a) > heat(b);
+            if (avg(a) != avg(b)) return avg(a) > avg(b);
+        } else if (sortKey == kDiaryByScore) {
+            if (avg(a) != avg(b)) return avg(a) > avg(b);
+            if (heat(a) != heat(b)) return heat(a) > heat(b);
+        } else {
+            if (created(a) != created(b)) return created(a) > created(b);
+            if (heat(a) != heat(b)) return heat(a) > heat(b);
+        }
+        return a < b;
+    });
+}
+
+void AppService::listDiaries(int sortKey, int k, Vector<int>& outIds) const {
+    outIds.clear();
+    Vector<int> ids;
+    ids.reserve(diaries_.size());
+    for (const Diary& d : diaries_) ids.push_back(d.id);
+    sortDiaryIds(ids, sortKey);
+    if (k > 0 && static_cast<int>(ids.size()) > k) ids.resize(static_cast<std::size_t>(k));
+    outIds = ids;
+}
+
+void AppService::listUserDiaries(int userId, int sortKey, int k, Vector<int>& outIds) const {
+    outIds.clear();
+    Vector<int> ids;
+    for (const Diary& d : diaries_) {
+        if (d.userId == userId) ids.push_back(d.id);
+    }
+    sortDiaryIds(ids, sortKey);
+    if (k > 0 && static_cast<int>(ids.size()) > k) ids.resize(static_cast<std::size_t>(k));
+    outIds = ids;
+}
+
+bool AppService::findDiaryByName(const std::string& title, int& outId) const {
+    outId = -1;
+    if (title.empty()) return false;
+    int id = -1;
+    if (!diaryIndex_.findByName(title, id)) return false;
+    const Diary* d = diaryById(id);
+    if (!d || d->title != title) return false;
+    outId = id;
+    return true;
+}
+
+void AppService::searchDiaries(const std::string& rawQuery, int k, Vector<int>& outIds) const {
+    outIds.clear();
+    if (k <= 0) return;
+    const std::string q = trimCopy(rawQuery);
+    if (q.empty()) return;
+    Vector<int> cand;
+    diaryIndex_.searchIds(q, cand);
+    Vector<int> hits;
+    for (int id : cand) {
+        const Diary* d = diaryById(id);
+        if (!d) continue;
+        if (containsIgnoreCase(d->title + "\n" + d->text, q)) hits.push_back(id);
+    }
+    sortDiaryIds(hits, kDiaryByHeat);
+    if (static_cast<int>(hits.size()) > k) hits.resize(static_cast<std::size_t>(k));
+    outIds = hits;
+}
+
+void AppService::recommendDiaries(int userIndex, int k, Vector<int>& outIds) const {
+    outIds.clear();
+    if (k <= 0 || diaries_.empty()) return;
+    int mask = 0;
+    if (userIndex >= 0 && userIndex < userCount()) {
+        mask = store_.users()[static_cast<std::size_t>(userIndex)].interests & ((1 << kInterestCount) - 1);
+    }
+    struct Item {
+        int id;
+        double score;
+    };
+    auto build = [&](int useMask) {
+        Vector<Item> items;
+        for (const Diary& d : diaries_) {
+            if (useMask != 0 && (d.tags & useMask) == 0) continue;
+            const double score = d.avgScore() * 100.0 +
+                                 std::log10(static_cast<double>(d.heat) + 1.0) * 40.0 +
+                                 popcount8(d.tags & useMask) * 4.0;
+            items.push_back({d.id, score});
+        }
+        return items;
+    };
+    Vector<Item> items = build(mask);
+    if (items.empty() && mask != 0) items = build(0);
+    // 同分时按 id 升序，保证结果稳定
+    std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
+        if (a.score != b.score) return a.score > b.score;
+        return a.id < b.id;
+    });
+    const int take = std::min(k, static_cast<int>(items.size()));
+    outIds.reserve(static_cast<std::size_t>(take));
+    for (int i = 0; i < take; ++i) outIds.push_back(items[static_cast<std::size_t>(i)].id);
+}
+
+int AppService::addDiary(int userId, const Diary& in, std::string* err) {
+    if (err) err->clear();
+    if (userIndexById(userId) < 0) {
+        if (err) *err = "作者账号不存在";
+        return -1;
+    }
+    const std::string title = trimCopy(in.title);
+    if (title.empty()) {
+        if (err) *err = "日记标题不能为空";
+        return -1;
+    }
+    if (title.size() > 160 || title.find('\n') != std::string::npos ||
+        title.find('\r') != std::string::npos) {
+        if (err) *err = "标题过长或包含换行";
+        return -1;
+    }
+    if (sceneIndexById(in.sceneId) < 0) {
+        if (err) *err = "目的地场景不存在";
+        return -1;
+    }
+    if (in.media.size() > 1000 || in.media.find('\n') != std::string::npos ||
+        in.media.find('\r') != std::string::npos) {
+        if (err) *err = "媒体路径不合法";
+        return -1;
+    }
+    Diary d = in;
+    d.id = nextDiaryId_++;
+    d.userId = userId;
+    d.title = title;
+    d.text = in.text;
+    d.media = trimCopy(in.media);
+    d.heat = std::max(0, in.heat);
+    d.scoreSum = std::max(0, in.scoreSum);
+    d.scoreCnt = std::max(0, in.scoreCnt);
+    if (d.scoreCnt == 0) d.scoreSum = 0;
+    d.createdAt = in.createdAt > 0 ? in.createdAt : nowSeconds();
+    d.tags = in.tags & ((1 << kInterestCount) - 1);
+    d.comp = base64Encode(huffmanCompress(d.text));
+    diaries_.push_back(d);
+    diaryIndex_.add(d.id, d.title, d.text);
+    if (!writeDiaries(err)) {
+        diaryIndex_.remove(d.id, d.title, d.text);
+        diaries_.pop_back();
+        --nextDiaryId_;
+        return -1;
+    }
+    return d.id;
+}
+
+bool AppService::updateDiary(int actorUserIndex, int diaryId, const Diary& in, std::string* err) {
+    if (err) err->clear();
+    Diary* d = diaryPtr(diaryId);
+    if (!d) {
+        if (err) *err = "日记不存在";
+        return false;
+    }
+    if (!canModifyDiary(actorUserIndex, diaryId)) {
+        if (err) *err = "只能编辑自己的日记（管理员除外）";
+        return false;
+    }
+    const std::string title = trimCopy(in.title);
+    if (title.empty()) {
+        if (err) *err = "日记标题不能为空";
+        return false;
+    }
+    if (title.size() > 160 || title.find('\n') != std::string::npos ||
+        title.find('\r') != std::string::npos) {
+        if (err) *err = "标题过长或包含换行";
+        return false;
+    }
+    if (sceneIndexById(in.sceneId) < 0) {
+        if (err) *err = "目的地场景不存在";
+        return false;
+    }
+    if (in.media.size() > 1000 || in.media.find('\n') != std::string::npos ||
+        in.media.find('\r') != std::string::npos) {
+        if (err) *err = "媒体路径不合法";
+        return false;
+    }
+    const Diary backup = *d;
+    Diary updated = *d;
+    updated.title = title;
+    updated.text = in.text;
+    updated.media = trimCopy(in.media);
+    updated.sceneId = in.sceneId;
+    updated.tags = in.tags & ((1 << kInterestCount) - 1);
+    updated.comp = base64Encode(huffmanCompress(updated.text));
+    diaryIndex_.remove(backup.id, backup.title, backup.text);
+    *d = updated;
+    diaryIndex_.add(updated.id, updated.title, updated.text);
+    if (!writeDiaries(err)) {
+        *d = backup;
+        diaryIndex_.remove(updated.id, updated.title, updated.text);
+        diaryIndex_.add(backup.id, backup.title, backup.text);
+        return false;
+    }
+    return true;
+}
+
+bool AppService::deleteDiary(int actorUserIndex, int diaryId, std::string* err) {
+    if (err) err->clear();
+    if (!canModifyDiary(actorUserIndex, diaryId)) {
+        if (err) *err = "只能删除自己的日记（管理员除外）";
+        return false;
+    }
+    const int idx = diaryIndexById(diaryId);
+    if (idx < 0) {
+        if (err) *err = "日记不存在";
+        return false;
+    }
+    const Diary backup = diaries_[static_cast<std::size_t>(idx)];
+    diaryIndex_.remove(backup.id, backup.title, backup.text);
+    for (int i = idx; i + 1 < static_cast<int>(diaries_.size()); ++i) {
+        diaries_[static_cast<std::size_t>(i)] = diaries_[static_cast<std::size_t>(i + 1)];
+    }
+    diaries_.pop_back();
+    if (!writeDiaries(err)) {
+        diaries_.push_back(backup);
+        diaryIndex_.add(backup.id, backup.title, backup.text);
+        return false;
+    }
+    return true;
+}
+
+void AppService::viewDiary(int diaryId) {
+    Diary* d = diaryPtr(diaryId);
+    if (!d) return;
+    ++d->heat;
+    writeDiaries(nullptr);
+}
+
+bool AppService::rateDiary(int diaryId, int score, std::string* err) {
+    if (err) err->clear();
+    Diary* d = diaryPtr(diaryId);
+    if (!d) {
+        if (err) *err = "日记不存在";
+        return false;
+    }
+    if (score < 1 || score > 5) {
+        if (err) *err = "评分需在 1–5 之间";
+        return false;
+    }
+    d->scoreSum += score;
+    ++d->scoreCnt;
+    if (!writeDiaries(err)) {
+        d->scoreSum -= score;
+        --d->scoreCnt;
+        return false;
+    }
+    return true;
+}
+
+bool AppService::compressAllDiaries(std::string* err) {
+    if (err) err->clear();
+    for (Diary& d : diaries_) {
+        if (!d.text.empty()) {
+            d.comp = base64Encode(huffmanCompress(d.text));
+        } else {
+            d.comp.clear();
+        }
+    }
+    return writeDiaries(err);
+}
+
+bool AppService::decompressDiary(int diaryId, std::string& outText, std::string* err) const {
+    if (err) err->clear();
+    outText.clear();
+    const Diary* d = diaryById(diaryId);
+    if (!d) {
+        if (err) *err = "日记不存在";
+        return false;
+    }
+    if (d->comp.empty()) {
+        outText = d->text;
+        return true;
+    }
+    const std::string packed = base64Decode(d->comp);
+    outText = huffmanDecompress(packed);
+    if (outText.empty() && !d->text.empty()) {
+        if (err) *err = "压缩存档损坏，无法还原";
+        return false;
+    }
+    return true;
+}
+
+std::string AppService::importMedia(const std::string& srcPath, std::string* err) {
+    if (err) err->clear();
+    namespace fs = std::filesystem;
+    if (dataDir_.empty()) {
+        if (err) *err = "数据目录未加载";
+        return std::string();
+    }
+    std::error_code ec;
+    const fs::path src(srcPath);
+    if (!fs::exists(src, ec) || !fs::is_regular_file(src, ec)) {
+        if (err) *err = "源文件不存在";
+        return std::string();
+    }
+    const fs::path dir = fs::path(dataDir_) / "media";
+    fs::create_directories(dir, ec);
+    if (ec) {
+        if (err) *err = "无法创建 media 目录";
+        return std::string();
+    }
+    std::string ext = src.extension().string();
+    if (ext.size() > 10) ext = ext.substr(0, 10);
+    for (char& c : ext) {
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+              (c >= '0' && c <= '9') || c == '.')) {
+            c = '_';
+        }
+    }
+    if (ext.empty()) ext = ".bin";
+    static int seq = 0;
+    const std::string name = "media_" + std::to_string(nowSeconds()) + "_" +
+                             std::to_string(++seq) + ext;
+    fs::copy_file(src, dir / name, fs::copy_options::overwrite_existing, ec);
+    if (ec) {
+        if (err) *err = "复制媒体文件失败";
+        return std::string();
+    }
+    return "media/" + name;
 }
 
 }  // namespace ds

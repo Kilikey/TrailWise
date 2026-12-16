@@ -45,6 +45,9 @@ public:
     void openLoginForDemo(bool startRegister = false);
     void loginUserForDemo(int oneBased);
     void openTourForDemo(const QVector<int>& pois = {});
+    void openDiaryForDemo(int mode = 0, const QString& query = QString(), int diaryId = -1);
+    void openDiaryNewForDemo();
+    void openAigcForDemo(int diaryId = -1);
 
 protected:
     void resizeEvent(QResizeEvent*) override;
@@ -110,6 +113,7 @@ private:
     ChipButton* recommendBtn_ = nullptr;
     int recMask_ = -1;
     ChipButton* tourBtn_ = nullptr;
+    ChipButton* diaryBtn_ = nullptr;
     ChipButton* userBtn_ = nullptr;
 
     Card* panel_ = nullptr;

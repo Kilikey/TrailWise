@@ -8,6 +8,7 @@
   用户 ≥ 10（data/users.csv；当前 12 个账号；登录/注册已在 F15 接入）
   Poi.tags 为 8 位兴趣掩码（0..255）
   data/congestion.csv：210 场景 × 3 roadType × 96 时间片（F6）
+  data/diaries.csv：≥ 20 条日记，作者/目的地/兴趣/媒体路径/comp 存档合法（F10–F14）
 
 用法：
   python tools/check_scenes.py                 # 检查 data/（210 个场景 + 用户）
@@ -50,6 +51,7 @@ def main():
     fps = {f[0] for f in load(base, "footprints.csv")}
     users = load(base, "users.csv")
     congestion = load(base, "congestion.csv")
+    diaries = load(base, "diaries.csv")
 
     print("目录: %s%s" % (base, "  [模板模式]" if args.templates else ""))
     need_count = not args.templates
@@ -144,6 +146,54 @@ def main():
         else:
             print("时变拥挤度: %d 行（%d 场景 × 3 × 96），factor %.3f~%.3f  PASS"
                   % (len(congestion), len(scenes), fmin, fmax))
+
+        # F10–F14 日记数据体检
+        uids = {u[0] for u in users if u}
+        sids = {s[0] for s in scenes}
+        bad_diary = 0
+        missing_media = 0
+        seen_ids = set()
+        for row in diaries:
+            if len(row) < 9:
+                bad_diary += 1
+                continue
+            did, uid, sid = row[0].strip(), row[1].strip(), row[2].strip()
+            title = row[3].strip()
+            if not did or did in seen_ids or uid not in uids or sid not in sids or not title:
+                bad_diary += 1
+                continue
+            seen_ids.add(did)
+            try:
+                heat = int(row[6])
+                score_sum = int(row[7])
+                score_cnt = int(row[8])
+                tags = int(row[10]) if len(row) > 10 and row[10].strip() else 0
+            except ValueError:
+                bad_diary += 1
+                continue
+            if heat < 0 or score_cnt < 0 or score_sum < 0 or (score_cnt == 0 and score_sum != 0):
+                bad_diary += 1
+            if tags < 0 or tags > 255:
+                bad_diary += 1
+            if len(row) > 11 and row[11].strip():
+                try:
+                    import base64
+                    base64.b64decode(row[11].strip(), validate=True)
+                except Exception:
+                    bad_diary += 1
+            for rel in (row[5] if len(row) > 5 else "").split(";"):
+                rel = rel.strip()
+                if rel and not os.path.exists(os.path.join(base, rel)):
+                    missing_media += 1
+        if len(diaries) < 20:
+            print("日记: %d 条（要求 ≥ 20）  FAIL（运行 tools/make_diaries.py）" % len(diaries))
+            all_ok = False
+        elif bad_diary or missing_media:
+            print("日记: %d 条，格式/作者/目的地/标签/存档问题 %d，媒体缺失 %d  FAIL"
+                  % (len(diaries), bad_diary, missing_media))
+            all_ok = False
+        else:
+            print("日记: %d 条（作者/目的地/兴趣标签/媒体路径/comp 存档均合法）  PASS" % len(diaries))
 
     print("总体:", "PASS" if all_ok else "FAIL")
     return 0 if all_ok else 1
