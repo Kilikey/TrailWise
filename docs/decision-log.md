@@ -359,3 +359,16 @@
   - E11：单进程多线程、共享同一 `AppService`、只读操作混合（搜索/路线/周边/日记检索/精确查找），1/10/50 用户；不覆盖登录/写日记/评分/写热度等写路径（当前按单线程界面设计），报告明确标注。
 - 验证：`cmake --build build` 通过；`tools/run_experiments.ps1` 全跑 11 组约 20.5 s（另加载数据约 10 s），`E1..E11.csv` 全部 `correct=1`（E8 的 BFS 对照行除外）；`test_core` 1456 项通过；`check_scenes.py` 总体 PASS（210 场景 / 12 用户 / 24 日记 / 60,480 拥挤度行）。
 - 影响：不影响 `ds_core`/`travel` 行为；只多一个基准构建依赖（Threads/psapi，仅 bench）；README/TEAM/实验索引同步更新。剩余：报告 8 章正文、用户手册、小论文、最终提交包；AIGC 真实外部模型与多模型对比仍待有 key 后补。
+
+## D25 验收走查、中文路径修复与提交包准备（12/16）
+
+- 背景：用户要求先做“验收走查 + 老师要求对照 + 最终打包准备”，报告/用户手册等队友功能合入后再写。验收中发现：老师要求的提交文件夹名 `姓名1-姓名2-姓名3` 含中文，而 `std::ifstream/ofstream` 直接接收 UTF-8 路径在 Windows 上按 ANSI 解释，导致打包后的 `run.exe` 在中文目录里“数据装载失败：无法打开 .../data/scenes.csv”。
+- 修复：`src/store/DataStore.cpp` 的 `readLines`、`src/service/AppService.cpp` 的日记/用户 CSV 读写和 `importMedia` 全部改用 `std::filesystem::u8path`；`src/app/main.cpp` 增加 `--check-load`（数据装载失败退出码 2）。不改 CSV 契约/接口/数据文件。打包脚本先在 ASCII 临时目录完成 `windeployqt`，最后改名成中文提交文件夹。
+- 验收：用 `--shot` 自动走查 19 个主流程（场景菜单、搜索/排序/多关键字、推荐、周边、时变/混合路线、多点闭环/混合、图层、日记列表/全文/精确/推荐/新建、AIGC 本地兜底×2），19/19 截图、exit 0、日志为空；截图与记录在 `docs/acceptance/`。登录/注册界面本轮未人工点验（已有截图 + `test_core` 认证用例），列为最终演示前待办。
+- 打包：新增 `tools/package_submission.ps1`，按老师格式生成 `report.doc / run.exe / source_code / document`；试跑输出 `D:\dev\release-test\TrailWise-打包测试`（约 300 MB，占位 report、无用户手册，不能直接提交）。最小 PATH、中文目录下 `--check-load` 退出码 0、`--shot` 正常渲染首页。
+- 发现的缺口（详见 `docs/acceptance/要求对照表.md`）：
+  - F12/F14 日记排序/推荐（`AppService.cpp` 的 `sortDiaryIds`、`recommendDiaries`）和 `DiaryIndex` 去重仍使用 `std::sort`，与“核心算法自己实现”存在合规风险；本轮未改，需负责人决定。
+  - AIGC 仍只有本地兜底/外部接口 mock；多模型对比未做。
+  - 报告、用户手册、小论文、最终提交包缺失；真实姓名与学校报告表模板未提供。
+  - 建筑物未作为独立图顶点（POI 吸附到最近道路节点）、“结果内继续查询”无单独 UI 入口、视频只显示路径/首图不播放、压缩存档 Base64 后可能更大，需在报告解释或改进。
+- 验证：`cmake --build build` 通过；`test_core` 1456 项通过；`check_scenes.py` 总体 PASS；验收截图 19 张 + 打包冒烟通过。影响仅数据文件 I/O 路径/调试开关/打包脚本/文档，不改变算法、CSV 列或界面流程。

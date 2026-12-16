@@ -9,6 +9,7 @@
 > 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
 > 多点闭环支持全排列 / Held-Karp / 分支限界 / 最近邻+2-opt 与 gap（F8）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
 > 11 组对比实验 E1–E11 已全部入库（`docs/experiments/`）；`tools/run_experiments.ps1` 可一键复现。
+> 验收走查、PPT 要求对照与提交包准备见 [`docs/acceptance/`](docs/acceptance/README.md)；教学提交包用 `tools/package_submission.ps1`。
 > 旅游日记 F10–F14（标题精确查找 / 全文检索 / 目的地·热度·评分排序 / Huffman 压缩 / 日记推荐）与 AIGC 旅游动画（外部接口 + 本地 Qt 兜底）已接入。
 > 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
 > 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
@@ -98,6 +99,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\package_release.ps1
 
 > 注意 `--no-compiler-runtime` 别加，否则会缺 `libgcc_s_seh-1.dll` 等运行库，双击闪退。
 
+**五、教学提交包（老师要求的 `姓名1-姓名2-姓名3/`）**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\package_submission.ps1 `
+    -TeamFolder "姓名1-姓名2-姓名3" -ReportPath "D:\path\report.doc" -Zip -SmokeTest
+```
+
+生成 `report.doc`、`run.exe`（含 Qt 运行库与 data）、`source_code/`、`document/`；没有正式报告时可加 `-AllowMissingReport` 仅做测试（会写占位文件）。
+测试/结果/提交前检查见 [docs/acceptance/最终打包说明.md](docs/acceptance/最终打包说明.md)。
+
 ## 目录结构
 
 ```
@@ -129,7 +140,8 @@ travel/
 ├── tests/test_core.cpp         核心层断言（当前 1456 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
 ├── tests/bench/bench_core.cpp  E1–E11 对比实验（排序/top-K/查找/路线/范围查询/日记检索/压缩/并发）
 ├── tools/run_experiments.ps1   一键编译并复现 E1–E11，写 docs/experiments/E*.csv
-└── docs/                       截图、决策记录、测试账号、experiments/E1–E11、llm-log/AIGC
+├── tools/package_submission.ps1 教学目标提交包：姓名1-姓名2-姓名3/{report.doc,run.exe,source_code,document}
+└── docs/                       截图、决策记录、测试账号、experiments/E1–E11、llm-log/AIGC、acceptance/验收材料
 ```
 
 分层依赖（**只允许向下**，core/algo/index 里不出现 Qt）：
@@ -223,6 +235,7 @@ ui  →  service  →  algo  →  core
 .\build\travel.exe --shot out.png --scene 178 --recommend --demo-user 1  # 推荐面板（模拟登录第 1 个用户）
 .\build\travel.exe --login                              # 手动打开登录对话框（不与 --shot 同用）
 .\build\travel.exe --login --register                   # 手动打开注册页
+.\build\travel.exe --check-load                         # 只检查数据能否装载；退出码 0 成功 / 2 失败（打包冒烟测试用）
 .\build\travel.exe --shot out.png --layers          # 图层面板
 .\build\travel.exe --shot out.png --scene 178 --demo  # 切到第 178 个场景（1-based）
 .\build\travel.exe --shot out.png --scene-menu --scene-query 大学   # 场景菜单 + 搜索词
@@ -366,7 +379,7 @@ ui  →  service  →  algo  →  core
 
 ## 已知问题 / 下一步（按计划书里程碑）
 
-已经踩过并修掉的坑记在 `docs/decision-log.md`，其中两条值得后来人注意：
+已经踩过并修掉的坑记在 `docs/decision-log.md`，其中若干条值得后来人注意：
 
 1. `moc` 输出路径不能带中文（见上）。
 2. 场景的 `startNode` 在 CSV 里是全局节点 id，装载时必须换算成场景内的局部下标，否则会“看起来能用、景区里不可达”。
@@ -395,6 +408,10 @@ ui  →  service  →  algo  →  core
     只用本地 mock HTTP 验证了接口与回退；动画为窗口内播放，不导出 MP4/GIF；媒体只展示图片，视频路径可存储/导入但不参与动画。
 14. 日记数据模型在计划书字段上追加 `tags`、`comp` 两列；`data/media/` 与 `diaries.csv` 为本轮新增；`make_diaries.py` 可重建种子，
     用户导入的媒体文件不会被脚本自动清理（只清旧示例图名）。
+15. 中文目录下读写数据：`std::ifstream/ofstream` 直接接收 UTF-8 路径在 Windows 上会按 ANSI 代码页解释，含中文的提交目录（`姓名1-姓名2-姓名3`）会“数据装载失败”。
+    已改用 `std::filesystem::u8path`（`DataStore.cpp`、`AppService.cpp`），并加 `--check-load` 自检；打包脚本在中文目录下冒烟通过。
+16. 自研合规风险：F12/F14 的日记排序/推荐（`AppService.cpp` 的 `sortDiaryIds`、`recommendDiaries`）以及日记索引去重仍使用 `std::sort`；
+    严格按“核心算法自己实现”检查会被问，建议由负责同学改用自研排序/top-K。详见 `docs/acceptance/要求对照表.md`。
 
 下一步按计划书顺序：
 
@@ -411,4 +428,6 @@ ui  →  service  →  algo  →  core
 - [x] E1–E3、E8–E11 对比实验（排序/top-K/查找结构/范围查询/全文检索/Huffman-LZSS/并发；报告与原始数据见 `docs/experiments/`）
 - [x] 登录 / 注册 / 多用户（F15；12 个账号、salt + SHA-256、失败 5 次锁 30 秒、注册写回 users.csv、按登录用户兴趣推荐）
 - [x] 角色权限细化（日记本人/管理员权限）
-- [ ] 11 组对比实验已入库并汇总进报告（E1–E11 数据齐全）；剩余：报告 8 章正文、用户手册、小论文与提交包
+- [x] 验收走查、PPT 要求对照、提交包脚本与中文路径修复（`docs/acceptance/`、`tools/package_submission.ps1`）
+- [ ] 11 组对比实验已入库并汇总进报告（E1–E11 数据齐全）；剩余：报告 8 章正文、用户手册、小论文与最终提交包
+- [ ] 真实大模型/AIGC 接入与多模型对比（需要 API key）
