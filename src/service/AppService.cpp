@@ -158,7 +158,7 @@ std::vector<std::string> splitDiaryCsv(const std::string& line) {
 
 bool readDiaryLines(const std::string& path, std::vector<std::string>& out) {
     out.clear();
-    std::ifstream in(path, std::ios::binary);
+    std::ifstream in(std::filesystem::u8path(path), std::ios::binary);
     if (!in) return false;
     std::string line;
     bool first = true;
@@ -412,7 +412,7 @@ bool AppService::appendUserRow(const User& u, std::string* err) const {
     bool newFile = true;
     bool needNewline = false;
     {
-        std::ifstream in(path, std::ios::binary);
+        std::ifstream in(std::filesystem::u8path(path), std::ios::binary);
         if (in) {
             in.seekg(0, std::ios::end);
             const std::streamoff sz = in.tellg();
@@ -425,7 +425,7 @@ bool AppService::appendUserRow(const User& u, std::string* err) const {
             }
         }
     }
-    std::ofstream out(path, std::ios::binary | std::ios::app);
+    std::ofstream out(std::filesystem::u8path(path), std::ios::binary | std::ios::app);
     if (!out) {
         if (err) *err = "无法写入 users.csv";
         return false;
@@ -738,7 +738,7 @@ bool AppService::writeDiaries(std::string* err) const {
         return false;
     }
     const std::string path = dataDir_ + "/diaries.csv";
-    std::ofstream out(path, std::ios::binary);
+    std::ofstream out(std::filesystem::u8path(path), std::ios::binary);
     if (!out) {
         if (err) *err = "无法写入 diaries.csv";
         return false;
@@ -1126,12 +1126,12 @@ std::string AppService::importMedia(const std::string& srcPath, std::string* err
         return std::string();
     }
     std::error_code ec;
-    const fs::path src(srcPath);
+    const fs::path src = fs::u8path(srcPath);
     if (!fs::exists(src, ec) || !fs::is_regular_file(src, ec)) {
         if (err) *err = "源文件不存在";
         return std::string();
     }
-    const fs::path dir = fs::path(dataDir_) / "media";
+    const fs::path dir = fs::u8path(dataDir_) / "media";
     fs::create_directories(dir, ec);
     if (ec) {
         if (err) *err = "无法创建 media 目录";

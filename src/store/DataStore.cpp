@@ -1,6 +1,7 @@
 #include "store/DataStore.h"
 
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -38,7 +39,9 @@ double toDouble(const std::string& s) { return std::strtod(s.c_str(), nullptr); 
 
 bool readLines(const std::string& path, std::vector<std::string>& out) {
     out.clear();
-    std::ifstream in(path, std::ios::binary);
+    // 用 u8path：Windows 下 std::ifstream 直接接收 UTF-8 路径会按 ANSI 解释，
+    // 中文目录（例如老师要求的“姓名1-姓名2-姓名3”提交包）会打不开数据。
+    std::ifstream in(std::filesystem::u8path(path), std::ios::binary);
     if (!in) return false;
     std::string line;
     bool first = true;

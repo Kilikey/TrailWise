@@ -34,11 +34,13 @@ int main(int argc, char** argv) {
     app.setApplicationDisplayName(QStringLiteral("行迹 · 个性化旅游系统"));
 
     ui::MainWindow window;
-    window.loadData(findDataDir());
+    const bool dataOk = window.loadData(findDataDir());
     window.show();
 
     // 调试/文档用：--shot <png> [--demo] [--scene N]
     const QStringList args = app.arguments();
+    // 调试：只检查数据能否装载，退出码 0/2；打包冒烟测试用（不依赖界面不可见状态）
+    if (args.contains("--check-load")) return dataOk ? 0 : 2;
     const int sceneIdx = args.indexOf("--scene");
     if (sceneIdx >= 0 && sceneIdx + 1 < args.size()) {
         bool ok = false;
