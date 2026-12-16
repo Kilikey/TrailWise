@@ -154,7 +154,14 @@ foreach ($d in @("experiments", "llm-log")) {
     if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $testDir $d) -Recurse }
 }
 if (Test-Path -LiteralPath (Join-Path $ProjectDir "docs\report")) {
-    Copy-Item -LiteralPath (Join-Path $ProjectDir "docs\report") -Destination (Join-Path $docDir "报告模板") -Recurse
+    Copy-Item -LiteralPath (Join-Path $ProjectDir "docs\report") -Destination (Join-Path $docDir "报告") -Recurse
+}
+foreach ($f in @("小论文.md", "可用性测试.md", "三方AI约束守则-微信版.md")) {
+    $p = Join-Path $ProjectDir "docs\$f"
+    if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $docDir }
+}
+if (Test-Path -LiteralPath (Join-Path $ProjectDir "docs\weekly")) {
+    Copy-Item -LiteralPath (Join-Path $ProjectDir "docs\weekly") -Destination (Join-Path $docDir "周报") -Recurse
 }
 if (Test-Path -LiteralPath (Join-Path $ProjectDir "docs\acceptance")) {
     Copy-Item -LiteralPath (Join-Path $ProjectDir "docs\acceptance") -Destination (Join-Path $docDir "验收") -Recurse
@@ -196,8 +203,11 @@ $manifest = @"
 - 测试与实验/：E1–E11 实验报告与 CSV、llm-log
 - 截图/：docs/shot_*.png
 - 验收/：验收走查与要求对照（如果已生成）
+- 报告/：报告底稿 report-draft.md、提交说明、模板
+- 小论文.md：小论文草稿
+- 周报/：docs/weekly
+- 可用性测试.md：5 人可用性测试任务卡
 - 用户手册：$(if ($manual) { "已包含 " + [System.IO.Path]::GetFileName($manual) } else { "待补" })
-- 报告模板/：docs/report/TEMPLATE.md（仅模板）
 "@
 [System.IO.File]::WriteAllText((Join-Path $docDir "00-文档清单.md"), $manifest,
     (New-Object System.Text.UTF8Encoding($true)))
