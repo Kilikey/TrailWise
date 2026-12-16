@@ -9,6 +9,7 @@
 > 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
 > 多点闭环支持全排列 / Held-Karp / 分支限界 / 最近邻+2-opt 与 gap（F8）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
 > 11 组对比实验 E1–E11 已全部入库（`docs/experiments/`）；`tools/run_experiments.ps1` 可一键复现。
+> 报告 8 章草稿、用户手册、小论文草稿、周报与可用性测试模板已产出（`docs/report/`、`docs/用户手册.md`、`docs/小论文.md`）。
 > 验收走查、PPT 要求对照与提交包准备见 [`docs/acceptance/`](docs/acceptance/README.md)；教学提交包用 `tools/package_submission.ps1`。
 > 旅游日记 F10–F14（标题精确查找 / 全文检索 / 目的地·热度·评分排序 / Huffman 压缩 / 日记推荐）与 AIGC 旅游动画（外部接口 + 本地 Qt 兜底）已接入。
 > 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
@@ -21,13 +22,13 @@
 > 模板文件：`tools/scenes_meta_template.csv`、`tools/scene_names_start.csv`、`.github/pull_request_template.md`、
 > `docs/weekly/TEMPLATE.md`、`docs/experiments/TEMPLATE.md`、`docs/llm-log/TEMPLATE.md`、`docs/report/TEMPLATE.md`。
 >
-> **协作约定（2026-12-15）**：每次更新完成并本地提交后，都要 `git push origin main` 到
-> https://github.com/Kilikey/TrailWise ；本机若因 DNS/代理问题推不上去，运行
-> `powershell -NoProfile -ExecutionPolicy Bypass -File tools\push_github.ps1`。
+> **协作约定（2026-12-16 v1.1）**：所有改动推功能分支（`feat/<owner>-<主题>`）并开 PR，由集成人合并到 `main`；
+> 不直接推 `main`；每个工作段（最长约 2 小时）至少 push 一次。合并后推 `main` 到 https://github.com/Kilikey/TrailWise ；
+> 本机若因 DNS/代理问题推不上去，运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\push_github.ps1`。
 >
-> 每次动手前先 `git fetch origin` 看协作方有没有新提交；有就更新到最新版并报告影响。
+> 每次动手前先 `git fetch origin` 看协作方有没有新提交、先认领任务/实验/文件；有更新就同步并报告影响。
 > 协作者若改底层、大面积重构、改数据契约/接口签名，先暂停并向用户报告确认（详见 `docs/TEAM.md` 第 3 节）。
-> 三方 AI 协作细则见 [docs/三方AI约束守则.md](docs/三方AI约束守则.md)（v1.0，2026-12-15）。
+> 三方 AI 协作细则见 [docs/三方AI约束守则.md](docs/三方AI约束守则.md)（**v1.1**，2026-12-16；微信速记版：[docs/三方AI约束守则-微信版.md](docs/三方AI约束守则-微信版.md)）。
 
 ## 先看效果
 
@@ -142,6 +143,12 @@ travel/
 ├── tools/run_experiments.ps1   一键编译并复现 E1–E11，写 docs/experiments/E*.csv
 ├── tools/package_submission.ps1 教学目标提交包：姓名1-姓名2-姓名3/{report.doc,run.exe,source_code,document}
 └── docs/                       截图、决策记录、测试账号、experiments/E1–E11、llm-log/AIGC、acceptance/验收材料
+    ├── report/                 报告 8 章草稿（report-draft.md）+ 提交说明
+    ├── 用户手册.md             用户手册（document/报告第 8 章）
+    ├── 小论文.md               ≥2 页 A4 小论文草稿
+    ├── weekly/                 周报（2026-12-16.md）
+    ├── 可用性测试.md           5 人可用性测试任务卡与记录表（待执行）
+    └── 三方AI约束守则*.md      三方 AI 协作守则 v1.1 + 微信速记版
 ```
 
 分层依赖（**只允许向下**，core/algo/index 里不出现 Qt）：
@@ -379,6 +386,14 @@ ui  →  service  →  algo  →  core
 
 ## 已知问题 / 下一步（按计划书里程碑）
 
+**报告与交付物（收尾阶段）**
+- 报告 8 章草稿：[docs/report/report-draft.md](docs/report/report-draft.md)（E1–E11 已汇总；待套学校模板成 `report.doc`）。
+- 用户手册：[docs/用户手册.md](docs/用户手册.md)（可作 `document/` 与报告第 8 章）。
+- 小论文草稿：[docs/小论文.md](docs/小论文.md)（≥2 页 A4，待排版定稿）。
+- 周报：[docs/weekly/2026-12-16.md](docs/weekly/2026-12-16.md)；可用性测试表：[docs/可用性测试.md](docs/可用性测试.md)（待执行）；提交包说明见 [docs/report/README.md](docs/report/README.md)。
+- 协作提醒：三方 AI 守则已升级 **v1.1**（[完整版](docs/三方AI约束守则.md) / [微信速记版](docs/三方AI约束守则-微信版.md)），本次 E9–E11/文档撞车复盘见 `docs/decision-log.md` D26。
+- 仍待办：报告套模板与真实姓名、5 人可用性测试、`std::sort` 合规处理、真实 AIGC 多模型对比、最终提交包。
+
 已经踩过并修掉的坑记在 `docs/decision-log.md`，其中若干条值得后来人注意：
 
 1. `moc` 输出路径不能带中文（见上）。
@@ -429,5 +444,6 @@ ui  →  service  →  algo  →  core
 - [x] 登录 / 注册 / 多用户（F15；12 个账号、salt + SHA-256、失败 5 次锁 30 秒、注册写回 users.csv、按登录用户兴趣推荐）
 - [x] 角色权限细化（日记本人/管理员权限）
 - [x] 验收走查、PPT 要求对照、提交包脚本与中文路径修复（`docs/acceptance/`、`tools/package_submission.ps1`）
-- [ ] 11 组对比实验已入库并汇总进报告（E1–E11 数据齐全）；剩余：报告 8 章正文、用户手册、小论文与最终提交包
+- [x] 11 组对比实验 E1–E11 与报告表汇总；报告 8 章草稿、用户手册、小论文、周报、可用性测试模板
+- [ ] 报告套学校模板成 `report.doc`；5 人可用性测试；`std::sort` 合规处理；最终提交包（含真实姓名/最终报告）
 - [ ] 真实大模型/AIGC 接入与多模型对比（需要 API key）

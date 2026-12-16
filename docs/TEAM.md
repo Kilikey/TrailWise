@@ -11,9 +11,10 @@
 > 多点闭环（F8）、登录/注册（F15）已完成；对比实验 **E1–E11 已全部入库**（`docs/experiments/`）。
 > 日记 F10–F14、AIGC 旅游动画、本人/admin 日记权限已完成，`test_core` 1456 项通过。
 > 验收走查、PPT 要求对照、提交包脚本与中文路径修复已入库（`docs/acceptance/`、`tools/package_submission.ps1`）。
-> 下一步：报告 8 章正文 + 用户手册 + 小论文 + 最终提交包；AIGC 真实外部模型/多模型对比（有 API key 时）。
+> 报告 8 章草稿、用户手册、小论文、周报、可用性测试模板已产出；E9–E11/文档撞车已合并（详见 decision-log D26）。
+> 下一步：报告套学校模板成 `report.doc` + 5 人可用性测试 + `std::sort` 合规处理 + 最终提交包；AIGC 真实外部模型/多模型对比（有 API key 时）。
 >
-> 三方 AI 协作细则见 `docs/三方AI约束守则.md`（v1.0，2026-12-15）。
+> 三方 AI 协作细则见 `docs/三方AI约束守则.md`（**v1.1**，2026-12-16；微信速记版：`docs/三方AI约束守则-微信版.md`）。**先认领、分支+PR、共享文件唯一写者、2 小时内推送。**
 
 ## 1. 现在的底子
 
@@ -25,10 +26,12 @@
 - 颐和园模板起点已从单向门道修正到主 SCC 节点（约 18 m），21 个实例同步；`fetch_osm.py` 已加入起点 SCC 检查（F8 闭环需要）。
 - 对比实验 E1–E11 已入库：`tests/bench/bench_core.cpp`（CMake 目标 `bench_core`）+ `tools/run_experiments.ps1` + `docs/experiments/E1..E11.md/csv`。
 - 日记线 F10–F14 已接入：`data/diaries.csv`（24 条）+ `data/media/`（4 张示例图）+ `DiaryIndex` + Huffman + `DiaryDialog`/编辑/评分/推荐/AIGC；AIGC 外部接口可配置，默认走本地 Qt 兜底，记录在 `docs/llm-log/AIGC.md`。
+- 报告/文档：`docs/report/report-draft.md`（8 章，E1–E11 已汇总）、`docs/用户手册.md`、`docs/小论文.md`、`docs/weekly/2026-12-16.md`、`docs/可用性测试.md`（待执行）。
 - 还没做的：
-  - 报告 8 项（`report.doc`）+ 用户手册 + 2 页小论文 + 最终提交包（`姓名1-姓名2-姓名3/`）
+  - 报告套学校模板成 `report.doc`（含真实姓名/页码/目录）；小论文/用户手册定稿；5 人可用性测试；最终提交包（`姓名1-姓名2-姓名3/`）
   - AIGC 外部真实模型调用与多模型能力对比（当前接口+mock 验证、本地兜底；记录见 `docs/llm-log/`）
   - F12/F14 日记排序/推荐仍用 `std::sort`（自研合规风险，详见 `docs/acceptance/要求对照表.md`）
+  - E9 万篇常见词倒排 0.8×（选择性查询才占优；有序归并优化留在本地备份分支，需同机重跑后再合入）
   - 登录/注册、拖拽缩放、视频播放等人工交互尚未在最终代码上点验
 
 ## 2. 仓库与第一次推送
@@ -60,8 +63,9 @@ git clone https://github.com/<你的账号>/travel-plan.git D:\dev\travel
 - 功能分支：`feat/<谁>-<功能>`，例如 `feat/wang-diary`、`feat/shi-recommend`、`feat/bi-tsp`。
 - 合并：走 Pull Request，**至少 1 人看**；PR 描述写清“改了什么、怎么测的”。
 - 提交信息：`feat|fix|refactor|test|docs|bench(scope): 描述`，一次提交只做一件事。
-- 每天 22:00 前把自己的分支合到 `main`（小步合并，避免最后大冲突）；每周打 tag（`w1`、`w2`…）。
-- **每次合并/更新后必须 push 到 GitHub**（与队友约定，2026-12-15）：`git push origin main`；
+- 每个工作段（最长约 2 小时）结束前把分支 push 并开 PR，由集成人合并到 `main`（小步合并，避免最后大冲突）；每周打 tag（`w1`、`w2`…）。
+- **禁止直接 push `main`**；`main` 只由集成人（闭）在 PR 审查后更新。实验/报告/共享文件遵守“一稿一主”（见三方 AI 守则 v1.1 0.0 节）。
+- **合并/更新后必须 push 到 GitHub**：功能分支随时 push，集成人合并后 `git push origin main`；
   本机若推不上去，用 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\push_github.ps1`。
 - **每次开始写需求/做更新前，先同步并查看协作方提交**（2026-12-15 约定）：`git fetch origin`；若 `origin/main`
   有新的提交，先 `git pull --ff-only` 更新，并报告“谁推的、提交信息、改了哪些文件/模块、有什么影响”；
