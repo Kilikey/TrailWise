@@ -83,6 +83,8 @@ git clone https://github.com/<你的账号>/travel-plan.git D:\dev\travel
 | 石 | 数据与索引：210 场景生成器、真实模板抓取、设施补齐、数据 QA 脚本；推荐（兴趣位图、惰性堆+版本号）、F4 复合排序、F9 周边类别过滤；**日记的哈希精确查找与 bigram 倒排（F10/F11 索引侧）**；E1/E2/E3/E8 基准 | `tools/*`、`data/*`、`include/index/*`、`src/service/AppService.cpp` | 210 场景 + 数据达标；推荐/查询/索引完成 |
 | 王 | 日记与界面：日记编辑器/浏览/评分/推荐、Huffman 无损压缩、AIGC 接口+本地兜底、登录/用户存储、210 场景切换菜单、整体视觉；E9/E10/E11 | `src/ui/*`、`service/diary`、`index/DiaryIndex` | F10–F15 可用；界面验收 |
 
+**提交身份（2026-12-17 用户确认）**：**王 = `15642388582@163.com`**。目前共用 `Kilikey` GitHub 账号，Git 作者显示为 `Kilikey`；石、闭的提交邮箱待补。以后各自使用本人账号/邮箱提交（守则 v1.1 第 0.0 节第 7 条）。
+
 **共享责任**：测试用例、README、`docs/decision-log.md`、最终报告（8 项按计划书第 7 页）。
 
 ## 5. 210 个场景怎么分（**不是抓 200 张地图**）

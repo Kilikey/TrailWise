@@ -394,3 +394,9 @@
   - `DiaryIndex::uniqueBigrams`：用自研 `ds::Heap<std::string>` 做升序排序后去重，不再调用 `std::sort`。
 - 影响：生产 `src/` 已无 `std::sort` 调用（`tests/bench` 的 `std::sort` 仅作为对照基准，保留）；CSV 解析仍用 `std::vector`，属于 I/O 辅助，不改。
 - 验证：`cmake --build build` 通过；`test_core` 1456 项通过；`check_scenes.py` 总体 PASS；重跑 E9/E11 并同步更新 CSV/报告（E9 构建时间因堆排序略增：10k 篇约 263 ms；E11 单跑工作集约 247 MB，吞吐 10.6k→96.0k ops/s，旧版 322 MB 是同一进程连续跑完全部实验后的分配器保活值）；提交包冒烟复验通过。
+
+## D28 提交身份对齐（12/17）
+
+- 用户确认：`15642388582@163.com`（GitHub 上显示为 `Kilikey`）是**王同学**。12/16 的 E1–E3/E8/E9–E11、验收/打包、D27 自研排序等提交均出自王。
+- 背景：共用 `Kilikey` GitHub 账号，作者名/邮箱无法区分是谁；已把映射写入 `docs/TEAM.md`。
+- 后续：按守则 v1.1 第 0.0 节第 7 条，王/石各自使用本人 GitHub 账号与邮箱提交；石、闭的提交邮箱待补。
