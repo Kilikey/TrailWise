@@ -1,0 +1,4 @@
+﻿owner_code,owner,id_start,id_end,branch,assign_file,map_dir
+bi,闭,1,70,feat/maps-bi,work/assign_bi.csv,maps/bi
+shi,石,71,140,feat/maps-shi,work/assign_shi.csv,maps/shi
+wang,王,141,210,feat/maps-wang,work/assign_wang.csv,maps/wang

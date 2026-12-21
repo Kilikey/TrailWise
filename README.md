@@ -128,6 +128,8 @@ travel/
 ├── data/users.csv              12 个账号（salt + 口令散列 + 兴趣掩码；见 docs/测试账号.md）
 ├── data/diaries.csv            24 条种子日记（标题/正文/媒体/热度/评分/标签/Huffman 存档）
 ├── data/media/                 日记与 AIGC 示例图片（4 张；用户导入的图片/视频也放这里）
+├── maps/                       210 张独立真实地图工作区（maps/<bi|shi|wang>/<id>/；规则见 maps/README.md）
+├── work/                       210 独立地图工作分配表（每人 70 个；见 work/README.md）
 ├── tools/fetch_osm.py          从 OpenStreetMap 抓真实模板 → data_templates/
 ├── tools/build_scenes.py       模板 + scenes_meta_*.csv → data/（210 场景）
 ├── tools/build_congestion.py   生成 F6 时变拥挤度 data/congestion.csv（96 片 × 3 道路类型）
@@ -356,6 +358,15 @@ ui  →  service  →  algo  →  core
 | `canvas` | `#F4F6F9` | 地图底色 |
 | 字体 | Microsoft YaHei UI | 正文 13px，标题 15–20px，小字 11–12px |
 
+## 210 张独立真实地图重做（进行中）
+
+> 现状：`data/` 仍是 **7 套模板实例化的 210 场景**；若要“210 张互不相同的真实地图”，按下面工作区重做，merge 前不影响当前构建。
+
+- 分配：**闭 001–070、石 071–140、王 141–210**（每人 70，ID 与 `data/scenes.csv` 一致；105 景区 + 105 校园；现有 7 套模板标为“已有底图待归档”）。
+- 工作表：[`work/assign_bi.csv`](work/assign_bi.csv) / [`assign_shi.csv`](work/assign_shi.csv) / [`assign_wang.csv`](work/assign_wang.csv)；总表 [`work/scene_work_210.csv`](work/scene_work_210.csv)；说明 [`work/README.md`](work/README.md)。
+- 存图规则：[`maps/README.md`](maps/README.md)（一图一目录 `maps/<bi|shi|wang>/<id>/`；原始 OSM 不入库；只写自己的目录；分支 `feat/maps-<owner>` + PR；不直接改 `data/`）。
+- 流程：试点 2 张（12/23）→ bbox/抓取（12/25）→ 处理+QA（12/28）→ 合并/`check_scenes`（12/30）；详见工作分配表。
+
 ## 对比实验（E1–E11）
 
 实验程序：`tests/bench/bench_core.cpp`（目标 `bench_core`），原始 CSV 与报告在 [`docs/experiments/`](docs/experiments/README.md)。
@@ -445,5 +456,6 @@ ui  →  service  →  algo  →  core
 - [x] 验收走查、PPT 要求对照、提交包脚本与中文路径修复（`docs/acceptance/`、`tools/package_submission.ps1`）
 - [x] 11 组对比实验 E1–E11 与报告表汇总；报告 8 章草稿、用户手册、小论文、周报、可用性测试模板
 - [x] F12/F14 日记排序/推荐与 DiaryIndex 去重改用自研堆/top-K（`AppService.cpp`、`DiaryIndex.cpp`；D27）
+- [ ] 210 张独立真实地图重做（每人 70；`work/` 分配表与 `maps/` 存图规则已就绪，数据待抓取/合并）
 - [ ] 报告套学校模板成 `report.doc`；5 人可用性测试；最终提交包（含真实姓名/最终报告）
 - [ ] 真实大模型/AIGC 接入与多模型对比（需要 API key）

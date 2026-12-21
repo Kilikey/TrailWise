@@ -5,6 +5,7 @@ tools/_cache/
 tools/__pycache__/
 **/__pycache__/
 data/aigc_log.csv
+map_cache/
 *.user
 *.autosave
 .vs/

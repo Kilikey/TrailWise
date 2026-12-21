@@ -400,3 +400,18 @@
 - 用户确认：`15642388582@163.com`（GitHub 上显示为 `Kilikey`）是**王同学**。12/16 的 E1–E3/E8/E9–E11、验收/打包、D27 自研排序等提交均出自王。
 - 背景：共用 `Kilikey` GitHub 账号，作者名/邮箱无法区分是谁；已把映射写入 `docs/TEAM.md`。
 - 后续：按守则 v1.1 第 0.0 节第 7 条，王/石各自使用本人 GitHub 账号与邮箱提交；石、闭的提交邮箱待补。
+
+## D29 210 张独立真实地图 · 工作分配与存图规则（12/21）
+
+- 背景：用户明确要“真的不一样的 200 个场景”，不再接受 7 套模板复用。按现有 210 个真实场景名（105 景区 + 105 校园，闭/石/王各 70）重做为一图一景。
+- 分配（ID 与当前 `data/scenes.csv` 一致，已核对）：**闭 001–070（bi）、石 071–140（shi）、王 141–210（wang）**；分支 `feat/maps-bi/shi/wang`；每人工作表 `work/assign_<code>.csv`；总表 `work/scene_work_210.csv`；生成脚本 `tools/make_work_assign.py`。
+- 现有 7 套模板（北邮、颐和园、圆明园、天坛、清华、奥森、北海）在工作表中标为“已有底图待归档”，对应 owner 直接归档验收；其余 203 张需新抓。
+- 存图规则（`maps/README.md`）：
+  - 每张图 `maps/<owner>/<id>/`：`nodes.csv/edges.csv/poi.csv/areas.csv/footprints.csv`（沿用模板表头与本地 id，`sceneId=id`）+ `meta.json`（见 `maps/_meta_template.json`）+ 可选 `qa.md`。
+  - 原始 OSM 不入库：`D:\dev\map_cache\<owner>\<id>.json`（`.gitignore` 加 `map_cache/`）；meta 记录 bbox/start/source/fetchedAt 保证可复现。
+  - 预览/截图 `docs/shot_maps/<owner>/<id>.png`；不覆盖现有 `docs/shot_*.png`。
+  - 共享只读：`data/**`、`data_templates/**`、`tools/*`、总表/README/docs；只有集成人改；每名 owner 只写自己的 `maps/<owner>/**` + `work/assign_<owner>.csv`。
+  - 分支 + PR、2 小时内 push、只 commit 自己的目录；发现冲突立即停（v1.1）；QA 阈值：建筑≥20、设施≥50 且≥10 种、边≥200、起点 SCC、可达率记录。
+  - 试点 2 张/人（12/23）→ bbox/抓取（12/25）→ 处理+QA（12/28）→ 合并/`check_scenes`（12/30）；`tools/merge_maps.py` 由集成人补，**merge 前 `data/` 保持 7 模板版本，不影响当前构建**。
+- 规模/工期估算（供参考）：200–210 张独立真实 OSM 地图、每张达标，一个人约 10–18 人天（2–3 周），2–3 人并行约 5–8 个工作日；唯一地图数据约 100–150 MB（约为现在 7 套模板的 28 倍），最终 `data/` 约 110–180 MB；最大风险是 200 个真实区域里设施/建筑不达标，需要补/换点。
+- 文档：`work/README.md`、`maps/README.md`、`maps/_meta_template.json`、`tools/make_work_assign.py`、`work/owners.csv`、`work/scene_work_210.csv`、`work/assign_*.csv`；README/TEAM 已加链接与待办。
