@@ -1,0 +1,36 @@
+{
+  "id": 64,
+  "name": "北京农业职业学院",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.767591,
+    116.213211,
+    39.777906,
+    116.231414
+  ],
+  "start": [
+    39.772748,
+    116.222313
+  ],
+  "view": [
+    39.767591,
+    116.213211,
+    39.777906,
+    116.231414
+  ],
+  "startNode": 243,
+  "heat": 25290,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 12,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 1061,
+    "startScc": true,
+    "reachablePois": 54,
+    "totalPois": 62
+  }
+}

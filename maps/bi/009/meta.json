@@ -1,0 +1,36 @@
+{
+  "id": 9,
+  "name": "皇城根遗址公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.921496,
+    116.397071,
+    39.933383,
+    116.403071
+  ],
+  "start": [
+    39.927439,
+    116.400071
+  ],
+  "view": [
+    39.921496,
+    116.397071,
+    39.933383,
+    116.403071
+  ],
+  "startNode": 66,
+  "heat": 27348,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 7,
+    "facilities": 54,
+    "facilityTypes": 13,
+    "edges": 1146,
+    "startScc": true,
+    "reachablePois": 57,
+    "totalPois": 61
+  }
+}

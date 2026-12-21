@@ -1,0 +1,36 @@
+{
+  "id": 61,
+  "name": "北京石油化工学院(康庄校区)",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.753341,
+    116.304136,
+    39.759341,
+    116.310136
+  ],
+  "start": [
+    39.756341,
+    116.307136
+  ],
+  "view": [
+    39.753341,
+    116.304136,
+    39.759341,
+    116.310136
+  ],
+  "startNode": 35,
+  "heat": 12892,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 12,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 708,
+    "startScc": true,
+    "reachablePois": 62,
+    "totalPois": 62
+  }
+}

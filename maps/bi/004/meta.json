@@ -1,0 +1,36 @@
+{
+  "id": 4,
+  "name": "玉渊潭公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.909952,
+    116.303076,
+    39.921606,
+    116.329631
+  ],
+  "start": [
+    39.915779,
+    116.316354
+  ],
+  "view": [
+    39.909952,
+    116.303076,
+    39.921606,
+    116.329631
+  ],
+  "startNode": 361,
+  "heat": 19873,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 16,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 2287,
+    "startScc": true,
+    "reachablePois": 38,
+    "totalPois": 66
+  }
+}

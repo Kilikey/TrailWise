@@ -1,0 +1,36 @@
+{
+  "id": 40,
+  "name": "中央财经大学",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.955171,
+    116.331531,
+    39.961171,
+    116.340897
+  ],
+  "start": [
+    39.958171,
+    116.336214
+  ],
+  "view": [
+    39.955171,
+    116.331531,
+    39.961171,
+    116.340897
+  ],
+  "startNode": 150,
+  "heat": 13872,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 1,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 458,
+    "startScc": true,
+    "reachablePois": 45,
+    "totalPois": 51
+  }
+}

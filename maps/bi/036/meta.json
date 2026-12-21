@@ -1,0 +1,36 @@
+{
+  "id": 36,
+  "name": "北京大学",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.983679,
+    116.296891,
+    39.99974,
+    116.311089
+  ],
+  "start": [
+    39.99171,
+    116.30399
+  ],
+  "view": [
+    39.983679,
+    116.296891,
+    39.99974,
+    116.311089
+  ],
+  "startNode": 1216,
+  "heat": 29515,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 191,
+    "facilities": 118,
+    "facilityTypes": 18,
+    "edges": 6662,
+    "startScc": true,
+    "reachablePois": 309,
+    "totalPois": 309
+  }
+}

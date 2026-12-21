@@ -1,0 +1,36 @@
+{
+  "id": 67,
+  "name": "北京科技经营管理学院",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    40.139593,
+    116.280607,
+    40.145915,
+    116.287695
+  ],
+  "start": [
+    40.142754,
+    116.284151
+  ],
+  "view": [
+    40.139593,
+    116.280607,
+    40.145915,
+    116.287695
+  ],
+  "startNode": 199,
+  "heat": 25958,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 8,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 490,
+    "startScc": true,
+    "reachablePois": 48,
+    "totalPois": 58
+  }
+}

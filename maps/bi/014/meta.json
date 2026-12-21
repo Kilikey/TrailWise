@@ -1,0 +1,36 @@
+{
+  "id": 14,
+  "name": "将府公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.962296,
+    116.502191,
+    39.977773,
+    116.517113
+  ],
+  "start": [
+    39.970035,
+    116.509652
+  ],
+  "view": [
+    39.962296,
+    116.502191,
+    39.977773,
+    116.517113
+  ],
+  "startNode": 697,
+  "heat": 18395,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 10,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 1634,
+    "startScc": true,
+    "reachablePois": 56,
+    "totalPois": 60
+  }
+}

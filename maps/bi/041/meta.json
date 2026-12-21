@@ -1,0 +1,36 @@
+{
+  "id": 41,
+  "name": "中国传媒大学",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.907094,
+    116.54675,
+    39.916186,
+    116.557451
+  ],
+  "start": [
+    39.91164,
+    116.552101
+  ],
+  "view": [
+    39.907094,
+    116.54675,
+    39.916186,
+    116.557451
+  ],
+  "startNode": 299,
+  "heat": 21637,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 63,
+    "facilities": 50,
+    "facilityTypes": 11,
+    "edges": 570,
+    "startScc": true,
+    "reachablePois": 112,
+    "totalPois": 113
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 21,
+  "name": "法源寺",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.881026,
+    116.360799,
+    39.887026,
+    116.366799
+  ],
+  "start": [
+    39.884026,
+    116.363799
+  ],
+  "view": [
+    39.881026,
+    116.360799,
+    39.887026,
+    116.366799
+  ],
+  "startNode": 234,
+  "heat": 28949,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 18,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 544,
+    "startScc": true,
+    "reachablePois": 67,
+    "totalPois": 68
+  }
+}

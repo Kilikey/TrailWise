@@ -1,0 +1,36 @@
+{
+  "id": 38,
+  "name": "北京科技大学",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.984443,
+    116.345856,
+    39.993649,
+    116.36053
+  ],
+  "start": [
+    39.989046,
+    116.353193
+  ],
+  "view": [
+    39.984443,
+    116.345856,
+    39.993649,
+    116.36053
+  ],
+  "startNode": 78,
+  "heat": 14692,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 70,
+    "facilities": 53,
+    "facilityTypes": 13,
+    "edges": 1879,
+    "startScc": true,
+    "reachablePois": 119,
+    "totalPois": 123
+  }
+}

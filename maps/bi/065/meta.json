@@ -1,0 +1,36 @@
+{
+  "id": 65,
+  "name": "北京交通运输职业学院",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.858063,
+    116.653337,
+    39.864063,
+    116.659466
+  ],
+  "start": [
+    39.861063,
+    116.656401
+  ],
+  "view": [
+    39.858063,
+    116.653337,
+    39.864063,
+    116.659466
+  ],
+  "startNode": 657,
+  "heat": 19032,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 0,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 1067,
+    "startScc": true,
+    "reachablePois": 45,
+    "totalPois": 50
+  }
+}

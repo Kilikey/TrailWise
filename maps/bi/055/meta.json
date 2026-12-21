@@ -1,0 +1,36 @@
+{
+  "id": 55,
+  "name": "北京航空航天大学(沙河校区)",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    40.145696,
+    116.255672,
+    40.158974,
+    116.272771
+  ],
+  "start": [
+    40.152335,
+    116.264221
+  ],
+  "view": [
+    40.145696,
+    116.255672,
+    40.158974,
+    116.272771
+  ],
+  "startNode": 704,
+  "heat": 17087,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 35,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 3973,
+    "startScc": true,
+    "reachablePois": 85,
+    "totalPois": 85
+  }
+}

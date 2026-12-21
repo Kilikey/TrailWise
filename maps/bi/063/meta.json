@@ -1,0 +1,36 @@
+{
+  "id": 63,
+  "name": "北京工业职业技术学院",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.955457,
+    116.109959,
+    39.96344,
+    116.119675
+  ],
+  "start": [
+    39.959448,
+    116.114817
+  ],
+  "view": [
+    39.955457,
+    116.109959,
+    39.96344,
+    116.119675
+  ],
+  "startNode": 651,
+  "heat": 5261,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 31,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 1066,
+    "startScc": true,
+    "reachablePois": 77,
+    "totalPois": 81
+  }
+}

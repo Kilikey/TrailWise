@@ -1,0 +1,36 @@
+{
+  "id": 39,
+  "name": "北京工业大学",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.868766,
+    116.469939,
+    39.879573,
+    116.484492
+  ],
+  "start": [
+    39.874169,
+    116.477215
+  ],
+  "view": [
+    39.868766,
+    116.469939,
+    39.879573,
+    116.484492
+  ],
+  "startNode": 206,
+  "heat": 13125,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 53,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 1444,
+    "startScc": true,
+    "reachablePois": 97,
+    "totalPois": 103
+  }
+}

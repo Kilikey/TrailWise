@@ -1,0 +1,36 @@
+{
+  "id": 58,
+  "name": "中央财经大学(沙河校区)",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    40.166378,
+    116.269721,
+    40.174481,
+    116.285068
+  ],
+  "start": [
+    40.170429,
+    116.277394
+  ],
+  "view": [
+    40.166378,
+    116.269721,
+    40.174481,
+    116.285068
+  ],
+  "startNode": 45,
+  "heat": 14067,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 12,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 379,
+    "startScc": true,
+    "reachablePois": 44,
+    "totalPois": 62
+  }
+}

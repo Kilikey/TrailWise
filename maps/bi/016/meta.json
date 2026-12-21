@@ -1,0 +1,36 @@
+{
+  "id": 16,
+  "name": "大望京公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.991413,
+    116.482103,
+    40.004426,
+    116.492134
+  ],
+  "start": [
+    39.99792,
+    116.487119
+  ],
+  "view": [
+    39.991413,
+    116.482103,
+    40.004426,
+    116.492134
+  ],
+  "startNode": 1241,
+  "heat": 8261,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 14,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 2805,
+    "startScc": true,
+    "reachablePois": 63,
+    "totalPois": 64
+  }
+}

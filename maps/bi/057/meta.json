@@ -1,0 +1,36 @@
+{
+  "id": 57,
+  "name": "北京工业大学(通州校区)",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.924887,
+    116.658895,
+    39.931963,
+    116.666752
+  ],
+  "start": [
+    39.928425,
+    116.662823
+  ],
+  "view": [
+    39.924887,
+    116.658895,
+    39.931963,
+    116.666752
+  ],
+  "startNode": 256,
+  "heat": 28352,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 2,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 400,
+    "startScc": true,
+    "reachablePois": 35,
+    "totalPois": 52
+  }
+}

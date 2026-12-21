@@ -1,0 +1,36 @@
+{
+  "id": 68,
+  "name": "北京经济技术职业学院",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    40.009732,
+    116.826221,
+    40.017921,
+    116.834832
+  ],
+  "start": [
+    40.013826,
+    116.830527
+  ],
+  "view": [
+    40.009732,
+    116.826221,
+    40.017921,
+    116.834832
+  ],
+  "startNode": 32,
+  "heat": 10761,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 0,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 154,
+    "startScc": true,
+    "reachablePois": 34,
+    "totalPois": 50
+  }
+}

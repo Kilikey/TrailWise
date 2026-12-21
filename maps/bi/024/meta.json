@@ -1,0 +1,36 @@
+{
+  "id": 24,
+  "name": "前门大街",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.883586,
+    116.388329,
+    39.890968,
+    116.394329
+  ],
+  "start": [
+    39.887277,
+    116.391329
+  ],
+  "view": [
+    39.883586,
+    116.388329,
+    39.890968,
+    116.394329
+  ],
+  "startNode": 134,
+  "heat": 17965,
+  "rating": 4.0,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 4,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 920,
+    "startScc": true,
+    "reachablePois": 35,
+    "totalPois": 54
+  }
+}

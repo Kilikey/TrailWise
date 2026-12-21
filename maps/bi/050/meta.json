@@ -1,0 +1,36 @@
+{
+  "id": 50,
+  "name": "中国人民公安大学",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.895725,
+    116.327294,
+    39.902849,
+    116.335777
+  ],
+  "start": [
+    39.899287,
+    116.331535
+  ],
+  "view": [
+    39.895725,
+    116.327294,
+    39.902849,
+    116.335777
+  ],
+  "startNode": 54,
+  "heat": 24237,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 3,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 383,
+    "startScc": true,
+    "reachablePois": 39,
+    "totalPois": 53
+  }
+}

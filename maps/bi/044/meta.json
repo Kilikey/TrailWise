@@ -1,0 +1,36 @@
+{
+  "id": 44,
+  "name": "北京第二外国语学院",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.907139,
+    116.553831,
+    39.916227,
+    116.561585
+  ],
+  "start": [
+    39.911683,
+    116.557708
+  ],
+  "view": [
+    39.907139,
+    116.553831,
+    39.916227,
+    116.561585
+  ],
+  "startNode": 77,
+  "heat": 3085,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 36,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 546,
+    "startScc": true,
+    "reachablePois": 72,
+    "totalPois": 86
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 35,
+  "name": "未来科学城滨水公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    40.11255,
+    116.444247,
+    40.131119,
+    116.485148
+  ],
+  "start": [
+    40.121835,
+    116.464698
+  ],
+  "view": [
+    40.11255,
+    116.444247,
+    40.131119,
+    116.485148
+  ],
+  "startNode": 1462,
+  "heat": 21772,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 4,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 3378,
+    "startScc": true,
+    "reachablePois": 51,
+    "totalPois": 54
+  }
+}

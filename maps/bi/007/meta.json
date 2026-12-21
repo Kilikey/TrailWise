@@ -1,0 +1,36 @@
+{
+  "id": 7,
+  "name": "元大都城垣遗址公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.956893,
+    116.357572,
+    39.975451,
+    116.417572
+  ],
+  "start": [
+    39.966172,
+    116.387572
+  ],
+  "view": [
+    39.956893,
+    116.357572,
+    39.975451,
+    116.417572
+  ],
+  "startNode": 754,
+  "heat": 18782,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 243,
+    "facilities": 409,
+    "facilityTypes": 16,
+    "edges": 9713,
+    "startScc": true,
+    "reachablePois": 644,
+    "totalPois": 652
+  }
+}

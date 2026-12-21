@@ -1,0 +1,36 @@
+{
+  "id": 52,
+  "name": "华北电力大学",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    40.082748,
+    116.296031,
+    40.093805,
+    116.312504
+  ],
+  "start": [
+    40.088276,
+    116.304268
+  ],
+  "view": [
+    40.082748,
+    116.296031,
+    40.093805,
+    116.312504
+  ],
+  "startNode": 438,
+  "heat": 17179,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 73,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 3349,
+    "startScc": true,
+    "reachablePois": 122,
+    "totalPois": 123
+  }
+}
