@@ -13,10 +13,16 @@
     39.8799,
     116.4042
   ],
+  "view": [
+    39.87296,
+    116.39415,
+    39.88683,
+    116.41422
+  ],
   "startNode": 71,
   "heat": 25444,
   "rating": 4.8,
-  "source": "OpenStreetMap/Overpass",
+  "source": "OpenStreetMap/Overpass（现有 7 套模板归档）",
   "fetchedAt": "2026-12-15",
   "qa": {
     "buildings": 47,
