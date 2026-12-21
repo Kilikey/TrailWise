@@ -1,0 +1,36 @@
+{
+  "id": 20,
+  "name": "大觉寺",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    40.050047,
+    116.107821,
+    40.056047,
+    116.113821
+  ],
+  "start": [
+    40.053047,
+    116.110821
+  ],
+  "view": [
+    40.050047,
+    116.107821,
+    40.056047,
+    116.113821
+  ],
+  "startNode": 49,
+  "heat": 2931,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 0,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 458,
+    "startScc": true,
+    "reachablePois": 50,
+    "totalPois": 50
+  }
+}

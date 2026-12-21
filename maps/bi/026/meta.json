@@ -1,0 +1,36 @@
+{
+  "id": 26,
+  "name": "北京世界公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.803476,
+    116.275026,
+    39.813949,
+    116.288164
+  ],
+  "start": [
+    39.808712,
+    116.281595
+  ],
+  "view": [
+    39.803476,
+    116.275026,
+    39.813949,
+    116.288164
+  ],
+  "startNode": 894,
+  "heat": 7409,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 8,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 2467,
+    "startScc": true,
+    "reachablePois": 56,
+    "totalPois": 58
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 22,
+  "name": "恭王府",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.932728,
+    116.376801,
+    39.938928,
+    116.382801
+  ],
+  "start": [
+    39.935828,
+    116.379801
+  ],
+  "view": [
+    39.932728,
+    116.376801,
+    39.938928,
+    116.382801
+  ],
+  "startNode": 204,
+  "heat": 10350,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 8,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 444,
+    "startScc": true,
+    "reachablePois": 56,
+    "totalPois": 58
+  }
+}

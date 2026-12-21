@@ -1,0 +1,36 @@
+{
+  "id": 28,
+  "name": "青龙峡",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    40.339845,
+    116.625618,
+    40.399845,
+    116.685618
+  ],
+  "start": [
+    40.369845,
+    116.655618
+  ],
+  "view": [
+    40.339845,
+    116.625618,
+    40.399845,
+    116.685618
+  ],
+  "startNode": 1715,
+  "heat": 25379,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 69,
+    "facilities": 260,
+    "facilityTypes": 17,
+    "edges": 16957,
+    "startScc": true,
+    "reachablePois": 323,
+    "totalPois": 329
+  }
+}

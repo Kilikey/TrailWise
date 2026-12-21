@@ -1,0 +1,36 @@
+{
+  "id": 34,
+  "name": "潮白河森林公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    40.298093,
+    116.733735,
+    40.32704,
+    116.760489
+  ],
+  "start": [
+    40.312567,
+    116.747112
+  ],
+  "view": [
+    40.298093,
+    116.733735,
+    40.32704,
+    116.760489
+  ],
+  "startNode": 611,
+  "heat": 22547,
+  "rating": 4.0,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 0,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 2185,
+    "startScc": true,
+    "reachablePois": 50,
+    "totalPois": 50
+  }
+}

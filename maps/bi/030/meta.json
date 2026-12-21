@@ -1,0 +1,36 @@
+{
+  "id": 30,
+  "name": "妙峰山",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.986816,
+    115.971256,
+    40.046816,
+    116.031256
+  ],
+  "start": [
+    40.016816,
+    116.001256
+  ],
+  "view": [
+    39.986816,
+    115.971256,
+    40.046816,
+    116.031256
+  ],
+  "startNode": 230,
+  "heat": 6745,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 1,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 30602,
+    "startScc": true,
+    "reachablePois": 45,
+    "totalPois": 51
+  }
+}

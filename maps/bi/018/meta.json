@@ -1,0 +1,36 @@
+{
+  "id": 18,
+  "name": "司马台长城",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    40.656692,
+    117.273698,
+    40.663721,
+    117.295419
+  ],
+  "start": [
+    40.660207,
+    117.284558
+  ],
+  "view": [
+    40.656692,
+    117.273698,
+    40.663721,
+    117.295419
+  ],
+  "startNode": 44,
+  "heat": 24735,
+  "rating": 4.0,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 0,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 1728,
+    "startScc": true,
+    "reachablePois": 50,
+    "totalPois": 50
+  }
+}

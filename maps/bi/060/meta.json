@@ -1,0 +1,36 @@
+{
+  "id": 60,
+  "name": "中国政法大学(昌平校区)",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    40.21845,
+    116.236931,
+    40.225164,
+    116.245862
+  ],
+  "start": [
+    40.221807,
+    116.241396
+  ],
+  "view": [
+    40.21845,
+    116.236931,
+    40.225164,
+    116.245862
+  ],
+  "startNode": 11,
+  "heat": 12672,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 5,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 645,
+    "startScc": true,
+    "reachablePois": 52,
+    "totalPois": 55
+  }
+}

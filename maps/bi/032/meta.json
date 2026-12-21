@@ -1,0 +1,36 @@
+{
+  "id": 32,
+  "name": "松山",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    40.492691,
+    115.754896,
+    40.552691,
+    115.814896
+  ],
+  "start": [
+    40.522691,
+    115.784896
+  ],
+  "view": [
+    40.492691,
+    115.754896,
+    40.552691,
+    115.814896
+  ],
+  "startNode": 2933,
+  "heat": 27568,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 3,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 5937,
+    "startScc": true,
+    "reachablePois": 53,
+    "totalPois": 53
+  }
+}

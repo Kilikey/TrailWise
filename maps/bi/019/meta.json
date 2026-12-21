@@ -1,0 +1,36 @@
+{
+  "id": 19,
+  "name": "红螺寺",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    40.372278,
+    116.606282,
+    40.397637,
+    116.630546
+  ],
+  "start": [
+    40.384957,
+    116.618414
+  ],
+  "view": [
+    40.372278,
+    116.606282,
+    40.397637,
+    116.630546
+  ],
+  "startNode": 106,
+  "heat": 12546,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 10,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 901,
+    "startScc": true,
+    "reachablePois": 56,
+    "totalPois": 60
+  }
+}

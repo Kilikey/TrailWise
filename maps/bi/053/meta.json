@@ -1,0 +1,36 @@
+{
+  "id": 53,
+  "name": "中国地质大学(北京)",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.984063,
+    116.332884,
+    39.993291,
+    116.34829
+  ],
+  "start": [
+    39.988677,
+    116.340587
+  ],
+  "view": [
+    39.984063,
+    116.332884,
+    39.993291,
+    116.34829
+  ],
+  "startNode": 1445,
+  "heat": 20307,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 69,
+    "facilities": 75,
+    "facilityTypes": 14,
+    "edges": 3273,
+    "startScc": true,
+    "reachablePois": 138,
+    "totalPois": 144
+  }
+}

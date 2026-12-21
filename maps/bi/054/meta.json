@@ -1,0 +1,36 @@
+{
+  "id": 54,
+  "name": "北京城市学院",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    40.043575,
+    116.499122,
+    40.103575,
+    116.559122
+  ],
+  "start": [
+    40.073575,
+    116.529122
+  ],
+  "view": [
+    40.043575,
+    116.499122,
+    40.103575,
+    116.559122
+  ],
+  "startNode": 2262,
+  "heat": 26953,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 62,
+    "facilities": 211,
+    "facilityTypes": 17,
+    "edges": 13222,
+    "startScc": true,
+    "reachablePois": 272,
+    "totalPois": 273
+  }
+}
