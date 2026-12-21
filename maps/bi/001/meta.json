@@ -1,0 +1,36 @@
+{
+  "id": 1,
+  "name": "颐和园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.979,
+    116.2545,
+    40.0013,
+    116.2773
+  ],
+  "start": [
+    39.9893,
+    116.2749
+  ],
+  "view": [
+    39.9792274,
+    116.2547821,
+    40.0011293,
+    116.2770684
+  ],
+  "startNode": 848,
+  "heat": 7032,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass（现有 7 套模板归档）",
+  "fetchedAt": "2026-12-15",
+  "qa": {
+    "buildings": 48,
+    "facilities": 60,
+    "facilityTypes": 12,
+    "edges": 5898,
+    "startScc": true,
+    "reachablePois": 103,
+    "totalPois": 108
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 3,
+  "name": "奥林匹克森林公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    40.007,
+    116.3655,
+    40.0345,
+    116.4055
+  ],
+  "start": [
+    40.0208,
+    116.3855
+  ],
+  "view": [
+    40.00825,
+    116.36724,
+    40.03327,
+    116.40378
+  ],
+  "startNode": 1702,
+  "heat": 27330,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass（现有 7 套模板归档）",
+  "fetchedAt": "2026-12-15",
+  "qa": {
+    "buildings": 58,
+    "facilities": 152,
+    "facilityTypes": 14,
+    "edges": 18785,
+    "startScc": true,
+    "reachablePois": 195,
+    "totalPois": 210
+  }
+}

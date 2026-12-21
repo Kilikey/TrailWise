@@ -1,0 +1,36 @@
+{
+  "id": 5,
+  "name": "中山公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.90511,
+    116.383994,
+    39.913191,
+    116.392081
+  ],
+  "start": [
+    39.909151,
+    116.388037
+  ],
+  "view": [
+    39.90511,
+    116.383994,
+    39.913191,
+    116.392081
+  ],
+  "startNode": 1041,
+  "heat": 4460,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 21,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 3004,
+    "startScc": true,
+    "reachablePois": 67,
+    "totalPois": 71
+  }
+}

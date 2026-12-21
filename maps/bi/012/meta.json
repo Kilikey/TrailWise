@@ -1,0 +1,36 @@
+{
+  "id": 12,
+  "name": "四得公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.967222,
+    116.465081,
+    39.975226,
+    116.472811
+  ],
+  "start": [
+    39.971224,
+    116.468946
+  ],
+  "view": [
+    39.967222,
+    116.465081,
+    39.975226,
+    116.472811
+  ],
+  "startNode": 586,
+  "heat": 11255,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 1,
+    "facilities": 50,
+    "facilityTypes": 19,
+    "edges": 1550,
+    "startScc": true,
+    "reachablePois": 43,
+    "totalPois": 51
+  }
+}

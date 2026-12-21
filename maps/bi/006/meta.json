@@ -1,0 +1,36 @@
+{
+  "id": 6,
+  "name": "日坛公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    39.910542,
+    116.433483,
+    39.917777,
+    116.441714
+  ],
+  "start": [
+    39.914159,
+    116.437599
+  ],
+  "view": [
+    39.910542,
+    116.433483,
+    39.917777,
+    116.441714
+  ],
+  "startNode": 171,
+  "heat": 9708,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-21",
+  "qa": {
+    "buildings": 16,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 1248,
+    "startScc": true,
+    "reachablePois": 64,
+    "totalPois": 66
+  }
+}
