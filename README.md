@@ -366,7 +366,7 @@ ui  →  service  →  algo  →  core
 - 工作表：[`work/assign_bi.csv`](work/assign_bi.csv) / [`assign_shi.csv`](work/assign_shi.csv) / [`assign_wang.csv`](work/assign_wang.csv)；总表 [`work/scene_work_210.csv`](work/scene_work_210.csv)；说明 [`work/README.md`](work/README.md)。
 - 存图规则：[`maps/README.md`](maps/README.md)（一图一目录 `maps/<bi|shi|wang>/<id>/`；原始 OSM 不入库；只写自己的目录；分支 `feat/maps-<owner>` + PR；不直接改 `data/`）。
 - **建筑口径（2026-12-22 更新）**：建筑 = 具名建筑 POI + `areas.csv` 中 `kind=4` 的无名真实建筑面域（`fetch_osm.py` 中互斥、不重复计）；`tools/check_scenes.py`、`tools/fetch_work_maps.py` 与 `maps/README.md` 已同步（见 `docs/decision-log.md` D30）。
-- 进度（12/22 晚，PR #1/#2 已合并 `main = 1c19621`）：**177/210 张已生成**（闭 70/70、王 70/70、石 37/70）；按新口径 **169 通过/归档、8 需补、33 TODO**；发现 4 组重复 bbox 待处理（D33）。`data/` 仍为 7 模板，尚未 merge_maps。
+- 进度（12/22 晚，PR #1/#2/#3 已合并 `main = 2f2674a`）：**177/210 张已生成**（闭 70/70、王 70/70、石 37/70）；按新口径 **170 通过/归档、7 需补、33 TODO**；只剩 1 组重复 bbox：shi 100/101（D34）。`data/` 仍为 7 模板，尚未 merge_maps。
 - 流程：试点 2 张（12/23）→ bbox/抓取（12/25）→ 处理+QA（12/28）→ 合并/`check_scenes`（12/30）；详见工作分配表。
 
 ## 对比实验（E1–E11）

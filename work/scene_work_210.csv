@@ -139,8 +139,8 @@
 138,石,shi,北京汇佳职业学院,校园,maps/shi/138,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 139,石,shi,北京社会管理职业学院,校园,maps/shi/139,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 140,石,shi,北京青年政治学院,校园,maps/shi/140,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-141,王,wang,北海公园,景区,maps/wang/141,feat/maps-wang,通过（已有底图归档）,bld 394/20(具名44+无名350) fac 78/50(13种) edges 2377/200 reach 122/122
-142,王,wang,圆明园,景区,maps/wang/142,feat/maps-wang,通过（已有底图归档）,bld 561/20(具名119+无名442) fac 211/50(18种) edges 13051/200 reach 327/330
+141,王,wang,北海公园,景区,maps/wang/141,feat/maps-wang,通过,bld 394/20(具名44+无名350) fac 78/50(13种) edges 2377/200 reach 122/122
+142,王,wang,圆明园,景区,maps/wang/142,feat/maps-wang,通过,bld 561/20(具名119+无名442) fac 211/50(18种) edges 13051/200 reach 327/330
 143,王,wang,紫竹院公园,景区,maps/wang/143,feat/maps-wang,通过,bld 143/20(具名34+无名109) fac 50/50(16种) edges 1827/200 reach 72/84
 144,王,wang,北京植物园,景区,maps/wang/144,feat/maps-wang,通过,bld 249/20(具名27+无名222) fac 58/50(14种) edges 7209/200 reach 85/85
 145,王,wang,月坛公园,景区,maps/wang/145,feat/maps-wang,通过,bld 494/20(具名44+无名450) fac 168/50(15种) edges 3212/200 reach 208/212
@@ -176,7 +176,7 @@
 175,王,wang,妫水公园,景区,maps/wang/175,feat/maps-wang,通过,bld 393/20(具名20+无名373) fac 102/50(13种) edges 15969/200 reach 121/122
 176,王,wang,中国人民大学,校园,maps/wang/176,feat/maps-wang,通过,bld 183/20(具名103+无名80) fac 76/50(11种) edges 1218/200 reach 178/179
 177,王,wang,北京理工大学,校园,maps/wang/177,feat/maps-wang,通过,bld 219/20(具名50+无名169) fac 50/50(20种) edges 1054/200 reach 88/100
-178,王,wang,北京邮电大学(西土城校区),校园,maps/wang/178,feat/maps-wang,通过（已有底图归档）,bld 168/20(具名88+无名80) fac 63/50(17种) edges 2394/200 reach 150/151
+178,王,wang,北京邮电大学(西土城校区),校园,maps/wang/178,feat/maps-wang,通过,bld 168/20(具名88+无名80) fac 63/50(17种) edges 2394/200 reach 150/151
 179,王,wang,首都医科大学,校园,maps/wang/179,feat/maps-wang,通过,bld 612/20(具名41+无名571) fac 127/50(13种) edges 4727/200 reach 159/168
 180,王,wang,北京语言大学,校园,maps/wang/180,feat/maps-wang,通过,bld 149/20(具名59+无名90) fac 50/50(18种) edges 1102/200 reach 102/109
 181,王,wang,中国农业大学,校园,maps/wang/181,feat/maps-wang,通过,bld 270/20(具名36+无名234) fac 67/50(11种) edges 2924/200 reach 101/103

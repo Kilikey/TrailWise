@@ -470,3 +470,11 @@
   - shi 100 灵山 ↔ shi 101 雾灵山
   - shi 107 北京师范大学 ↔ wang 195 北京师范大学(昌平校区)
 - 进度表：`work/progress_1222.md`；全局 `work/scene_work_210.csv` 已同步状态。`data/` 仍为 7 模板，未 merge_maps；下一步：补石 33 张 + 8 张需补 + 4 组重复，再 `merge_maps.py` 合成新 data。
+
+## D34 合并王 PR #3（新口径 70/70；12/22 晚）
+
+- 用户确认合并 PR #3（`feat/maps-wang-qa`）；GitHub API 合并成功，`main = 2f2674a`。
+- 王侧：70/70 通过（168 石林峡扩 bbox 后通过；195 改昌平育荣校园、184→北京警察学院、200→北京建筑大学(西城校区)，王侧重复 bbox 清零；reach 152/153/183 修到 95–98%）。
+- 合并后全量状态：**177/210 已生成；170 通过/归档、7 需补、33 TODO**。bi 70/70、wang 70/70；shi 30/37（30 通过/归档 + 7 需补 + 33 TODO）。
+- 重复 bbox 只剩 1 组：**shi 100 灵山 ↔ shi 101 雾灵山**（177 目录、176 不同 bbox）。
+- `work/progress_1222.md` 已更新；`work/scene_work_210.csv` 状态已同步。下一步：石补 33 张 + 修 7 需补 + 100/101 重复 → 写 `merge_maps.py` 合进新 `data/` → `check_scenes`/测试/实验/报告。
