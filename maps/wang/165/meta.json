@@ -4,33 +4,33 @@
   "type": "景区",
   "owner": "wang",
   "bbox": [
-    39.862797,
-    116.481029,
-    39.870915,
-    116.495225
+    39.85955,
+    116.475351,
+    39.874162,
+    116.500903
   ],
   "start": [
     39.866856,
     116.488127
   ],
   "view": [
-    39.862797,
-    116.481029,
-    39.870915,
-    116.495225
+    39.85955,
+    116.475351,
+    39.874162,
+    116.500903
   ],
-  "startNode": 324,
+  "startNode": 668,
   "heat": 26267,
   "rating": 4.0,
   "source": "OpenStreetMap/Overpass",
   "fetchedAt": "2026-12-22",
   "qa": {
-    "buildings": 2,
-    "facilities": 53,
-    "facilityTypes": 10,
-    "edges": 1165,
+    "buildings": 34,
+    "facilities": 83,
+    "facilityTypes": 13,
+    "edges": 2161,
     "startScc": true,
-    "reachablePois": 51,
-    "totalPois": 55
+    "reachablePois": 115,
+    "totalPois": 117
   }
 }
