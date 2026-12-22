@@ -1,0 +1,38 @@
+{
+  "id": 83,
+  "name": "京城梨园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.927833,
+    116.535861,
+    39.937486,
+    116.55334
+  ],
+  "start": [
+    39.93266,
+    116.5446
+  ],
+  "view": [
+    39.927833,
+    116.535861,
+    39.937486,
+    116.55334
+  ],
+  "startNode": 452,
+  "heat": 8976,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 6,
+    "buildings_named": 0,
+    "buildingAreas": 6,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 1162,
+    "startScc": true,
+    "reachablePois": 46,
+    "totalPois": 50
+  }
+}

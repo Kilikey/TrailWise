@@ -1,0 +1,38 @@
+{
+  "id": 86,
+  "name": "海棠花溪公园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.97993,
+    116.471,
+    39.99193,
+    116.486
+  ],
+  "start": [
+    39.98593,
+    116.4785
+  ],
+  "view": [
+    39.97993,
+    116.471,
+    39.99193,
+    116.486
+  ],
+  "startNode": 909,
+  "heat": 3163,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 224,
+    "buildings_named": 36,
+    "buildingAreas": 188,
+    "facilities": 97,
+    "facilityTypes": 15,
+    "edges": 1723,
+    "startScc": true,
+    "reachablePois": 88,
+    "totalPois": 133
+  }
+}

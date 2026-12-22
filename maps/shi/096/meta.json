@@ -1,0 +1,38 @@
+{
+  "id": 96,
+  "name": "北京园博园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.857928,
+    116.155501,
+    39.891037,
+    116.20976
+  ],
+  "start": [
+    39.874483,
+    116.182631
+  ],
+  "view": [
+    39.857928,
+    116.155501,
+    39.891037,
+    116.20976
+  ],
+  "startNode": 3946,
+  "heat": 13283,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 74,
+    "buildings_named": 6,
+    "buildingAreas": 68,
+    "facilities": 50,
+    "facilityTypes": 11,
+    "edges": 13043,
+    "startScc": true,
+    "reachablePois": 52,
+    "totalPois": 56
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": 80,
+  "name": "柳荫公园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.956126,
+    116.390277,
+    39.962744,
+    116.40065
+  ],
+  "start": [
+    39.959435,
+    116.395463
+  ],
+  "view": [
+    39.956126,
+    116.390277,
+    39.962744,
+    116.40065
+  ],
+  "startNode": 101,
+  "heat": 6318,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 175,
+    "buildings_named": 1,
+    "buildingAreas": 174,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 315,
+    "startScc": true,
+    "reachablePois": 50,
+    "totalPois": 51
+  }
+}

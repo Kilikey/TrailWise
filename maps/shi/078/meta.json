@@ -1,0 +1,38 @@
+{
+  "id": 78,
+  "name": "大观园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.864514,
+    116.347216,
+    39.870514,
+    116.353216
+  ],
+  "start": [
+    39.867514,
+    116.350216
+  ],
+  "view": [
+    39.864514,
+    116.347216,
+    39.870514,
+    116.353216
+  ],
+  "startNode": 155,
+  "heat": 31844,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 44,
+    "buildings_named": 8,
+    "buildingAreas": 36,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 406,
+    "startScc": true,
+    "reachablePois": 48,
+    "totalPois": 58
+  }
+}

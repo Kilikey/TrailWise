@@ -1,0 +1,38 @@
+{
+  "id": 81,
+  "name": "团结湖公园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.921016,
+    116.454458,
+    39.927924,
+    116.462232
+  ],
+  "start": [
+    39.92447,
+    116.458345
+  ],
+  "view": [
+    39.921016,
+    116.454458,
+    39.927924,
+    116.462232
+  ],
+  "startNode": 189,
+  "heat": 7390,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 122,
+    "buildings_named": 15,
+    "buildingAreas": 107,
+    "facilities": 63,
+    "facilityTypes": 11,
+    "edges": 688,
+    "startScc": true,
+    "reachablePois": 73,
+    "totalPois": 78
+  }
+}

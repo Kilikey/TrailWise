@@ -1,0 +1,38 @@
+{
+  "id": 94,
+  "name": "798艺术区",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.97777,
+    116.482289,
+    39.988109,
+    116.497278
+  ],
+  "start": [
+    39.98294,
+    116.489783
+  ],
+  "view": [
+    39.97777,
+    116.482289,
+    39.988109,
+    116.497278
+  ],
+  "startNode": 147,
+  "heat": 2542,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 364,
+    "buildings_named": 19,
+    "buildingAreas": 345,
+    "facilities": 186,
+    "facilityTypes": 14,
+    "edges": 1396,
+    "startScc": true,
+    "reachablePois": 194,
+    "totalPois": 205
+  }
+}

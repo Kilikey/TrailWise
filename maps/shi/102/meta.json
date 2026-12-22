@@ -1,0 +1,38 @@
+{
+  "id": 102,
+  "name": "野鸭湖国家湿地公园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    40.39948,
+    115.82814,
+    40.42361,
+    115.85704
+  ],
+  "start": [
+    40.411545,
+    115.84259
+  ],
+  "view": [
+    40.39948,
+    115.82814,
+    40.42361,
+    115.85704
+  ],
+  "startNode": 284,
+  "heat": 12025,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 2,
+    "buildings_named": 2,
+    "buildingAreas": 0,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 944,
+    "startScc": true,
+    "reachablePois": 52,
+    "totalPois": 52
+  }
+}
