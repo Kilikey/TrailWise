@@ -1,0 +1,36 @@
+{
+  "id": 141,
+  "name": "北海公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.9195,
+    116.3765,
+    39.9335,
+    116.3885
+  ],
+  "start": [
+    39.9265,
+    116.3825
+  ],
+  "view": [
+    39.92106,
+    116.37812,
+    39.93191,
+    116.38688
+  ],
+  "startNode": 1166,
+  "heat": 29816,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass（现有 7 套模板归档）",
+  "fetchedAt": "2026-12-15",
+  "qa": {
+    "buildings": 44,
+    "facilities": 78,
+    "facilityTypes": 13,
+    "edges": 2377,
+    "startScc": true,
+    "reachablePois": 122,
+    "totalPois": 122
+  }
+}

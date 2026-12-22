@@ -1,0 +1,36 @@
+{
+  "id": 178,
+  "name": "北京邮电大学(西土城校区)",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.9553,
+    116.3475,
+    39.965,
+    116.3565
+  ],
+  "start": [
+    39.9565981,
+    116.3524381
+  ],
+  "view": [
+    39.9568086,
+    116.348867,
+    39.9636959,
+    116.3549669
+  ],
+  "startNode": 658,
+  "heat": 11513,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass（现有 7 套模板归档）",
+  "fetchedAt": "2026-12-15",
+  "qa": {
+    "buildings": 88,
+    "facilities": 63,
+    "facilityTypes": 17,
+    "edges": 2394,
+    "startScc": true,
+    "reachablePois": 150,
+    "totalPois": 151
+  }
+}
