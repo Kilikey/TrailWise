@@ -1,0 +1,38 @@
+{
+  "id": 137,
+  "name": "北京北大方正软件职业技术学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.589,
+    116.7308,
+    39.625,
+    116.7632
+  ],
+  "start": [
+    39.607,
+    116.747
+  ],
+  "view": [
+    39.589,
+    116.7308,
+    39.625,
+    116.7632
+  ],
+  "startNode": 318,
+  "heat": 4948,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 35,
+    "buildings_named": 1,
+    "buildingAreas": 34,
+    "facilities": 50,
+    "facilityTypes": 19,
+    "edges": 1942,
+    "startScc": true,
+    "reachablePois": 50,
+    "totalPois": 51
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": 114,
+  "name": "北京工商大学",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.919175,
+    116.302472,
+    39.929975,
+    116.318708
+  ],
+  "start": [
+    39.924575,
+    116.31059
+  ],
+  "view": [
+    39.919175,
+    116.302472,
+    39.929975,
+    116.318708
+  ],
+  "startNode": 115,
+  "heat": 15810,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 224,
+    "buildings_named": 26,
+    "buildingAreas": 198,
+    "facilities": 57,
+    "facilityTypes": 11,
+    "edges": 1350,
+    "startScc": true,
+    "reachablePois": 66,
+    "totalPois": 83
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": 128,
+  "name": "中国农业大学(东校区)",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.99998,
+    116.34663,
+    40.00657,
+    116.35716
+  ],
+  "start": [
+    40.003275,
+    116.351895
+  ],
+  "view": [
+    39.99998,
+    116.34663,
+    40.00657,
+    116.35716
+  ],
+  "startNode": 31,
+  "heat": 21895,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 98,
+    "buildings_named": 15,
+    "buildingAreas": 83,
+    "facilities": 50,
+    "facilityTypes": 14,
+    "edges": 865,
+    "startScc": true,
+    "reachablePois": 61,
+    "totalPois": 65
+  }
+}

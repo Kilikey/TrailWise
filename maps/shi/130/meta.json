@@ -1,0 +1,38 @@
+{
+  "id": 130,
+  "name": "中国政法大学(海淀校区)",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.958605,
+    116.339585,
+    39.969405,
+    116.350385
+  ],
+  "start": [
+    39.964005,
+    116.344985
+  ],
+  "view": [
+    39.958605,
+    116.339585,
+    39.969405,
+    116.350385
+  ],
+  "startNode": 641,
+  "heat": 23318,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 134,
+    "buildings_named": 45,
+    "buildingAreas": 89,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 2145,
+    "startScc": true,
+    "reachablePois": 95,
+    "totalPois": 95
+  }
+}

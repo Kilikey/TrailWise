@@ -1,0 +1,38 @@
+{
+  "id": 115,
+  "name": "北京信息科技大学",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    40.135104,
+    116.224012,
+    40.144642,
+    116.239806
+  ],
+  "start": [
+    40.139873,
+    116.231909
+  ],
+  "view": [
+    40.135104,
+    116.224012,
+    40.144642,
+    116.239806
+  ],
+  "startNode": 516,
+  "heat": 4668,
+  "rating": 4.0,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 33,
+    "buildings_named": 16,
+    "buildingAreas": 17,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 1192,
+    "startScc": true,
+    "reachablePois": 66,
+    "totalPois": 66
+  }
+}

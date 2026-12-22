@@ -1,0 +1,38 @@
+{
+  "id": 139,
+  "name": "北京社会管理职业学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.948828,
+    116.786284,
+    39.95796,
+    116.79417
+  ],
+  "start": [
+    39.953394,
+    116.790227
+  ],
+  "view": [
+    39.948828,
+    116.786284,
+    39.95796,
+    116.79417
+  ],
+  "startNode": 20,
+  "heat": 25890,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 40,
+    "buildings_named": 1,
+    "buildingAreas": 39,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 273,
+    "startScc": true,
+    "reachablePois": 44,
+    "totalPois": 51
+  }
+}

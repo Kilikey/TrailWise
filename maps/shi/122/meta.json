@@ -1,0 +1,38 @@
+{
+  "id": 122,
+  "name": "中国矿业大学(北京)",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.993552,
+    116.33641,
+    40.000698,
+    116.348041
+  ],
+  "start": [
+    39.997125,
+    116.342226
+  ],
+  "view": [
+    39.993552,
+    116.33641,
+    40.000698,
+    116.348041
+  ],
+  "startNode": 332,
+  "heat": 27361,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 159,
+    "buildings_named": 52,
+    "buildingAreas": 107,
+    "facilities": 54,
+    "facilityTypes": 10,
+    "edges": 1272,
+    "startScc": true,
+    "reachablePois": 104,
+    "totalPois": 106
+  }
+}

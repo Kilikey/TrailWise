@@ -1,0 +1,38 @@
+{
+  "id": 113,
+  "name": "中央戏剧学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    40.095231,
+    116.36182,
+    40.110377,
+    116.377425
+  ],
+  "start": [
+    40.102804,
+    116.369623
+  ],
+  "view": [
+    40.095231,
+    116.36182,
+    40.110377,
+    116.377425
+  ],
+  "startNode": 861,
+  "heat": 10150,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 27,
+    "buildings_named": 16,
+    "buildingAreas": 11,
+    "facilities": 64,
+    "facilityTypes": 10,
+    "edges": 4263,
+    "startScc": true,
+    "reachablePois": 75,
+    "totalPois": 80
+  }
+}

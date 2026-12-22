@@ -1,0 +1,38 @@
+{
+  "id": 135,
+  "name": "北京卫生职业学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.7654,
+    116.74776,
+    39.7906,
+    116.77944
+  ],
+  "start": [
+    39.778,
+    116.7636
+  ],
+  "view": [
+    39.7654,
+    116.74776,
+    39.7906,
+    116.77944
+  ],
+  "startNode": 416,
+  "heat": 17442,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 22,
+    "buildings_named": 1,
+    "buildingAreas": 21,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 1546,
+    "startScc": true,
+    "reachablePois": 51,
+    "totalPois": 51
+  }
+}
