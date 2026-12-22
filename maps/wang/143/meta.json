@@ -1,0 +1,36 @@
+{
+  "id": 143,
+  "name": "紫竹院公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.936483,
+    116.30599,
+    39.946144,
+    116.320515
+  ],
+  "start": [
+    39.941313,
+    116.313253
+  ],
+  "view": [
+    39.936483,
+    116.30599,
+    39.946144,
+    116.320515
+  ],
+  "startNode": 218,
+  "heat": 23130,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 34,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 1827,
+    "startScc": true,
+    "reachablePois": 72,
+    "totalPois": 84
+  }
+}

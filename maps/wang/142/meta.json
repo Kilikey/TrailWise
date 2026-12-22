@@ -1,0 +1,36 @@
+{
+  "id": 142,
+  "name": "圆明园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.995,
+    116.28,
+    40.015,
+    116.3145
+  ],
+  "start": [
+    40.0051,
+    116.2972
+  ],
+  "view": [
+    39.99654,
+    116.28164,
+    40.01362,
+    116.31267
+  ],
+  "startNode": 3107,
+  "heat": 22232,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass（现有 7 套模板归档）",
+  "fetchedAt": "2026-12-15",
+  "qa": {
+    "buildings": 119,
+    "facilities": 211,
+    "facilityTypes": 18,
+    "edges": 13051,
+    "startScc": true,
+    "reachablePois": 327,
+    "totalPois": 330
+  }
+}
