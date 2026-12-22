@@ -1,0 +1,36 @@
+{
+  "id": 144,
+  "name": "北京植物园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.982506,
+    116.199867,
+    40.001946,
+    116.219307
+  ],
+  "start": [
+    39.992226,
+    116.209587
+  ],
+  "view": [
+    39.982506,
+    116.199867,
+    40.001946,
+    116.219307
+  ],
+  "startNode": 1769,
+  "heat": 21833,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 27,
+    "facilities": 58,
+    "facilityTypes": 14,
+    "edges": 7209,
+    "startScc": true,
+    "reachablePois": 85,
+    "totalPois": 85
+  }
+}

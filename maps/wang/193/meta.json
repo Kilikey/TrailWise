@@ -1,0 +1,36 @@
+{
+  "id": 193,
+  "name": "北京协和医学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.904578,
+    116.403564,
+    39.915378,
+    116.415741
+  ],
+  "start": [
+    39.909978,
+    116.409652
+  ],
+  "view": [
+    39.904578,
+    116.403564,
+    39.915378,
+    116.415741
+  ],
+  "startNode": 986,
+  "heat": 11744,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 30,
+    "facilities": 208,
+    "facilityTypes": 16,
+    "edges": 2170,
+    "startScc": true,
+    "reachablePois": 234,
+    "totalPois": 238
+  }
+}

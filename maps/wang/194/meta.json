@@ -1,0 +1,36 @@
+{
+  "id": 194,
+  "name": "北京邮电大学(宏福校区)",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    40.099899,
+    116.36126,
+    40.115059,
+    116.376384
+  ],
+  "start": [
+    40.107479,
+    116.368822
+  ],
+  "view": [
+    40.099899,
+    116.36126,
+    40.115059,
+    116.376384
+  ],
+  "startNode": 1160,
+  "heat": 7230,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 54,
+    "facilities": 60,
+    "facilityTypes": 10,
+    "edges": 4857,
+    "startScc": true,
+    "reachablePois": 109,
+    "totalPois": 114
+  }
+}

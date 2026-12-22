@@ -1,0 +1,36 @@
+{
+  "id": 191,
+  "name": "北京中医药大学",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.704218,
+    116.147641,
+    39.718123,
+    116.176625
+  ],
+  "start": [
+    39.71117,
+    116.162133
+  ],
+  "view": [
+    39.704218,
+    116.147641,
+    39.718123,
+    116.176625
+  ],
+  "startNode": 328,
+  "heat": 18130,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 22,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 3437,
+    "startScc": true,
+    "reachablePois": 65,
+    "totalPois": 72
+  }
+}

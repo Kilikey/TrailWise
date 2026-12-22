@@ -1,0 +1,36 @@
+{
+  "id": 175,
+  "name": "妫水公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    40.4365,
+    115.94,
+    40.4725,
+    115.976
+  ],
+  "start": [
+    40.4545,
+    115.958
+  ],
+  "view": [
+    40.4365,
+    115.94,
+    40.4725,
+    115.976
+  ],
+  "startNode": 1541,
+  "heat": 15686,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 20,
+    "facilities": 102,
+    "facilityTypes": 13,
+    "edges": 15969,
+    "startScc": true,
+    "reachablePois": 121,
+    "totalPois": 122
+  }
+}

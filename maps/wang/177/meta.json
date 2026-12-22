@@ -1,0 +1,36 @@
+{
+  "id": 177,
+  "name": "北京理工大学",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.954158,
+    116.301182,
+    39.96156,
+    116.318299
+  ],
+  "start": [
+    39.957859,
+    116.30974
+  ],
+  "view": [
+    39.954158,
+    116.301182,
+    39.96156,
+    116.318299
+  ],
+  "startNode": 351,
+  "heat": 3444,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 50,
+    "facilities": 50,
+    "facilityTypes": 20,
+    "edges": 1054,
+    "startScc": true,
+    "reachablePois": 88,
+    "totalPois": 100
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 161,
+  "name": "孔庙国子监",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.9425,
+    116.405,
+    39.9485,
+    116.4135
+  ],
+  "start": [
+    39.9455,
+    116.40925
+  ],
+  "view": [
+    39.9425,
+    116.405,
+    39.9485,
+    116.4135
+  ],
+  "startNode": 219,
+  "heat": 27453,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 33,
+    "facilities": 68,
+    "facilityTypes": 10,
+    "edges": 921,
+    "startScc": true,
+    "reachablePois": 101,
+    "totalPois": 101
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 206,
+  "name": "北京交通职业技术学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    40.201321,
+    116.174287,
+    40.252571,
+    116.221735
+  ],
+  "start": [
+    40.226946,
+    116.198011
+  ],
+  "view": [
+    40.201321,
+    116.174287,
+    40.252571,
+    116.221735
+  ],
+  "startNode": 9853,
+  "heat": 17216,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 28,
+    "facilities": 103,
+    "facilityTypes": 14,
+    "edges": 24576,
+    "startScc": true,
+    "reachablePois": 130,
+    "totalPois": 131
+  }
+}

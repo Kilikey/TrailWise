@@ -1,0 +1,36 @@
+{
+  "id": 157,
+  "name": "慕田峪长城",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    40.358721,
+    116.502226,
+    40.510862,
+    116.625395
+  ],
+  "start": [
+    40.434792,
+    116.56381
+  ],
+  "view": [
+    40.358721,
+    116.502226,
+    40.510862,
+    116.625395
+  ],
+  "startNode": 787,
+  "heat": 26175,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 30,
+    "facilities": 197,
+    "facilityTypes": 11,
+    "edges": 32077,
+    "startScc": true,
+    "reachablePois": 226,
+    "totalPois": 227
+  }
+}

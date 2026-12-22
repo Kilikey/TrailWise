@@ -1,0 +1,36 @@
+{
+  "id": 150,
+  "name": "青年湖公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.943948,
+    116.38009,
+    39.964149,
+    116.412464
+  ],
+  "start": [
+    39.954048,
+    116.396277
+  ],
+  "view": [
+    39.943948,
+    116.38009,
+    39.964149,
+    116.412464
+  ],
+  "startNode": 2137,
+  "heat": 10311,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 75,
+    "facilities": 229,
+    "facilityTypes": 15,
+    "edges": 4523,
+    "startScc": true,
+    "reachablePois": 300,
+    "totalPois": 304
+  }
+}

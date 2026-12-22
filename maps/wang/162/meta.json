@@ -1,0 +1,36 @@
+{
+  "id": 162,
+  "name": "后海",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.932281,
+    116.366628,
+    39.949308,
+    116.395027
+  ],
+  "start": [
+    39.940795,
+    116.380828
+  ],
+  "view": [
+    39.932281,
+    116.366628,
+    39.949308,
+    116.395027
+  ],
+  "startNode": 1944,
+  "heat": 27406,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 35,
+    "facilities": 351,
+    "facilityTypes": 17,
+    "edges": 5190,
+    "startScc": true,
+    "reachablePois": 384,
+    "totalPois": 386
+  }
+}

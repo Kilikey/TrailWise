@@ -1,0 +1,36 @@
+{
+  "id": 152,
+  "name": "古塔公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.861088,
+    116.501101,
+    39.892598,
+    116.558507
+  ],
+  "start": [
+    39.876843,
+    116.529804
+  ],
+  "view": [
+    39.861088,
+    116.501101,
+    39.892598,
+    116.558507
+  ],
+  "startNode": 551,
+  "heat": 27089,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 20,
+    "facilities": 82,
+    "facilityTypes": 10,
+    "edges": 6449,
+    "startScc": true,
+    "reachablePois": 100,
+    "totalPois": 102
+  }
+}

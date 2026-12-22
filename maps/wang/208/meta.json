@@ -1,0 +1,36 @@
+{
+  "id": 208,
+  "name": "北京培黎职业学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    40.014135,
+    116.332838,
+    40.024935,
+    116.345357
+  ],
+  "start": [
+    40.019535,
+    116.339098
+  ],
+  "view": [
+    40.014135,
+    116.332838,
+    40.024935,
+    116.345357
+  ],
+  "startNode": 719,
+  "heat": 6186,
+  "rating": 4.0,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 29,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 2122,
+    "startScc": true,
+    "reachablePois": 70,
+    "totalPois": 79
+  }
+}

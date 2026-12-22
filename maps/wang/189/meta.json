@@ -1,0 +1,36 @@
+{
+  "id": 189,
+  "name": "国际关系学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.981273,
+    116.25669,
+    40.024221,
+    116.303102
+  ],
+  "start": [
+    40.002747,
+    116.279896
+  ],
+  "view": [
+    39.981273,
+    116.25669,
+    40.024221,
+    116.303102
+  ],
+  "startNode": 5736,
+  "heat": 27903,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 184,
+    "facilities": 396,
+    "facilityTypes": 18,
+    "edges": 26091,
+    "startScc": true,
+    "reachablePois": 570,
+    "totalPois": 580
+  }
+}

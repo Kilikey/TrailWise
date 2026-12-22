@@ -1,0 +1,36 @@
+{
+  "id": 169,
+  "name": "周口店北京人遗址",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.652355,
+    115.876967,
+    39.723797,
+    115.97152
+  ],
+  "start": [
+    39.688076,
+    115.924243
+  ],
+  "view": [
+    39.652355,
+    115.876967,
+    39.723797,
+    115.97152
+  ],
+  "startNode": 9800,
+  "heat": 30904,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 17,
+    "facilities": 104,
+    "facilityTypes": 10,
+    "edges": 41459,
+    "startScc": true,
+    "reachablePois": 118,
+    "totalPois": 121
+  }
+}

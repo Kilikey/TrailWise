@@ -1,0 +1,36 @@
+{
+  "id": 146,
+  "name": "朝阳公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.931277,
+    116.466434,
+    39.95754,
+    116.484739
+  ],
+  "start": [
+    39.944409,
+    116.475586
+  ],
+  "view": [
+    39.931277,
+    116.466434,
+    39.95754,
+    116.484739
+  ],
+  "startNode": 703,
+  "heat": 4582,
+  "rating": 4.0,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 35,
+    "facilities": 195,
+    "facilityTypes": 16,
+    "edges": 10208,
+    "startScc": true,
+    "reachablePois": 230,
+    "totalPois": 230
+  }
+}

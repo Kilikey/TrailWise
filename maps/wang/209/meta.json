@@ -1,0 +1,36 @@
+{
+  "id": 209,
+  "name": "北京艺术传媒职业学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    40.056483,
+    116.082503,
+    40.137443,
+    116.145489
+  ],
+  "start": [
+    40.096963,
+    116.113996
+  ],
+  "view": [
+    40.056483,
+    116.082503,
+    40.137443,
+    116.145489
+  ],
+  "startNode": 10659,
+  "heat": 26764,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 67,
+    "facilities": 175,
+    "facilityTypes": 14,
+    "edges": 35440,
+    "startScc": true,
+    "reachablePois": 241,
+    "totalPois": 242
+  }
+}

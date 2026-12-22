@@ -1,0 +1,36 @@
+{
+  "id": 164,
+  "name": "751D·PARK",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.97568,
+    116.48188,
+    39.98972,
+    116.50132
+  ],
+  "start": [
+    39.9827,
+    116.4916
+  ],
+  "view": [
+    39.97568,
+    116.48188,
+    39.98972,
+    116.50132
+  ],
+  "startNode": 409,
+  "heat": 31831,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 47,
+    "facilities": 198,
+    "facilityTypes": 15,
+    "edges": 1837,
+    "startScc": true,
+    "reachablePois": 233,
+    "totalPois": 245
+  }
+}

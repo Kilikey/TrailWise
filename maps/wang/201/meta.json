@@ -1,0 +1,36 @@
+{
+  "id": 201,
+  "name": "北京工商大学(阜成路校区)",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.713585,
+    116.154017,
+    39.720677,
+    116.167823
+  ],
+  "start": [
+    39.717131,
+    116.16092
+  ],
+  "view": [
+    39.713585,
+    116.154017,
+    39.720677,
+    116.167823
+  ],
+  "startNode": 384,
+  "heat": 5493,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 20,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 2334,
+    "startScc": true,
+    "reachablePois": 61,
+    "totalPois": 70
+  }
+}

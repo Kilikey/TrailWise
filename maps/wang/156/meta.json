@@ -1,0 +1,36 @@
+{
+  "id": 156,
+  "name": "北京野生动物园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.450478,
+    116.252372,
+    39.539042,
+    116.40427
+  ],
+  "start": [
+    39.49476,
+    116.328321
+  ],
+  "view": [
+    39.450478,
+    116.252372,
+    39.539042,
+    116.40427
+  ],
+  "startNode": 2756,
+  "heat": 7614,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 2,
+    "facilities": 74,
+    "facilityTypes": 10,
+    "edges": 25194,
+    "startScc": true,
+    "reachablePois": 75,
+    "totalPois": 76
+  }
+}

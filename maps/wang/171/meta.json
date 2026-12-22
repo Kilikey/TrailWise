@@ -1,0 +1,36 @@
+{
+  "id": 171,
+  "name": "龙庆峡",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    40.499557,
+    115.90002,
+    40.599251,
+    116.084879
+  ],
+  "start": [
+    40.549404,
+    115.992449
+  ],
+  "view": [
+    40.499557,
+    115.90002,
+    40.599251,
+    116.084879
+  ],
+  "startNode": 11772,
+  "heat": 12746,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 1,
+    "facilities": 101,
+    "facilityTypes": 10,
+    "edges": 25287,
+    "startScc": true,
+    "reachablePois": 102,
+    "totalPois": 102
+  }
+}

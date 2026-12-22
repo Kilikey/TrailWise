@@ -1,0 +1,36 @@
+{
+  "id": 168,
+  "name": "石林峡",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    40.225841,
+    117.211015,
+    40.288827,
+    117.274001
+  ],
+  "start": [
+    40.257334,
+    117.242508
+  ],
+  "view": [
+    40.225841,
+    117.211015,
+    40.288827,
+    117.274001
+  ],
+  "startNode": 2795,
+  "heat": 19984,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 0,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 5814,
+    "startScc": true,
+    "reachablePois": 50,
+    "totalPois": 50
+  }
+}

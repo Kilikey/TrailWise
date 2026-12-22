@@ -1,0 +1,36 @@
+{
+  "id": 199,
+  "name": "北京化工大学(昌平校区)",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    40.243688,
+    116.137177,
+    40.261744,
+    116.15049
+  ],
+  "start": [
+    40.252716,
+    116.143833
+  ],
+  "view": [
+    40.243688,
+    116.137177,
+    40.261744,
+    116.15049
+  ],
+  "startNode": 1034,
+  "heat": 5496,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 30,
+    "facilities": 73,
+    "facilityTypes": 16,
+    "edges": 9674,
+    "startScc": true,
+    "reachablePois": 103,
+    "totalPois": 103
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 183,
+  "name": "北京电影学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.958854,
+    116.339811,
+    39.981548,
+    116.35925
+  ],
+  "start": [
+    39.970201,
+    116.349531
+  ],
+  "view": [
+    39.958854,
+    116.339811,
+    39.981548,
+    116.35925
+  ],
+  "startNode": 1971,
+  "heat": 25700,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 186,
+    "facilities": 179,
+    "facilityTypes": 18,
+    "edges": 7005,
+    "startScc": true,
+    "reachablePois": 357,
+    "totalPois": 365
+  }
+}

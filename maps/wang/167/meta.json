@@ -1,0 +1,36 @@
+{
+  "id": 167,
+  "name": "金海湖",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    40.062838,
+    117.154656,
+    40.282591,
+    117.491599
+  ],
+  "start": [
+    40.172714,
+    117.323127
+  ],
+  "view": [
+    40.062838,
+    117.154656,
+    40.282591,
+    117.491599
+  ],
+  "startNode": 18798,
+  "heat": 9394,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 8,
+    "facilities": 186,
+    "facilityTypes": 16,
+    "edges": 100326,
+    "startScc": true,
+    "reachablePois": 193,
+    "totalPois": 194
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 155,
+  "name": "望京公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.985896,
+    116.483061,
+    40.000507,
+    116.50234
+  ],
+  "start": [
+    39.993201,
+    116.492701
+  ],
+  "view": [
+    39.985896,
+    116.483061,
+    40.000507,
+    116.50234
+  ],
+  "startNode": 922,
+  "heat": 6908,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 26,
+    "facilities": 50,
+    "facilityTypes": 11,
+    "edges": 3181,
+    "startScc": true,
+    "reachablePois": 64,
+    "totalPois": 76
+  }
+}

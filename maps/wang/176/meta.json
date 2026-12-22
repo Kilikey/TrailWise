@@ -1,0 +1,36 @@
+{
+  "id": 176,
+  "name": "中国人民大学",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.9660782,
+    116.3007488,
+    39.9724625,
+    116.3140277
+  ],
+  "start": [
+    39.96927,
+    116.307388
+  ],
+  "view": [
+    39.9660782,
+    116.3007488,
+    39.9724625,
+    116.3140277
+  ],
+  "startNode": 195,
+  "heat": 12457,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 103,
+    "facilities": 76,
+    "facilityTypes": 11,
+    "edges": 1218,
+    "startScc": true,
+    "reachablePois": 178,
+    "totalPois": 179
+  }
+}
