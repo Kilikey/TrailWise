@@ -25,7 +25,9 @@
   "source": "OpenStreetMap/Overpass",
   "fetchedAt": "2026-12-22",
   "qa": {
-    "buildings": 29,
+    "buildings": 76,
+    "buildings_named": 29,
+    "buildingAreas": 47,
     "facilities": 50,
     "facilityTypes": 17,
     "edges": 2122,

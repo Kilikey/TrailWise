@@ -25,7 +25,9 @@
   "source": "OpenStreetMap/Overpass（现有 7 套模板归档）",
   "fetchedAt": "2026-12-15",
   "qa": {
-    "buildings": 88,
+    "buildings": 168,
+    "buildings_named": 88,
+    "buildingAreas": 80,
     "facilities": 63,
     "facilityTypes": 17,
     "edges": 2394,

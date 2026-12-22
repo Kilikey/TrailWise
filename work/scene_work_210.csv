@@ -1,111 +1,111 @@
 ﻿id,owner,owner_code,name,type,dir,branch,status,notes
-1,闭,bi,颐和园,景区,maps/bi/001,feat/maps-bi,已有底图待归档,现有 7 套模板之一；归档到本目录并验收
-2,闭,bi,景山公园,景区,maps/bi/002,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-3,闭,bi,奥林匹克森林公园,景区,maps/bi/003,feat/maps-bi,已有底图待归档,现有 7 套模板之一；归档到本目录并验收
-4,闭,bi,玉渊潭公园,景区,maps/bi/004,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-5,闭,bi,中山公园,景区,maps/bi/005,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-6,闭,bi,日坛公园,景区,maps/bi/006,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-7,闭,bi,元大都城垣遗址公园,景区,maps/bi/007,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-8,闭,bi,城市绿心森林公园,景区,maps/bi/008,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-9,闭,bi,皇城根遗址公园,景区,maps/bi/009,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-10,闭,bi,双秀公园,景区,maps/bi/010,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-11,闭,bi,南馆公园,景区,maps/bi/011,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-12,闭,bi,四得公园,景区,maps/bi/012,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-13,闭,bi,白鹿公园,景区,maps/bi/013,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-14,闭,bi,将府公园,景区,maps/bi/014,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-15,闭,bi,望和公园,景区,maps/bi/015,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-16,闭,bi,大望京公园,景区,maps/bi/016,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-17,闭,bi,八达岭国家森林公园,景区,maps/bi/017,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-18,闭,bi,司马台长城,景区,maps/bi/018,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-19,闭,bi,红螺寺,景区,maps/bi/019,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-20,闭,bi,大觉寺,景区,maps/bi/020,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-21,闭,bi,法源寺,景区,maps/bi/021,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-22,闭,bi,恭王府,景区,maps/bi/022,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-23,闭,bi,前海,景区,maps/bi/023,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-24,闭,bi,前门大街,景区,maps/bi/024,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-25,闭,bi,首钢园,景区,maps/bi/025,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-26,闭,bi,北京世界公园,景区,maps/bi/026,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-27,闭,bi,顺义奥林匹克水上公园,景区,maps/bi/027,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-28,闭,bi,青龙峡,景区,maps/bi/028,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-29,闭,bi,莲花池公园,景区,maps/bi/029,feat/maps-bi,TODO,换点（D32）：十渡 -> 莲花池公园
-30,闭,bi,妙峰山,景区,maps/bi/030,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-31,闭,bi,海淀公园,景区,maps/bi/031,feat/maps-bi,TODO,换点（D32）：云蒙山 -> 海淀公园
-32,闭,bi,松山,景区,maps/bi/032,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-33,闭,bi,翠湖国家城市湿地公园,景区,maps/bi/033,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-34,闭,bi,北京国际雕塑公园,景区,maps/bi/034,feat/maps-bi,TODO,换点（D32）：潮白河森林公园 -> 北京国际雕塑公园
-35,闭,bi,未来科学城滨水公园,景区,maps/bi/035,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-36,闭,bi,北京大学,校园,maps/bi/036,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-37,闭,bi,北京航空航天大学,校园,maps/bi/037,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-38,闭,bi,北京科技大学,校园,maps/bi/038,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-39,闭,bi,北京工业大学,校园,maps/bi/039,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-40,闭,bi,中央财经大学,校园,maps/bi/040,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-41,闭,bi,中国传媒大学,校园,maps/bi/041,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-42,闭,bi,中国政法大学,校园,maps/bi/042,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-43,闭,bi,中央美术学院,校园,maps/bi/043,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-44,闭,bi,北京第二外国语学院,校园,maps/bi/044,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-45,闭,bi,北京建筑大学,校园,maps/bi/045,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-46,闭,bi,北京服装学院,校园,maps/bi/046,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-47,闭,bi,北京农学院,校园,maps/bi/047,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-48,闭,bi,首都体育学院,校园,maps/bi/048,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-49,闭,bi,中央音乐学院,校园,maps/bi/049,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-50,闭,bi,中国人民公安大学,校园,maps/bi/050,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-51,闭,bi,中国社会科学院大学,校园,maps/bi/051,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-52,闭,bi,华北电力大学,校园,maps/bi/052,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-53,闭,bi,中国地质大学(北京),校园,maps/bi/053,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-54,闭,bi,北京城市学院,校园,maps/bi/054,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-55,闭,bi,北京航空航天大学(沙河校区),校园,maps/bi/055,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-56,闭,bi,北京交通大学(东校区),校园,maps/bi/056,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-57,闭,bi,北京工业大学(通州校区),校园,maps/bi/057,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-58,闭,bi,中央财经大学(沙河校区),校园,maps/bi/058,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-59,闭,bi,北京中医药大学(良乡校区),校园,maps/bi/059,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-60,闭,bi,中国政法大学(昌平校区),校园,maps/bi/060,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-61,闭,bi,北京石油化工学院(康庄校区),校园,maps/bi/061,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-62,闭,bi,北方工业大学(石景山校区),校园,maps/bi/062,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-63,闭,bi,北京工业职业技术学院,校园,maps/bi/063,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-64,闭,bi,北京农业职业学院,校园,maps/bi/064,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-65,闭,bi,北京交通运输职业学院,校园,maps/bi/065,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-66,闭,bi,北京外国语大学,校园,maps/bi/066,feat/maps-bi,TODO,换点（D32）：北京工艺美术职业学院 -> 北京外国语大学
-67,闭,bi,北京科技经营管理学院,校园,maps/bi/067,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-68,闭,bi,北京经济技术职业学院,校园,maps/bi/068,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-69,闭,bi,北京劳动保障职业学院,校园,maps/bi/069,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-70,闭,bi,北京体育职业学院,校园,maps/bi/070,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-71,石,shi,天坛公园,景区,maps/shi/071,feat/maps-shi,已有底图待归档,现有 7 套模板之一；归档到本目录并验收
-72,石,shi,香山公园,景区,maps/shi/072,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-73,石,shi,陶然亭公园,景区,maps/shi/073,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-74,石,shi,北京动物园,景区,maps/shi/074,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-75,石,shi,地坛公园,景区,maps/shi/075,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-76,石,shi,龙潭公园,景区,maps/shi/076,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-77,石,shi,南海子公园,景区,maps/shi/077,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-78,石,shi,大观园,景区,maps/shi/078,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-79,石,shi,北土城公园,景区,maps/shi/079,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-80,石,shi,柳荫公园,景区,maps/shi/080,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-81,石,shi,团结湖公园,景区,maps/shi/081,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-82,石,shi,兴隆公园,景区,maps/shi/082,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-83,石,shi,京城梨园,景区,maps/shi/083,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-84,石,shi,望湖公园,景区,maps/shi/084,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-85,石,shi,北小河公园,景区,maps/shi/085,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-86,石,shi,海棠花溪公园,景区,maps/shi/086,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-87,石,shi,十三陵国家森林公园,景区,maps/shi/087,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-88,石,shi,居庸关长城,景区,maps/shi/088,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-89,石,shi,潭柘寺,景区,maps/shi/089,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-90,石,shi,卧佛寺,景区,maps/shi/090,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-91,石,shi,雍和宫,景区,maps/shi/091,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-92,石,shi,什刹海,景区,maps/shi/092,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-93,石,shi,西海,景区,maps/shi/093,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-94,石,shi,798艺术区,景区,maps/shi/094,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-95,石,shi,北京环球度假区,景区,maps/shi/095,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-96,石,shi,北京园博园,景区,maps/shi/096,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-97,石,shi,雁栖湖,景区,maps/shi/097,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-98,石,shi,京东大峡谷,景区,maps/shi/098,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-99,石,shi,云居寺,景区,maps/shi/099,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-100,石,shi,灵山,景区,maps/shi/100,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-101,石,shi,雾灵山,景区,maps/shi/101,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-102,石,shi,野鸭湖国家湿地公园,景区,maps/shi/102,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-103,石,shi,大运河森林公园,景区,maps/shi/103,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-104,石,shi,减河公园,景区,maps/shi/104,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-105,石,shi,北京世园公园,景区,maps/shi/105,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-106,石,shi,清华大学,校园,maps/shi/106,feat/maps-shi,已有底图待归档,现有 7 套模板之一；归档到本目录并验收
-107,石,shi,北京师范大学,校园,maps/shi/107,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
+1,闭,bi,颐和园,景区,maps/bi/001,feat/maps-bi,通过,bld 267/20(具名48+无名219) fac 60/50(12种) edges 5898/200 reach 103/108
+2,闭,bi,景山公园,景区,maps/bi/002,feat/maps-bi,通过,bld 241/20(具名22+无名219) fac 50/50(17种) edges 1838/200 reach 71/72
+3,闭,bi,奥林匹克森林公园,景区,maps/bi/003,feat/maps-bi,通过,bld 478/20(具名58+无名420) fac 152/50(14种) edges 18785/200 reach 195/210
+4,闭,bi,玉渊潭公园,景区,maps/bi/004,feat/maps-bi,通过,bld 164/20(具名16+无名148) fac 50/50(18种) edges 2287/200 reach 38/66
+5,闭,bi,中山公园,景区,maps/bi/005,feat/maps-bi,通过,bld 191/20(具名21+无名170) fac 50/50(17种) edges 3004/200 reach 67/71
+6,闭,bi,日坛公园,景区,maps/bi/006,feat/maps-bi,通过,bld 89/20(具名16+无名73) fac 50/50(18种) edges 1248/200 reach 64/66
+7,闭,bi,元大都城垣遗址公园,景区,maps/bi/007,feat/maps-bi,通过,bld 2056/20(具名243+无名1813) fac 409/50(16种) edges 9713/200 reach 644/652
+8,闭,bi,城市绿心森林公园,景区,maps/bi/008,feat/maps-bi,通过,bld 84/20(具名16+无名68) fac 129/50(11种) edges 24277/200 reach 144/145
+9,闭,bi,皇城根遗址公园,景区,maps/bi/009,feat/maps-bi,通过,bld 167/20(具名7+无名160) fac 54/50(13种) edges 1146/200 reach 57/61
+10,闭,bi,双秀公园,景区,maps/bi/010,feat/maps-bi,通过,bld 41/20(具名9+无名32) fac 50/50(19种) edges 419/200 reach 55/59
+11,闭,bi,南馆公园,景区,maps/bi/011,feat/maps-bi,通过,bld 70/20(具名10+无名60) fac 50/50(17种) edges 272/200 reach 48/60
+12,闭,bi,四得公园,景区,maps/bi/012,feat/maps-bi,通过,bld 31/20(具名1+无名30) fac 50/50(19种) edges 1550/200 reach 43/51
+13,闭,bi,白鹿公园,景区,maps/bi/013,feat/maps-bi,通过,bld 128/20(具名0+无名128) fac 50/50(16种) edges 459/200 reach 43/50
+14,闭,bi,将府公园,景区,maps/bi/014,feat/maps-bi,通过,bld 95/20(具名10+无名85) fac 50/50(17种) edges 1634/200 reach 56/60
+15,闭,bi,望和公园,景区,maps/bi/015,feat/maps-bi,通过,bld 43/20(具名3+无名40) fac 50/50(17种) edges 822/200 reach 50/53
+16,闭,bi,大望京公园,景区,maps/bi/016,feat/maps-bi,通过,bld 54/20(具名14+无名40) fac 50/50(17种) edges 2805/200 reach 63/64
+17,闭,bi,八达岭国家森林公园,景区,maps/bi/017,feat/maps-bi,通过,bld 262/20(具名84+无名178) fac 141/50(13种) edges 20205/200 reach 223/225
+18,闭,bi,司马台长城,景区,maps/bi/018,feat/maps-bi,通过,bld 152/20(具名0+无名152) fac 50/50(16种) edges 4308/200 reach 50/50
+19,闭,bi,红螺寺,景区,maps/bi/019,feat/maps-bi,通过,bld 73/20(具名11+无名62) fac 50/50(17种) edges 2735/200 reach 61/61
+20,闭,bi,大觉寺,景区,maps/bi/020,feat/maps-bi,通过,bld 41/20(具名1+无名40) fac 50/50(15种) edges 1016/200 reach 51/51
+21,闭,bi,法源寺,景区,maps/bi/021,feat/maps-bi,通过,bld 51/20(具名18+无名33) fac 50/50(18种) edges 544/200 reach 67/68
+22,闭,bi,恭王府,景区,maps/bi/022,feat/maps-bi,通过,bld 38/20(具名8+无名30) fac 50/50(17种) edges 444/200 reach 56/58
+23,闭,bi,前海,景区,maps/bi/023,feat/maps-bi,通过,bld 103/20(具名9+无名94) fac 99/50(12种) edges 1210/200 reach 108/108
+24,闭,bi,前门大街,景区,maps/bi/024,feat/maps-bi,通过,bld 29/20(具名4+无名25) fac 50/50(15种) edges 920/200 reach 35/54
+25,闭,bi,首钢园,景区,maps/bi/025,feat/maps-bi,通过,bld 27/20(具名11+无名16) fac 50/50(17种) edges 974/200 reach 49/61
+26,闭,bi,北京世界公园,景区,maps/bi/026,feat/maps-bi,通过,bld 39/20(具名8+无名31) fac 50/50(16种) edges 2467/200 reach 56/58
+27,闭,bi,顺义奥林匹克水上公园,景区,maps/bi/027,feat/maps-bi,通过,bld 92/20(具名0+无名92) fac 50/50(16种) edges 1500/200 reach 45/50
+28,闭,bi,青龙峡,景区,maps/bi/028,feat/maps-bi,通过,bld 1007/20(具名69+无名938) fac 260/50(17种) edges 16957/200 reach 323/329
+29,闭,bi,莲花池公园,景区,maps/bi/029,feat/maps-bi,通过,bld 69/20(具名23+无名46) fac 50/50(15种) edges 2059/200 reach 64/73
+30,闭,bi,妙峰山,景区,maps/bi/030,feat/maps-bi,通过,bld 84/20(具名1+无名83) fac 50/50(16种) edges 30602/200 reach 45/51
+31,闭,bi,海淀公园,景区,maps/bi/031,feat/maps-bi,通过,bld 31/20(具名4+无名27) fac 50/50(17种) edges 2376/200 reach 52/54
+32,闭,bi,松山,景区,maps/bi/032,feat/maps-bi,通过,bld 44/20(具名3+无名41) fac 50/50(15种) edges 5937/200 reach 53/53
+33,闭,bi,翠湖国家城市湿地公园,景区,maps/bi/033,feat/maps-bi,通过,bld 47/20(具名3+无名44) fac 50/50(17种) edges 5610/200 reach 49/53
+34,闭,bi,北京国际雕塑公园,景区,maps/bi/034,feat/maps-bi,通过,bld 69/20(具名12+无名57) fac 53/50(13种) edges 2662/200 reach 57/65
+35,闭,bi,未来科学城滨水公园,景区,maps/bi/035,feat/maps-bi,通过,bld 55/20(具名4+无名51) fac 50/50(18种) edges 3378/200 reach 51/54
+36,闭,bi,北京大学,校园,maps/bi/036,feat/maps-bi,通过,bld 385/20(具名191+无名194) fac 118/50(18种) edges 6662/200 reach 309/309
+37,闭,bi,北京航空航天大学,校园,maps/bi/037,feat/maps-bi,通过,bld 60/20(具名43+无名17) fac 50/50(18种) edges 1123/200 reach 83/93
+38,闭,bi,北京科技大学,校园,maps/bi/038,feat/maps-bi,通过,bld 225/20(具名70+无名155) fac 53/50(13种) edges 1879/200 reach 119/123
+39,闭,bi,北京工业大学,校园,maps/bi/039,feat/maps-bi,通过,bld 130/20(具名53+无名77) fac 50/50(17种) edges 1444/200 reach 97/103
+40,闭,bi,中央财经大学,校园,maps/bi/040,feat/maps-bi,通过,bld 70/20(具名1+无名69) fac 50/50(17种) edges 458/200 reach 45/51
+41,闭,bi,中国传媒大学,校园,maps/bi/041,feat/maps-bi,通过,bld 159/20(具名63+无名96) fac 50/50(11种) edges 570/200 reach 112/113
+42,闭,bi,中国政法大学,校园,maps/bi/042,feat/maps-bi,通过,bld 39/20(具名15+无名24) fac 50/50(18种) edges 755/200 reach 64/65
+43,闭,bi,中央美术学院,校园,maps/bi/043,feat/maps-bi,通过,bld 100/20(具名9+无名91) fac 50/50(18种) edges 50227/200 reach 59/59
+44,闭,bi,北京第二外国语学院,校园,maps/bi/044,feat/maps-bi,通过,bld 90/20(具名36+无名54) fac 50/50(18种) edges 546/200 reach 72/86
+45,闭,bi,北京建筑大学,校园,maps/bi/045,feat/maps-bi,通过,bld 75/20(具名37+无名38) fac 50/50(18种) edges 1651/200 reach 82/87
+46,闭,bi,北京服装学院,校园,maps/bi/046,feat/maps-bi,通过,bld 34/20(具名8+无名26) fac 50/50(16种) edges 526/200 reach 0/58
+47,闭,bi,北京农学院,校园,maps/bi/047,feat/maps-bi,通过,bld 143/20(具名64+无名79) fac 50/50(18种) edges 4392/200 reach 112/114
+48,闭,bi,首都体育学院,校园,maps/bi/048,feat/maps-bi,通过,bld 28/20(具名0+无名28) fac 50/50(16种) edges 596/200 reach 50/50
+49,闭,bi,中央音乐学院,校园,maps/bi/049,feat/maps-bi,通过,bld 47/20(具名0+无名47) fac 50/50(17种) edges 451/200 reach 38/50
+50,闭,bi,中国人民公安大学,校园,maps/bi/050,feat/maps-bi,通过,bld 29/20(具名3+无名26) fac 50/50(16种) edges 383/200 reach 39/53
+51,闭,bi,中国社会科学院大学,校园,maps/bi/051,feat/maps-bi,通过,bld 53/20(具名19+无名34) fac 50/50(18种) edges 1836/200 reach 65/69
+52,闭,bi,华北电力大学,校园,maps/bi/052,feat/maps-bi,通过,bld 167/20(具名73+无名94) fac 50/50(17种) edges 3349/200 reach 122/123
+53,闭,bi,中国地质大学(北京),校园,maps/bi/053,feat/maps-bi,通过,bld 239/20(具名69+无名170) fac 75/50(14种) edges 3273/200 reach 138/144
+54,闭,bi,北京城市学院,校园,maps/bi/054,feat/maps-bi,通过,bld 2206/20(具名62+无名2144) fac 211/50(17种) edges 13222/200 reach 272/273
+55,闭,bi,北京航空航天大学(沙河校区),校园,maps/bi/055,feat/maps-bi,通过,bld 71/20(具名35+无名36) fac 50/50(16种) edges 3973/200 reach 85/85
+56,闭,bi,北京交通大学(东校区),校园,maps/bi/056,feat/maps-bi,通过,bld 84/20(具名14+无名70) fac 50/50(18种) edges 306/200 reach 60/64
+57,闭,bi,北京工业大学(通州校区),校园,maps/bi/057,feat/maps-bi,通过,bld 23/20(具名4+无名19) fac 50/50(17种) edges 1172/200 reach 47/54
+58,闭,bi,中央财经大学(沙河校区),校园,maps/bi/058,feat/maps-bi,通过,bld 27/20(具名13+无名14) fac 50/50(16种) edges 933/200 reach 55/63
+59,闭,bi,北京中医药大学(良乡校区),校园,maps/bi/059,feat/maps-bi,通过,bld 39/20(具名4+无名35) fac 50/50(16种) edges 1719/200 reach 49/54
+60,闭,bi,中国政法大学(昌平校区),校园,maps/bi/060,feat/maps-bi,通过,bld 31/20(具名11+无名20) fac 50/50(12种) edges 1269/200 reach 57/61
+61,闭,bi,北京石油化工学院(康庄校区),校园,maps/bi/061,feat/maps-bi,通过,bld 50/20(具名12+无名38) fac 50/50(17种) edges 708/200 reach 62/62
+62,闭,bi,北方工业大学(石景山校区),校园,maps/bi/062,feat/maps-bi,通过,bld 89/20(具名64+无名25) fac 85/50(16种) edges 1923/200 reach 149/149
+63,闭,bi,北京工业职业技术学院,校园,maps/bi/063,feat/maps-bi,通过,bld 67/20(具名31+无名36) fac 50/50(18种) edges 1066/200 reach 77/81
+64,闭,bi,北京农业职业学院,校园,maps/bi/064,feat/maps-bi,通过,bld 31/20(具名12+无名19) fac 50/50(16种) edges 1061/200 reach 54/62
+65,闭,bi,北京交通运输职业学院,校园,maps/bi/065,feat/maps-bi,通过,bld 23/20(具名1+无名22) fac 50/50(16种) edges 2410/200 reach 44/51
+66,闭,bi,北京外国语大学,校园,maps/bi/066,feat/maps-bi,通过,bld 190/20(具名44+无名146) fac 50/50(18种) edges 494/200 reach 93/94
+67,闭,bi,北京科技经营管理学院,校园,maps/bi/067,feat/maps-bi,通过,bld 92/20(具名27+无名65) fac 71/50(12种) edges 1271/200 reach 97/98
+68,闭,bi,北京经济技术职业学院,校园,maps/bi/068,feat/maps-bi,通过,bld 192/20(具名28+无名164) fac 58/50(12种) edges 7580/200 reach 77/86
+69,闭,bi,北京劳动保障职业学院,校园,maps/bi/069,feat/maps-bi,通过,bld 22/20(具名3+无名19) fac 50/50(17种) edges 3490/200 reach 49/53
+70,闭,bi,北京体育职业学院,校园,maps/bi/070,feat/maps-bi,通过,bld 95/20(具名12+无名83) fac 50/50(17种) edges 1630/200 reach 51/62
+71,石,shi,天坛公园,景区,maps/shi/071,feat/maps-shi,通过,bld 440/20(具名47+无名393) fac 89/50(14种) edges 7665/200 reach 135/136
+72,石,shi,香山公园,景区,maps/shi/072,feat/maps-shi,通过,bld 70/20(具名15+无名55) fac 51/50(10种) edges 8987/200 reach 65/66
+73,石,shi,陶然亭公园,景区,maps/shi/073,feat/maps-shi,通过,bld 191/20(具名15+无名176) fac 54/50(13种) edges 1987/200 reach 63/69
+74,石,shi,北京动物园,景区,maps/shi/074,feat/maps-shi,通过,bld 199/20(具名48+无名151) fac 55/50(11种) edges 3279/200 reach 88/103
+75,石,shi,地坛公园,景区,maps/shi/075,feat/maps-shi,通过,bld 150/20(具名12+无名138) fac 50/50(17种) edges 405/200 reach 58/62
+76,石,shi,龙潭公园,景区,maps/shi/076,feat/maps-shi,通过,bld 98/20(具名13+无名85) fac 50/50(17种) edges 1581/200 reach 54/63
+77,石,shi,南海子公园,景区,maps/shi/077,feat/maps-shi,通过,bld 390/20(具名3+无名387) fac 50/50(19种) edges 9392/200 reach 53/53
+78,石,shi,大观园,景区,maps/shi/078,feat/maps-shi,通过,bld 44/20(具名8+无名36) fac 50/50(16种) edges 406/200 reach 48/58
+79,石,shi,北土城公园,景区,maps/shi/079,feat/maps-shi,通过,bld 340/20(具名63+无名277) fac 112/50(15种) edges 2915/200 reach 168/175
+80,石,shi,柳荫公园,景区,maps/shi/080,feat/maps-shi,通过,bld 175/20(具名1+无名174) fac 50/50(16种) edges 315/200 reach 50/51
+81,石,shi,团结湖公园,景区,maps/shi/081,feat/maps-shi,通过,bld 122/20(具名15+无名107) fac 63/50(11种) edges 688/200 reach 73/78
+82,石,shi,兴隆公园,景区,maps/shi/082,feat/maps-shi,通过,bld 43/20(具名4+无名39) fac 64/50(10种) edges 1265/200 reach 65/68
+83,石,shi,京城梨园,景区,maps/shi/083,feat/maps-shi,需补,bld 6/20(具名0+无名6) fac 50/50(16种) edges 1162/200 reach 46/50
+84,石,shi,望湖公园,景区,maps/shi/084,feat/maps-shi,通过,bld 83/20(具名20+无名63) fac 50/50(13种) edges 1334/200 reach 56/70
+85,石,shi,北小河公园,景区,maps/shi/085,feat/maps-shi,通过,bld 32/20(具名3+无名29) fac 50/50(15种) edges 1145/200 reach 46/53
+86,石,shi,海棠花溪公园,景区,maps/shi/086,feat/maps-shi,通过,bld 224/20(具名36+无名188) fac 97/50(15种) edges 1723/200 reach 88/133
+87,石,shi,十三陵国家森林公园,景区,maps/shi/087,feat/maps-shi,通过,bld 41/20(具名0+无名41) fac 50/50(17种) edges 6066/200 reach 50/50
+88,石,shi,居庸关长城,景区,maps/shi/088,feat/maps-shi,通过,bld 112/20(具名44+无名68) fac 50/50(16种) edges 2749/200 reach 94/94
+89,石,shi,潭柘寺,景区,maps/shi/089,feat/maps-shi,通过,bld 54/20(具名18+无名36) fac 50/50(15种) edges 1640/200 reach 68/68
+90,石,shi,卧佛寺,景区,maps/shi/090,feat/maps-shi,需补,bld 12/20(具名1+无名11) fac 50/50(16种) edges 1376/200 reach 51/51
+91,石,shi,雍和宫,景区,maps/shi/091,feat/maps-shi,通过,bld 117/20(具名32+无名85) fac 55/50(10种) edges 924/200 reach 86/87
+92,石,shi,什刹海,景区,maps/shi/092,feat/maps-shi,通过,bld 706/20(具名31+无名675) fac 343/50(17种) edges 4840/200 reach 366/374
+93,石,shi,西海,景区,maps/shi/093,feat/maps-shi,通过,bld 95/20(具名1+无名94) fac 52/50(10种) edges 1205/200 reach 35/53
+94,石,shi,798艺术区,景区,maps/shi/094,feat/maps-shi,通过,bld 364/20(具名19+无名345) fac 186/50(14种) edges 1396/200 reach 194/205
+95,石,shi,北京环球度假区,景区,maps/shi/095,feat/maps-shi,通过,bld 103/20(具名22+无名81) fac 79/50(10种) edges 4928/200 reach 100/101
+96,石,shi,北京园博园,景区,maps/shi/096,feat/maps-shi,通过,bld 74/20(具名6+无名68) fac 50/50(11种) edges 13043/200 reach 52/56
+97,石,shi,雁栖湖,景区,maps/shi/097,feat/maps-shi,需补,bld 3/20(具名3+无名0) fac 50/50(15种) edges 684/200 reach 53/53
+98,石,shi,京东大峡谷,景区,maps/shi/098,feat/maps-shi,需补,bld 2/20(具名1+无名1) fac 50/50(16种) edges 2196/200 reach 51/51
+99,石,shi,云居寺,景区,maps/shi/099,feat/maps-shi,通过,bld 54/20(具名28+无名26) fac 50/50(16种) edges 240/200 reach 78/78
+100,石,shi,灵山,景区,maps/shi/100,feat/maps-shi,需补,bld 0/20(具名0+无名0) fac 50/50(16种) edges 2956/200 reach 50/50
+101,石,shi,雾灵山,景区,maps/shi/101,feat/maps-shi,需补,bld 0/20(具名0+无名0) fac 50/50(16种) edges 2956/200 reach 50/50
+102,石,shi,野鸭湖国家湿地公园,景区,maps/shi/102,feat/maps-shi,需补,bld 2/20(具名2+无名0) fac 50/50(15种) edges 944/200 reach 52/52
+103,石,shi,大运河森林公园,景区,maps/shi/103,feat/maps-shi,通过,bld 249/20(具名27+无名222) fac 194/50(15种) edges 34750/200 reach 221/221
+104,石,shi,减河公园,景区,maps/shi/104,feat/maps-shi,通过,bld 212/20(具名126+无名86) fac 50/50(16种) edges 3707/200 reach 169/176
+105,石,shi,北京世园公园,景区,maps/shi/105,feat/maps-shi,通过,bld 297/20(具名30+无名267) fac 50/50(11种) edges 16946/200 reach 80/80
+106,石,shi,清华大学,校园,maps/shi/106,feat/maps-shi,通过,bld 1075/20(具名434+无名641) fac 514/50(20种) edges 14993/200 reach 946/948
+107,石,shi,北京师范大学,校园,maps/shi/107,feat/maps-shi,通过,bld 2298/20(具名357+无名1941) fac 592/50(17种) edges 43667/200 reach 936/949
 108,石,shi,北京交通大学,校园,maps/shi/108,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 109,石,shi,首都师范大学,校园,maps/shi/109,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 110,石,shi,对外经济贸易大学,校园,maps/shi/110,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
@@ -139,73 +139,73 @@
 138,石,shi,北京汇佳职业学院,校园,maps/shi/138,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 139,石,shi,北京社会管理职业学院,校园,maps/shi/139,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 140,石,shi,北京青年政治学院,校园,maps/shi/140,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-141,王,wang,北海公园,景区,maps/wang/141,feat/maps-wang,已有底图待归档,现有 7 套模板之一；归档到本目录并验收
-142,王,wang,圆明园,景区,maps/wang/142,feat/maps-wang,已有底图待归档,现有 7 套模板之一；归档到本目录并验收
-143,王,wang,紫竹院公园,景区,maps/wang/143,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-144,王,wang,北京植物园,景区,maps/wang/144,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-145,王,wang,月坛公园,景区,maps/wang/145,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-146,王,wang,朝阳公园,景区,maps/wang/146,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-147,王,wang,温榆河公园,景区,maps/wang/147,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-148,王,wang,明城墙遗址公园,景区,maps/wang/148,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-149,王,wang,万寿公园,景区,maps/wang/149,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-150,王,wang,青年湖公园,景区,maps/wang/150,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-151,王,wang,红领巾公园,景区,maps/wang/151,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-152,王,wang,古塔公园,景区,maps/wang/152,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-153,王,wang,东风公园,景区,maps/wang/153,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-154,王,wang,太阳宫公园,景区,maps/wang/154,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-155,王,wang,望京公园,景区,maps/wang/155,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-156,王,wang,北京野生动物园,景区,maps/wang/156,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-157,王,wang,慕田峪长城,景区,maps/wang/157,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-158,王,wang,黄花城水长城,景区,maps/wang/158,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-159,王,wang,戒台寺,景区,maps/wang/159,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-160,王,wang,碧云寺,景区,maps/wang/160,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-161,王,wang,孔庙国子监,景区,maps/wang/161,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-162,王,wang,后海,景区,maps/wang/162,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-163,王,wang,南锣鼓巷,景区,maps/wang/163,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-164,王,wang,751D·PARK,景区,maps/wang/164,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-165,王,wang,北京欢乐谷,景区,maps/wang/165,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-166,王,wang,北京国际鲜花港,景区,maps/wang/166,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-167,王,wang,金海湖,景区,maps/wang/167,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-168,王,wang,石林峡,景区,maps/wang/168,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-169,王,wang,周口店北京人遗址,景区,maps/wang/169,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-170,王,wang,百花山,景区,maps/wang/170,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-171,王,wang,龙庆峡,景区,maps/wang/171,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-172,王,wang,汉石桥湿地,景区,maps/wang/172,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-173,王,wang,通州运河公园,景区,maps/wang/173,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-174,王,wang,东郊森林公园,景区,maps/wang/174,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-175,王,wang,妫水公园,景区,maps/wang/175,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-176,王,wang,中国人民大学,校园,maps/wang/176,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-177,王,wang,北京理工大学,校园,maps/wang/177,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-178,王,wang,北京邮电大学(西土城校区),校园,maps/wang/178,feat/maps-wang,已有底图待归档,现有 7 套模板之一；归档到本目录并验收
-179,王,wang,首都医科大学,校园,maps/wang/179,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-180,王,wang,北京语言大学,校园,maps/wang/180,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-181,王,wang,中国农业大学,校园,maps/wang/181,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-182,王,wang,北京体育大学,校园,maps/wang/182,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-183,王,wang,北京电影学院,校园,maps/wang/183,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-184,王,wang,北方工业大学,校园,maps/wang/184,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-185,王,wang,北京联合大学,校园,maps/wang/185,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-186,王,wang,北京石油化工学院,校园,maps/wang/186,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-187,王,wang,首都经济贸易大学,校园,maps/wang/187,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-188,王,wang,中国音乐学院,校园,maps/wang/188,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-189,王,wang,国际关系学院,校园,maps/wang/189,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-190,王,wang,中华女子学院,校园,maps/wang/190,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-191,王,wang,北京中医药大学,校园,maps/wang/191,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-192,王,wang,中国石油大学(北京),校园,maps/wang/192,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-193,王,wang,北京协和医学院,校园,maps/wang/193,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-194,王,wang,北京邮电大学(宏福校区),校园,maps/wang/194,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-195,王,wang,北京师范大学(昌平校区),校园,maps/wang/195,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-196,王,wang,北京科技大学(管庄校区),校园,maps/wang/196,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-197,王,wang,首都医科大学(丰台校区),校园,maps/wang/197,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-198,王,wang,中国农业大学(西校区),校园,maps/wang/198,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-199,王,wang,北京化工大学(昌平校区),校园,maps/wang/199,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-200,王,wang,北京建筑大学(大兴校区),校园,maps/wang/200,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-201,王,wang,北京工商大学(阜成路校区),校园,maps/wang/201,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-202,王,wang,北京电子科技职业学院,校园,maps/wang/202,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-203,王,wang,北京财贸职业学院,校园,maps/wang/203,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-204,王,wang,北京经济管理职业学院,校园,maps/wang/204,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-205,王,wang,北京戏曲艺术职业学院,校园,maps/wang/205,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-206,王,wang,北京交通职业技术学院,校园,maps/wang/206,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-207,王,wang,北京经贸职业学院,校园,maps/wang/207,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-208,王,wang,北京培黎职业学院,校园,maps/wang/208,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-209,王,wang,北京艺术传媒职业学院,校园,maps/wang/209,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
-210,王,wang,北京教育学院,校园,maps/wang/210,feat/maps-wang,TODO,填 bbox/start/view；抓 OSM 后补 QA
+141,王,wang,北海公园,景区,maps/wang/141,feat/maps-wang,通过,bld 394/20(具名44+无名350) fac 78/50(13种) edges 2377/200 reach 122/122
+142,王,wang,圆明园,景区,maps/wang/142,feat/maps-wang,通过,bld 561/20(具名119+无名442) fac 211/50(18种) edges 13051/200 reach 327/330
+143,王,wang,紫竹院公园,景区,maps/wang/143,feat/maps-wang,通过,bld 143/20(具名34+无名109) fac 50/50(16种) edges 1827/200 reach 72/84
+144,王,wang,北京植物园,景区,maps/wang/144,feat/maps-wang,通过,bld 249/20(具名27+无名222) fac 58/50(14种) edges 7209/200 reach 85/85
+145,王,wang,月坛公园,景区,maps/wang/145,feat/maps-wang,通过,bld 494/20(具名44+无名450) fac 168/50(15种) edges 3212/200 reach 208/212
+146,王,wang,朝阳公园,景区,maps/wang/146,feat/maps-wang,通过,bld 346/20(具名35+无名311) fac 195/50(16种) edges 10208/200 reach 230/230
+147,王,wang,温榆河公园,景区,maps/wang/147,feat/maps-wang,通过,bld 2241/20(具名399+无名1842) fac 841/50(19种) edges 26207/200 reach 1227/1240
+148,王,wang,明城墙遗址公园,景区,maps/wang/148,feat/maps-wang,通过,bld 579/20(具名34+无名545) fac 158/50(17种) edges 3724/200 reach 182/192
+149,王,wang,万寿公园,景区,maps/wang/149,feat/maps-wang,通过,bld 121/20(具名33+无名88) fac 50/50(20种) edges 539/200 reach 83/83
+150,王,wang,青年湖公园,景区,maps/wang/150,feat/maps-wang,通过,bld 1643/20(具名75+无名1568) fac 229/50(15种) edges 4523/200 reach 300/304
+151,王,wang,红领巾公园,景区,maps/wang/151,feat/maps-wang,通过,bld 1309/20(具名66+无名1243) fac 259/50(14种) edges 8475/200 reach 315/325
+152,王,wang,古塔公园,景区,maps/wang/152,feat/maps-wang,通过,bld 657/20(具名20+无名637) fac 82/50(10种) edges 6449/200 reach 100/102
+153,王,wang,东风公园,景区,maps/wang/153,feat/maps-wang,通过,bld 178/20(具名41+无名137) fac 50/50(19种) edges 2102/200 reach 87/91
+154,王,wang,太阳宫公园,景区,maps/wang/154,feat/maps-wang,通过,bld 247/20(具名32+无名215) fac 124/50(16种) edges 4662/200 reach 149/156
+155,王,wang,望京公园,景区,maps/wang/155,feat/maps-wang,通过,bld 242/20(具名26+无名216) fac 50/50(11种) edges 3181/200 reach 64/76
+156,王,wang,北京野生动物园,景区,maps/wang/156,feat/maps-wang,通过,bld 887/20(具名2+无名885) fac 74/50(10种) edges 25194/200 reach 75/76
+157,王,wang,慕田峪长城,景区,maps/wang/157,feat/maps-wang,通过,bld 217/20(具名30+无名187) fac 197/50(11种) edges 32077/200 reach 226/227
+158,王,wang,黄花城水长城,景区,maps/wang/158,feat/maps-wang,通过,bld 1523/20(具名3+无名1520) fac 74/50(12种) edges 59270/200 reach 77/77
+159,王,wang,戒台寺,景区,maps/wang/159,feat/maps-wang,通过,bld 74/20(具名25+无名49) fac 50/50(16种) edges 2003/200 reach 75/75
+160,王,wang,碧云寺,景区,maps/wang/160,feat/maps-wang,通过,bld 286/20(具名53+无名233) fac 141/50(16种) edges 29031/200 reach 194/194
+161,王,wang,孔庙国子监,景区,maps/wang/161,feat/maps-wang,通过,bld 118/20(具名33+无名85) fac 68/50(10种) edges 921/200 reach 101/101
+162,王,wang,后海,景区,maps/wang/162,feat/maps-wang,通过,bld 874/20(具名35+无名839) fac 351/50(17种) edges 5190/200 reach 384/386
+163,王,wang,南锣鼓巷,景区,maps/wang/163,feat/maps-wang,通过,bld 1583/20(具名123+无名1460) fac 543/50(14种) edges 8345/200 reach 660/666
+164,王,wang,751D·PARK,景区,maps/wang/164,feat/maps-wang,通过,bld 480/20(具名47+无名433) fac 198/50(15种) edges 1837/200 reach 233/245
+165,王,wang,北京欢乐谷,景区,maps/wang/165,feat/maps-wang,通过,bld 273/20(具名34+无名239) fac 83/50(13种) edges 2161/200 reach 115/117
+166,王,wang,北京国际鲜花港,景区,maps/wang/166,feat/maps-wang,通过,bld 98/20(具名3+无名95) fac 50/50(10种) edges 4424/200 reach 52/53
+167,王,wang,金海湖,景区,maps/wang/167,feat/maps-wang,通过,bld 141/20(具名8+无名133) fac 186/50(16种) edges 100326/200 reach 193/194
+168,王,wang,石林峡,景区,maps/wang/168,feat/maps-wang,需补,bld 0/20(具名0+无名0) fac 50/50(16种) edges 5814/200 reach 50/50
+169,王,wang,周口店北京人遗址,景区,maps/wang/169,feat/maps-wang,通过,bld 302/20(具名17+无名285) fac 104/50(10种) edges 41459/200 reach 118/121
+170,王,wang,百花山,景区,maps/wang/170,feat/maps-wang,通过,bld 335/20(具名37+无名298) fac 472/50(12种) edges 731840/200 reach 509/509
+171,王,wang,龙庆峡,景区,maps/wang/171,feat/maps-wang,通过,bld 84/20(具名1+无名83) fac 101/50(10种) edges 25287/200 reach 102/102
+172,王,wang,汉石桥湿地,景区,maps/wang/172,feat/maps-wang,通过,bld 1083/20(具名5+无名1078) fac 162/50(13种) edges 21593/200 reach 164/167
+173,王,wang,通州运河公园,景区,maps/wang/173,feat/maps-wang,通过,bld 181/20(具名27+无名154) fac 179/50(15种) edges 31827/200 reach 205/206
+174,王,wang,东郊森林公园,景区,maps/wang/174,feat/maps-wang,通过,bld 353/20(具名41+无名312) fac 154/50(11种) edges 9969/200 reach 185/195
+175,王,wang,妫水公园,景区,maps/wang/175,feat/maps-wang,通过,bld 393/20(具名20+无名373) fac 102/50(13种) edges 15969/200 reach 121/122
+176,王,wang,中国人民大学,校园,maps/wang/176,feat/maps-wang,通过,bld 183/20(具名103+无名80) fac 76/50(11种) edges 1218/200 reach 178/179
+177,王,wang,北京理工大学,校园,maps/wang/177,feat/maps-wang,通过,bld 219/20(具名50+无名169) fac 50/50(20种) edges 1054/200 reach 88/100
+178,王,wang,北京邮电大学(西土城校区),校园,maps/wang/178,feat/maps-wang,通过,bld 168/20(具名88+无名80) fac 63/50(17种) edges 2394/200 reach 150/151
+179,王,wang,首都医科大学,校园,maps/wang/179,feat/maps-wang,通过,bld 612/20(具名41+无名571) fac 127/50(13种) edges 4727/200 reach 159/168
+180,王,wang,北京语言大学,校园,maps/wang/180,feat/maps-wang,通过,bld 149/20(具名59+无名90) fac 50/50(18种) edges 1102/200 reach 102/109
+181,王,wang,中国农业大学,校园,maps/wang/181,feat/maps-wang,通过,bld 270/20(具名36+无名234) fac 67/50(11种) edges 2924/200 reach 101/103
+182,王,wang,北京体育大学,校园,maps/wang/182,feat/maps-wang,通过,bld 121/20(具名32+无名89) fac 50/50(12种) edges 2180/200 reach 79/82
+183,王,wang,北京电影学院,校园,maps/wang/183,feat/maps-wang,通过,bld 632/20(具名186+无名446) fac 179/50(18种) edges 7005/200 reach 357/365
+184,王,wang,北方工业大学,校园,maps/wang/184,feat/maps-wang,通过,bld 89/20(具名64+无名25) fac 85/50(16种) edges 1923/200 reach 149/149
+185,王,wang,北京联合大学,校园,maps/wang/185,feat/maps-wang,通过,bld 6233/20(具名388+无名5845) fac 1801/50(18种) edges 30363/200 reach 2159/2189
+186,王,wang,北京石油化工学院,校园,maps/wang/186,feat/maps-wang,通过,bld 109/20(具名37+无名72) fac 107/50(13种) edges 874/200 reach 143/144
+187,王,wang,首都经济贸易大学,校园,maps/wang/187,feat/maps-wang,通过,bld 43/20(具名28+无名15) fac 50/50(17种) edges 486/200 reach 75/78
+188,王,wang,中国音乐学院,校园,maps/wang/188,feat/maps-wang,通过,bld 671/20(具名48+无名623) fac 153/50(16种) edges 6850/200 reach 189/201
+189,王,wang,国际关系学院,校园,maps/wang/189,feat/maps-wang,通过,bld 1286/20(具名184+无名1102) fac 396/50(18种) edges 26091/200 reach 570/580
+190,王,wang,中华女子学院,校园,maps/wang/190,feat/maps-wang,通过,bld 48/20(具名26+无名22) fac 50/50(18种) edges 362/200 reach 71/76
+191,王,wang,北京中医药大学,校园,maps/wang/191,feat/maps-wang,通过,bld 72/20(具名22+无名50) fac 50/50(18种) edges 3437/200 reach 65/72
+192,王,wang,中国石油大学(北京),校园,maps/wang/192,feat/maps-wang,通过,bld 48/20(具名23+无名25) fac 50/50(18种) edges 971/200 reach 70/73
+193,王,wang,北京协和医学院,校园,maps/wang/193,feat/maps-wang,通过,bld 257/20(具名30+无名227) fac 208/50(16种) edges 2170/200 reach 234/238
+194,王,wang,北京邮电大学(宏福校区),校园,maps/wang/194,feat/maps-wang,通过,bld 69/20(具名54+无名15) fac 60/50(10种) edges 4857/200 reach 109/114
+195,王,wang,北京师范大学(昌平校区),校园,maps/wang/195,feat/maps-wang,通过,bld 2298/20(具名357+无名1941) fac 592/50(17种) edges 43667/200 reach 936/949
+196,王,wang,北京科技大学(管庄校区),校园,maps/wang/196,feat/maps-wang,通过,bld 710/20(具名78+无名632) fac 334/50(13种) edges 5902/200 reach 409/412
+197,王,wang,首都医科大学(丰台校区),校园,maps/wang/197,feat/maps-wang,通过,bld 407/20(具名36+无名371) fac 64/50(10种) edges 3263/200 reach 87/100
+198,王,wang,中国农业大学(西校区),校园,maps/wang/198,feat/maps-wang,通过,bld 101/20(具名48+无名53) fac 50/50(19种) edges 752/200 reach 61/98
+199,王,wang,北京化工大学(昌平校区),校园,maps/wang/199,feat/maps-wang,通过,bld 72/20(具名30+无名42) fac 73/50(16种) edges 9674/200 reach 103/103
+200,王,wang,北京建筑大学(大兴校区),校园,maps/wang/200,feat/maps-wang,通过,bld 75/20(具名37+无名38) fac 50/50(18种) edges 1651/200 reach 82/87
+201,王,wang,北京工商大学(阜成路校区),校园,maps/wang/201,feat/maps-wang,通过,bld 59/20(具名20+无名39) fac 50/50(18种) edges 2334/200 reach 61/70
+202,王,wang,北京电子科技职业学院,校园,maps/wang/202,feat/maps-wang,通过,bld 2989/20(具名36+无名2953) fac 325/50(15种) edges 20878/200 reach 356/361
+203,王,wang,北京财贸职业学院,校园,maps/wang/203,feat/maps-wang,通过,bld 65/20(具名33+无名32) fac 50/50(15种) edges 2434/200 reach 80/83
+204,王,wang,北京经济管理职业学院,校园,maps/wang/204,feat/maps-wang,通过,bld 224/20(具名28+无名196) fac 50/50(10种) edges 1849/200 reach 65/78
+205,王,wang,北京戏曲艺术职业学院,校园,maps/wang/205,feat/maps-wang,通过,bld 1493/20(具名66+无名1427) fac 268/50(14种) edges 7114/200 reach 314/334
+206,王,wang,北京交通职业技术学院,校园,maps/wang/206,feat/maps-wang,通过,bld 260/20(具名28+无名232) fac 103/50(14种) edges 24576/200 reach 130/131
+207,王,wang,北京经贸职业学院,校园,maps/wang/207,feat/maps-wang,通过,bld 93/20(具名23+无名70) fac 50/50(19种) edges 1773/200 reach 66/73
+208,王,wang,北京培黎职业学院,校园,maps/wang/208,feat/maps-wang,通过,bld 76/20(具名29+无名47) fac 50/50(17种) edges 2122/200 reach 70/79
+209,王,wang,北京艺术传媒职业学院,校园,maps/wang/209,feat/maps-wang,通过,bld 1393/20(具名67+无名1326) fac 175/50(14种) edges 35440/200 reach 241/242
+210,王,wang,北京教育学院,校园,maps/wang/210,feat/maps-wang,通过,bld 67/20(具名50+无名17) fac 50/50(20种) edges 1004/200 reach 100/100

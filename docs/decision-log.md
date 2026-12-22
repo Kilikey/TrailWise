@@ -450,3 +450,23 @@
 - 重新抓取/重建这 4 张（`--force`，bbox 已人工/自动确定），重算 QA；最终 **70/70 通过/归档**（2 张已有底图归档 + 68 张通过），70 个地图目录，无重复 bbox。
 - `check_scenes.py` 新口径在当前 `data/` 7 模板仍 PASS；未改 `data/`；独立 70 张待集成人写 `merge_maps.py` 合并进新 `data/`。
 - 王 PR #1 仍未合并（等其按新口径重算）；石仍 2/70。闭的地图工作完成。
+
+## D33 全量合并 PR #1 / PR #2 与进度快照（12/22 晚）
+
+- 用户要求“把现在的进度全部合并起来”。
+- 通过 GitHub API 合并：
+  - PR #1 `feat/maps-wang` → `main`：merge sha `5e0a5c6`（70 张；王 141–210）。
+  - PR #2 `feat/maps-shi` → `main`（原 Draft，先标记 ready）：merge sha `1c19621`（石当前 37 张；071–107 中已交）。
+  - 合并后 `main = 1c19621`；两个 PR 均已 closed/merged，0 个 open PR。
+- 合并后主线上：**177 / 210 张独立地图**（`maps/bi` 70、`maps/wang` 70、`maps/shi` 37）。
+- 集成人对 `wang` / `shi` 统一执行 `tools/recompute_map_qa.py`（新建筑口径）：
+  - bi：70/70 通过/归档；
+  - wang：69/70（3 归档 + 66 通过），仅 168 石林峡需补（无名建筑也为 0）；
+  - shi：30/37（2 归档 + 28 通过），7 张需补，33 张 TODO；
+  - 总计：**169 通过/归档、8 需补、33 TODO**。
+- 合并后检查发现 **4 组重复 bbox**（177 个目录、173 个不同 bbox），待责任人修/换点：
+  - bi 45 北京建筑大学 ↔ wang 200 北京建筑大学(大兴校区)
+  - bi 62 北方工业大学(石景山校区) ↔ wang 184 北方工业大学
+  - shi 100 灵山 ↔ shi 101 雾灵山
+  - shi 107 北京师范大学 ↔ wang 195 北京师范大学(昌平校区)
+- 进度表：`work/progress_1222.md`；全局 `work/scene_work_210.csv` 已同步状态。`data/` 仍为 7 模板，未 merge_maps；下一步：补石 33 张 + 8 张需补 + 4 组重复，再 `merge_maps.py` 合成新 data。
