@@ -1,0 +1,36 @@
+{
+  "id": 200,
+  "name": "北京建筑大学(大兴校区)",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.741289,
+    116.274133,
+    39.753005,
+    116.286222
+  ],
+  "start": [
+    39.747147,
+    116.280178
+  ],
+  "view": [
+    39.741289,
+    116.274133,
+    39.753005,
+    116.286222
+  ],
+  "startNode": 228,
+  "heat": 7803,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 37,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 1651,
+    "startScc": true,
+    "reachablePois": 82,
+    "totalPois": 87
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 145,
+  "name": "月坛公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.912105,
+    116.342889,
+    39.918299,
+    116.348889
+  ],
+  "start": [
+    39.915202,
+    116.345889
+  ],
+  "view": [
+    39.912105,
+    116.342889,
+    39.918299,
+    116.348889
+  ],
+  "startNode": 97,
+  "heat": 10903,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 6,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 216,
+    "startScc": true,
+    "reachablePois": 54,
+    "totalPois": 56
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 187,
+  "name": "首都经济贸易大学",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.836793,
+    116.305511,
+    39.84438,
+    116.31544
+  ],
+  "start": [
+    39.840587,
+    116.310476
+  ],
+  "view": [
+    39.836793,
+    116.305511,
+    39.84438,
+    116.31544
+  ],
+  "startNode": 132,
+  "heat": 24228,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 28,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 486,
+    "startScc": true,
+    "reachablePois": 75,
+    "totalPois": 78
+  }
+}

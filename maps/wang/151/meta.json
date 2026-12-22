@@ -1,0 +1,36 @@
+{
+  "id": 151,
+  "name": "红领巾公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.920481,
+    116.482779,
+    39.930122,
+    116.491361
+  ],
+  "start": [
+    39.925302,
+    116.48707
+  ],
+  "view": [
+    39.920481,
+    116.482779,
+    39.930122,
+    116.491361
+  ],
+  "startNode": 186,
+  "heat": 21033,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 2,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 716,
+    "startScc": true,
+    "reachablePois": 52,
+    "totalPois": 52
+  }
+}

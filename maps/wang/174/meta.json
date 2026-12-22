@@ -1,0 +1,36 @@
+{
+  "id": 174,
+  "name": "东郊森林公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.960124,
+    116.649229,
+    39.986488,
+    116.672904
+  ],
+  "start": [
+    39.973306,
+    116.661066
+  ],
+  "view": [
+    39.960124,
+    116.649229,
+    39.986488,
+    116.672904
+  ],
+  "startNode": 294,
+  "heat": 31257,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 0,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 907,
+    "startScc": true,
+    "reachablePois": 38,
+    "totalPois": 50
+  }
+}

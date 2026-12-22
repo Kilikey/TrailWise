@@ -1,0 +1,36 @@
+{
+  "id": 180,
+  "name": "北京语言大学",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.990339,
+    116.335501,
+    39.996698,
+    116.348041
+  ],
+  "start": [
+    39.993519,
+    116.341771
+  ],
+  "view": [
+    39.990339,
+    116.335501,
+    39.996698,
+    116.348041
+  ],
+  "startNode": 49,
+  "heat": 11481,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 59,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 1102,
+    "startScc": true,
+    "reachablePois": 102,
+    "totalPois": 109
+  }
+}

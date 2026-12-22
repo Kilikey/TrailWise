@@ -1,0 +1,36 @@
+{
+  "id": 181,
+  "name": "中国农业大学",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    40.005357,
+    116.346521,
+    40.012231,
+    116.353852
+  ],
+  "start": [
+    40.008794,
+    116.350187
+  ],
+  "view": [
+    40.005357,
+    116.346521,
+    40.012231,
+    116.353852
+  ],
+  "startNode": 434,
+  "heat": 25619,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 9,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 1004,
+    "startScc": true,
+    "reachablePois": 57,
+    "totalPois": 59
+  }
+}

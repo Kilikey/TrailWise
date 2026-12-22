@@ -1,0 +1,36 @@
+{
+  "id": 172,
+  "name": "汉石桥湿地",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    40.110249,
+    116.784521,
+    40.140354,
+    116.815555
+  ],
+  "start": [
+    40.125302,
+    116.800038
+  ],
+  "view": [
+    40.110249,
+    116.784521,
+    40.140354,
+    116.815555
+  ],
+  "startNode": 80,
+  "heat": 19573,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 0,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 720,
+    "startScc": true,
+    "reachablePois": 50,
+    "totalPois": 50
+  }
+}

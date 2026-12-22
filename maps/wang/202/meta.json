@@ -1,0 +1,36 @@
+{
+  "id": 202,
+  "name": "北京电子科技职业学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.764616,
+    116.494905,
+    39.774622,
+    116.510525
+  ],
+  "start": [
+    39.769619,
+    116.502715
+  ],
+  "view": [
+    39.764616,
+    116.494905,
+    39.774622,
+    116.510525
+  ],
+  "startNode": 130,
+  "heat": 30875,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 2,
+    "facilities": 50,
+    "facilityTypes": 20,
+    "edges": 1383,
+    "startScc": true,
+    "reachablePois": 43,
+    "totalPois": 52
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 179,
+  "name": "首都医科大学",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.858621,
+    116.34215,
+    39.867942,
+    116.349708
+  ],
+  "start": [
+    39.863282,
+    116.345929
+  ],
+  "view": [
+    39.858621,
+    116.34215,
+    39.867942,
+    116.349708
+  ],
+  "startNode": 235,
+  "heat": 4961,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 7,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 1014,
+    "startScc": true,
+    "reachablePois": 54,
+    "totalPois": 57
+  }
+}

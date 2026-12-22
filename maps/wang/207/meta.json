@@ -1,0 +1,36 @@
+{
+  "id": 207,
+  "name": "北京经贸职业学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.717494,
+    116.154236,
+    39.723494,
+    116.16172
+  ],
+  "start": [
+    39.720494,
+    116.157978
+  ],
+  "view": [
+    39.717494,
+    116.154236,
+    39.723494,
+    116.16172
+  ],
+  "startNode": 175,
+  "heat": 29109,
+  "rating": 4.0,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 10,
+    "facilities": 50,
+    "facilityTypes": 19,
+    "edges": 599,
+    "startScc": true,
+    "reachablePois": 50,
+    "totalPois": 60
+  }
+}

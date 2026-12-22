@@ -1,0 +1,36 @@
+{
+  "id": 158,
+  "name": "黄花城水长城",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    40.406268,
+    116.280479,
+    40.41681,
+    116.310241
+  ],
+  "start": [
+    40.411539,
+    116.29536
+  ],
+  "view": [
+    40.406268,
+    116.280479,
+    40.41681,
+    116.310241
+  ],
+  "startNode": 872,
+  "heat": 31488,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 0,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 5521,
+    "startScc": true,
+    "reachablePois": 50,
+    "totalPois": 50
+  }
+}

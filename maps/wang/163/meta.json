@@ -1,0 +1,36 @@
+{
+  "id": 163,
+  "name": "南锣鼓巷",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.930717,
+    116.393929,
+    39.940807,
+    116.399929
+  ],
+  "start": [
+    39.935762,
+    116.396929
+  ],
+  "view": [
+    39.930717,
+    116.393929,
+    39.940807,
+    116.399929
+  ],
+  "startNode": 8,
+  "heat": 11669,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 2,
+    "facilities": 85,
+    "facilityTypes": 10,
+    "edges": 524,
+    "startScc": true,
+    "reachablePois": 87,
+    "totalPois": 87
+  }
+}

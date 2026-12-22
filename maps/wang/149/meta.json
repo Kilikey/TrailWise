@@ -1,0 +1,36 @@
+{
+  "id": 149,
+  "name": "万寿公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.875194,
+    116.35891,
+    39.881194,
+    116.365896
+  ],
+  "start": [
+    39.878194,
+    116.362403
+  ],
+  "view": [
+    39.875194,
+    116.35891,
+    39.881194,
+    116.365896
+  ],
+  "startNode": 189,
+  "heat": 15896,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 33,
+    "facilities": 50,
+    "facilityTypes": 20,
+    "edges": 539,
+    "startScc": true,
+    "reachablePois": 83,
+    "totalPois": 83
+  }
+}

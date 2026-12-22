@@ -1,0 +1,36 @@
+{
+  "id": 192,
+  "name": "中国石油大学(北京)",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    40.210838,
+    116.237041,
+    40.221262,
+    116.252551
+  ],
+  "start": [
+    40.21605,
+    116.244796
+  ],
+  "view": [
+    40.210838,
+    116.237041,
+    40.221262,
+    116.252551
+  ],
+  "startNode": 68,
+  "heat": 26990,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 23,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 971,
+    "startScc": true,
+    "reachablePois": 70,
+    "totalPois": 73
+  }
+}

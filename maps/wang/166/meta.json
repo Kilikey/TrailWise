@@ -1,0 +1,36 @@
+{
+  "id": 166,
+  "name": "北京国际鲜花港",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    40.17362,
+    116.78259,
+    40.18805,
+    116.798309
+  ],
+  "start": [
+    40.180835,
+    116.79045
+  ],
+  "view": [
+    40.17362,
+    116.78259,
+    40.18805,
+    116.798309
+  ],
+  "startNode": 117,
+  "heat": 18305,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 1,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 348,
+    "startScc": true,
+    "reachablePois": 51,
+    "totalPois": 51
+  }
+}
