@@ -1,38 +1,38 @@
 {
   "id": 179,
-  "name": "首都医科大学",
+  "name": "首都医科大学(燕京医学院)",
   "type": "校园",
   "owner": "wang",
   "bbox": [
-    39.848182,
-    116.333685,
-    39.878381,
-    116.358173
+    40.1205,
+    116.6545,
+    40.1325,
+    116.667
   ],
   "start": [
-    39.863281,
-    116.345929
+    40.1265,
+    116.66075
   ],
   "view": [
-    39.848182,
-    116.333685,
-    39.878381,
-    116.358173
+    40.1205,
+    116.6545,
+    40.1325,
+    116.667
   ],
-  "startNode": 1068,
+  "startNode": 513,
   "heat": 4961,
   "rating": 4.7,
   "source": "OpenStreetMap/Overpass",
   "fetchedAt": "2026-12-22",
   "qa": {
-    "buildings": 612,
-    "buildings_named": 41,
-    "buildingAreas": 571,
-    "facilities": 127,
-    "facilityTypes": 13,
-    "edges": 4727,
+    "buildings": 190,
+    "buildings_named": 84,
+    "buildingAreas": 106,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 1399,
     "startScc": true,
-    "reachablePois": 159,
-    "totalPois": 168
+    "reachablePois": 131,
+    "totalPois": 134
   }
 }

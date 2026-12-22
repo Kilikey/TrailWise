@@ -4,35 +4,35 @@
   "type": "校园",
   "owner": "wang",
   "bbox": [
-    39.713585,
-    116.154017,
-    39.720677,
-    116.167823
+    39.9185,
+    116.3015,
+    39.9305,
+    116.3195
   ],
   "start": [
-    39.717131,
-    116.16092
+    39.9245,
+    116.3105
   ],
   "view": [
-    39.713585,
-    116.154017,
-    39.720677,
-    116.167823
+    39.9185,
+    116.3015,
+    39.9305,
+    116.3195
   ],
-  "startNode": 384,
+  "startNode": 115,
   "heat": 5493,
   "rating": 4.1,
   "source": "OpenStreetMap/Overpass",
   "fetchedAt": "2026-12-22",
   "qa": {
-    "buildings": 59,
-    "buildings_named": 20,
-    "buildingAreas": 39,
-    "facilities": 50,
-    "facilityTypes": 18,
-    "edges": 2334,
+    "buildings": 279,
+    "buildings_named": 46,
+    "buildingAreas": 233,
+    "facilities": 71,
+    "facilityTypes": 13,
+    "edges": 1645,
     "startScc": true,
-    "reachablePois": 61,
-    "totalPois": 70
+    "reachablePois": 91,
+    "totalPois": 117
   }
 }

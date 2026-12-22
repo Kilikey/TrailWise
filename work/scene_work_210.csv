@@ -177,7 +177,7 @@
 176,王,wang,中国人民大学,校园,maps/wang/176,feat/maps-wang,通过,bld 183/20(具名103+无名80) fac 76/50(11种) edges 1218/200 reach 178/179
 177,王,wang,北京理工大学,校园,maps/wang/177,feat/maps-wang,通过,bld 219/20(具名50+无名169) fac 50/50(20种) edges 1054/200 reach 88/100
 178,王,wang,北京邮电大学(西土城校区),校园,maps/wang/178,feat/maps-wang,通过,bld 168/20(具名88+无名80) fac 63/50(17种) edges 2394/200 reach 150/151
-179,王,wang,首都医科大学,校园,maps/wang/179,feat/maps-wang,通过,bld 612/20(具名41+无名571) fac 127/50(13种) edges 4727/200 reach 159/168
+179,王,wang,首都医科大学(燕京医学院),校园,maps/wang/179,feat/maps-wang,通过,bld 190/20(具名84+无名106) fac 50/50(17种) edges 1399/200 reach 131/134
 180,王,wang,北京语言大学,校园,maps/wang/180,feat/maps-wang,通过,bld 149/20(具名59+无名90) fac 50/50(18种) edges 1102/200 reach 102/109
 181,王,wang,中国农业大学,校园,maps/wang/181,feat/maps-wang,通过,bld 270/20(具名36+无名234) fac 67/50(11种) edges 2924/200 reach 101/103
 182,王,wang,北京体育大学,校园,maps/wang/182,feat/maps-wang,通过,bld 121/20(具名32+无名89) fac 50/50(12种) edges 2180/200 reach 79/82
@@ -189,7 +189,7 @@
 188,王,wang,中国音乐学院,校园,maps/wang/188,feat/maps-wang,通过,bld 671/20(具名48+无名623) fac 153/50(16种) edges 6850/200 reach 189/201
 189,王,wang,国际关系学院,校园,maps/wang/189,feat/maps-wang,通过,bld 1286/20(具名184+无名1102) fac 396/50(18种) edges 26091/200 reach 570/580
 190,王,wang,中华女子学院,校园,maps/wang/190,feat/maps-wang,通过,bld 48/20(具名26+无名22) fac 50/50(18种) edges 362/200 reach 71/76
-191,王,wang,北京中医药大学,校园,maps/wang/191,feat/maps-wang,通过,bld 72/20(具名22+无名50) fac 50/50(18种) edges 3437/200 reach 65/72
+191,王,wang,北京中医药大学(东校区),校园,maps/wang/191,feat/maps-wang,通过,bld 142/20(具名22+无名120) fac 50/50(18种) edges 1492/200 reach 71/72
 192,王,wang,中国石油大学(北京),校园,maps/wang/192,feat/maps-wang,通过,bld 48/20(具名23+无名25) fac 50/50(18种) edges 971/200 reach 70/73
 193,王,wang,北京协和医学院,校园,maps/wang/193,feat/maps-wang,通过,bld 257/20(具名30+无名227) fac 208/50(16种) edges 2170/200 reach 234/238
 194,王,wang,北京邮电大学(宏福校区),校园,maps/wang/194,feat/maps-wang,通过,bld 69/20(具名54+无名15) fac 60/50(10种) edges 4857/200 reach 109/114
@@ -199,7 +199,7 @@
 198,王,wang,中国农业大学(西校区),校园,maps/wang/198,feat/maps-wang,通过,bld 101/20(具名48+无名53) fac 50/50(19种) edges 752/200 reach 61/98
 199,王,wang,北京化工大学(昌平校区),校园,maps/wang/199,feat/maps-wang,通过,bld 72/20(具名30+无名42) fac 73/50(16种) edges 9674/200 reach 103/103
 200,王,wang,北京建筑大学(西城校区),校园,maps/wang/200,feat/maps-wang,通过,bld 80/20(具名14+无名66) fac 50/50(18种) edges 770/200 reach 50/64
-201,王,wang,北京工商大学(阜成路校区),校园,maps/wang/201,feat/maps-wang,通过,bld 59/20(具名20+无名39) fac 50/50(18种) edges 2334/200 reach 61/70
+201,王,wang,北京工商大学(阜成路校区),校园,maps/wang/201,feat/maps-wang,通过,bld 279/20(具名46+无名233) fac 71/50(13种) edges 1645/200 reach 91/117
 202,王,wang,北京电子科技职业学院,校园,maps/wang/202,feat/maps-wang,通过,bld 2989/20(具名36+无名2953) fac 325/50(15种) edges 20878/200 reach 356/361
 203,王,wang,北京财贸职业学院,校园,maps/wang/203,feat/maps-wang,通过,bld 65/20(具名33+无名32) fac 50/50(15种) edges 2434/200 reach 80/83
 204,王,wang,北京经济管理职业学院,校园,maps/wang/204,feat/maps-wang,通过,bld 224/20(具名28+无名196) fac 50/50(10种) edges 1849/200 reach 65/78
