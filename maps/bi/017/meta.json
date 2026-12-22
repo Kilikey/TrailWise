@@ -1,0 +1,38 @@
+{
+  "id": 17,
+  "name": "八达岭国家森林公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    40.326,
+    115.993,
+    40.366,
+    116.033
+  ],
+  "start": [
+    40.346,
+    116.013
+  ],
+  "view": [
+    40.326,
+    115.993,
+    40.366,
+    116.033
+  ],
+  "startNode": 2446,
+  "heat": 11795,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 262,
+    "buildings_named": 84,
+    "buildingAreas": 178,
+    "facilities": 141,
+    "facilityTypes": 13,
+    "edges": 20205,
+    "startScc": true,
+    "reachablePois": 223,
+    "totalPois": 225
+  }
+}
