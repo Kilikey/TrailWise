@@ -163,12 +163,27 @@ static void testData() {
     CHECK(parkIdx >= 0);
     if (campusIdx < 0 || parkIdx < 0) return;
 
-    // 每个场景的硬下限（210 个全部检查）
+    // 每个场景的硬下限（210 个全部检查；建筑=具名 POI + kind=4 无名建筑，见 D30）
     int badScenes = 0;
     for (int i = 0; i < svc.sceneCount(); ++i) {
         const SceneData& s = svc.scene(i);
-        if (s.graph.edgeCount() < 200 || s.areas.size() < 50 ||
-            s.meta.startNode < 0 || s.meta.startNode >= s.graph.nodeCount())
+        int named = 0, fac = 0, unnamed = 0;
+        bool seenCat[256] = {};
+        int kinds = 0;
+        for (const Poi& p : s.pois) {
+            if (p.footprint.empty()) {
+                ++fac;
+                if (p.cat >= 0 && p.cat < 256 && !seenCat[p.cat]) {
+                    seenCat[p.cat] = true;
+                    ++kinds;
+                }
+            } else {
+                ++named;
+            }
+        }
+        for (const Area& a : s.areas) if (a.kind == 4) ++unnamed;
+        if (s.graph.edgeCount() < 200 || named + unnamed < 20 || fac < 50 ||
+            kinds < 10 || s.meta.startNode < 0 || s.meta.startNode >= s.graph.nodeCount())
             ++badScenes;
     }
     CHECK(badScenes == 0);

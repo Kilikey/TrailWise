@@ -1,9 +1,9 @@
 exp,algorithm,dataset,n,seed,ms,mem_mb,correct,note
-E6,步行(单层),颐和园,2885,0,0.049,0.0,1,edges=5898;targets=25;transitions=5898;ok=25/25;mean_time_sec=2606.878273;mean_transfer_sec=0.000000
-E6,自行车(单层),颐和园,2885,0,0.004,0.0,1,edges=5898;targets=25;transitions=1899;ok=1/25;mean_time_sec=527.289531;mean_transfer_sec=0.000000
-E6,电瓶车(单层),颐和园,2885,0,0.005,0.0,1,edges=5898;targets=25;transitions=1899;ok=1/25;mean_time_sec=389.735740;mean_transfer_sec=0.000000
-E6,混合(三层),颐和园,8655,0,0.147,0.0,1,edges=5898;targets=25;transitions=15482;ok=25/25;mean_time_sec=2335.883328;mean_transfer_sec=62.000000;walk_sec_per_route=2110.034967;bike_sec_per_route=163.848361;shuttle_sec_per_route=0.000000;routes_with_bike=25/25;routes_with_shuttle=0/25
-E6,步行(单层),圆明园,6294,0,0.406,0.0,1,edges=13051;targets=25;transitions=13051;ok=25/25;mean_time_sec=4899.064461;mean_transfer_sec=0.000000
-E6,自行车(单层),圆明园,6294,0,0.010,0.0,0,edges=13051;targets=25;transitions=4542;ok=0/25;mean_time_sec=0.000000;mean_transfer_sec=0.000000
-E6,电瓶车(单层),圆明园,6294,0,0.009,0.0,0,edges=13051;targets=25;transitions=4542;ok=0/25;mean_time_sec=0.000000;mean_transfer_sec=0.000000
-E6,混合(三层),圆明园,18882,0,0.936,0.0,1,edges=13051;targets=25;transitions=34771;ok=25/25;mean_time_sec=2625.847016;mean_transfer_sec=168.800000;walk_sec_per_route=1461.464865;bike_sec_per_route=876.419520;shuttle_sec_per_route=119.162630;routes_with_bike=25/25;routes_with_shuttle=5/25
+E6,步行(单层),颐和园,2885,0,0.052,0.0,1,edges=5898;targets=25;transitions=5898;ok=25/25;mean_time_sec=2574.879459;mean_transfer_sec=0.000000
+E6,自行车(单层),颐和园,2885,0,0.006,0.0,1,edges=5898;targets=25;transitions=1899;ok=1/25;mean_time_sec=529.436382;mean_transfer_sec=0.000000
+E6,电瓶车(单层),颐和园,2885,0,0.007,0.0,1,edges=5898;targets=25;transitions=1899;ok=1/25;mean_time_sec=391.322543;mean_transfer_sec=0.000000
+E6,混合(三层),颐和园,8655,0,0.163,0.0,1,edges=5898;targets=25;transitions=15482;ok=25/25;mean_time_sec=2313.617525;mean_transfer_sec=62.000000;walk_sec_per_route=2088.598463;bike_sec_per_route=163.019062;shuttle_sec_per_route=0.000000;routes_with_bike=25/25;routes_with_shuttle=0/25
+E6,步行(单层),圆明园,6294,0,0.542,0.0,1,edges=13051;targets=25;transitions=13051;ok=25/25;mean_time_sec=4855.251464;mean_transfer_sec=0.000000
+E6,自行车(单层),圆明园,6294,0,0.008,0.0,0,edges=13051;targets=25;transitions=4542;ok=0/25;mean_time_sec=0.000000;mean_transfer_sec=0.000000
+E6,电瓶车(单层),圆明园,6294,0,0.008,0.0,0,edges=13051;targets=25;transitions=4542;ok=0/25;mean_time_sec=0.000000;mean_transfer_sec=0.000000
+E6,混合(三层),圆明园,18882,0,1.753,0.0,1,edges=13051;targets=25;transitions=34771;ok=25/25;mean_time_sec=2621.122636;mean_transfer_sec=168.800000;walk_sec_per_route=1461.091617;bike_sec_per_route=872.438419;shuttle_sec_per_route=118.792601;routes_with_bike=25/25;routes_with_shuttle=5/25

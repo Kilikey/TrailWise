@@ -1,0 +1,38 @@
+{
+  "id": 119,
+  "name": "外交学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.922186,
+    116.336507,
+    39.928257,
+    116.342507
+  ],
+  "start": [
+    39.925221,
+    116.339507
+  ],
+  "view": [
+    39.922186,
+    116.336507,
+    39.928257,
+    116.342507
+  ],
+  "startNode": 124,
+  "heat": 10202,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 101,
+    "buildings_named": 1,
+    "buildingAreas": 100,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 293,
+    "startScc": true,
+    "reachablePois": 45,
+    "totalPois": 51
+  }
+}

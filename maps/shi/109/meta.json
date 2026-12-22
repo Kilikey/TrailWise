@@ -1,0 +1,38 @@
+{
+  "id": 109,
+  "name": "首都师范大学",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.925409,
+    116.293837,
+    39.932348,
+    116.305225
+  ],
+  "start": [
+    39.928879,
+    116.299531
+  ],
+  "view": [
+    39.925409,
+    116.293837,
+    39.932348,
+    116.305225
+  ],
+  "startNode": 223,
+  "heat": 19698,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 89,
+    "buildings_named": 38,
+    "buildingAreas": 51,
+    "facilities": 50,
+    "facilityTypes": 19,
+    "edges": 583,
+    "startScc": true,
+    "reachablePois": 79,
+    "totalPois": 88
+  }
+}

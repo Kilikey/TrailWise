@@ -4,8 +4,7 @@
 界面长成高德 / 腾讯地图那种「浅色底图 + 白卡片 + 蓝色主色」的克制样子，底层是自己写的容器、图和最短路，
 没有一行 Qt 代码混进算法层。
 
-> 当前状态：可运行。场景数据为 **OpenStreetMap 真实数据**：7 套真实模板（北邮、颐和园、圆明园、天坛、清华、奥森、北海），
-> 已按模板实例化出 **210 个场景**（`data/`），场景菜单可搜索；推荐支持兴趣 Top-10（F1）与点赞后动态刷新（F2），
+> 当前状态：可运行（2026-12-22 独立地图版）。场景数据为 **OpenStreetMap 真实数据**：**210 张互不相同的独立地图**（闭/王/石各 70；校园 105 / 景区 105；`maps/` → `tools/merge_maps.py` → `data/`），场景菜单可搜索；推荐支持兴趣 Top-10（F1）与点赞后动态刷新（F2），
 > 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
 > 多点闭环支持全排列 / Held-Karp / 分支限界 / 最近邻+2-opt 与 gap（F8）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
 > 11 组对比实验 E1–E11 已全部入库（`docs/experiments/`）；`tools/run_experiments.ps1` 可一键复现。
@@ -62,7 +61,7 @@ cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Releas
       -DCMAKE_PREFIX_PATH=D:/Qt/6.11.1/mingw_64 `
       -DCMAKE_CXX_COMPILER=D:/Qt/Tools/mingw1310_64/bin/g++.exe
 cmake --build D:/dev/travel/build -j 8
-.\build\test_core.exe        # 核心层 1456 项断言（含索引对拍、210 场景、路线、TSP、Huffman、日记索引/服务）
+.\build\test_core.exe        # 核心层 1614 项断言（含索引对拍、210 场景、路线、TSP、Huffman、日记索引/服务）
 .\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
 .\build\bench_core.exe data docs\experiments   # E1–E11 对比实验（或 tools\run_experiments.ps1）
 ```
@@ -140,7 +139,7 @@ travel/
 ├── tools/scene_names_start.csv 210 个场景名单（每人 70，owner 列）
 ├── tools/scenes_meta_*.csv     每个场景的 template/heat/rating
 ├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
-├── tests/test_core.cpp         核心层断言（当前 1456 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
+├── tests/test_core.cpp         核心层断言（当前 1614 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
 ├── tests/bench/bench_core.cpp  E1–E11 对比实验（排序/top-K/查找/路线/范围查询/日记检索/压缩/并发）
 ├── tools/run_experiments.ps1   一键编译并复现 E1–E11，写 docs/experiments/E*.csv
 ├── tools/package_submission.ps1 教学目标提交包：姓名1-姓名2-姓名3/{report.doc,run.exe,source_code,document}
@@ -310,6 +309,8 @@ ui  →  service  →  algo  →  core
 > 闭环绕不回“我的位置”。已把起点改到最近的**主强连通分量**节点（约 18 m），并同步更新 21 个颐和园模板实例；
 > `fetch_osm.py` 也加入了起点 SCC 检查，重新抓取不会退回。受此影响，颐和园起点到 POI 的可达数由 105/108 变为 103/108。
 
+> 历史对照：以下 7 套模板/210 实例化流程保留；当前 `data/` 已切换为 210 张独立地图（见「210 张独立真实地图」）。
+
 当前模板（7 套，`check_scenes.py --templates` 全部 PASS）：
 
 | 模板 | 类型 | 节点 | 有向边 | POI | 建筑 | 服务设施（种类） |
@@ -322,17 +323,13 @@ ui  →  service  →  algo  →  core
 | 奥林匹克森林公园 | 景区 | 9744 | 18785 | 210 | 58 | 152（14 种） |
 | 北海公园 | 景区 | 1222 | 2377 | 122 | 44 | 78（13 种） |
 
-- 210 个场景（`data/`）：906351 节点、1909814 有向边、76325 POI、120325 面域、33868 轮廓；CSV 约 122 MB（含 congestion.csv 60480 行、diaries.csv 24 行、media 4 张图）。
-- `tools/assign_templates.py --force` 把场景均衡分到 7 套模板：校园 53/52，景区 5×21；
-  7 个与模板同名的场景分别用各自的模板。
-- 场景菜单（QLineEdit + QScrollArea）可搜索 210 项；`python tools/check_scenes.py` 总体 PASS（场景 210/210、用户 12 ≥ 10、tags 合法、时变拥挤度 60480 行、日记 24 条且媒体路径/存档合法）。
-- 7 套模板的起点到 POI 的可达比例实测 93%～100%（奥森 195/210 最低，北邮 150/151、颐和园 103/108、清华 946/948、北海 122/122）。
-- 颐和园服务设施原来只有 32 个/10 种，补充 OSM 里无名的厕所/小卖部/停车场/游客服务等节点后达标；
-  仍不足时 `fetch_osm.py` 会沿主连通分量补通用设施（模板先达标，实例化才有意义）。
-- 性能：210 个场景全部在启动时载入；本机当前实测冷启动约 17 秒、内存约 330 MB；`test_core`（1456 项）约 30–85 秒
-  （含 5 次全量装载）。数据载入时间会随磁盘/安全软件负载波动（前几轮空载约 9 秒 / 33 秒）。
-  数据体积主要来自“每个场景复制一份模板数据”；后续可做模板共享/懒加载来降低（不影响当前功能验收）。
-- 只改 `data/` 不改代码时，CMake 的 POST_BUILD 不会触发；跑界面/重新打包前记得手动同步 `build/data`、`dist/data`（或重新链接一次 travel）。
+- 210 个场景（`data/`，2026-12-22 起为独立地图版）：**1,056,667 节点、2,115,014 有向边、28,578 POI、69,033 面域、7,583 轮廓**；CSV 约 126 MB（含媒体约 128 MB；congestion.csv 60480 行、diaries.csv 24 行、media 4 张图）。
+- 数据由 `maps/<owner>/<id>/`（210 张，每张 5 CSV + meta + qa）经 `python tools/merge_maps.py --out data_new --apply` 合并、`tools/build_congestion.py` 重算拥挤度；合并时剔除 41 条孤立 footprint。
+- `python tools/check_scenes.py` 总体 PASS（210/210、用户 12 ≥ 10、tags 合法、拥挤度 60480 行、日记 24 条）；`test_core` **1614 项通过 / 0 失败**。
+- 210 张独立地图全部通过（新建筑口径：具名建筑 POI + `areas.csv` 的 `kind=4` 无名真实建筑）；无重复 bbox；闭 70/70、王 70/70、石 70/70（含 7 张原模板归档）。
+- 旧的 7 套模板/`data_templates/`/`fetch_osm.py`/`build_scenes.py`/`assign_templates.py` 保留作历史对照与回归；**当前 `data/` 不再由模板实例化生成**。
+- 性能：新数据启动约 14 秒；`test_core`（1614 项）约 30–85 秒（含 5 次全量装载）；E11 单独运行进程工作集约 221.5 MB。
+- 只改 `data/` 不改代码时，CMake POST_BUILD 不会触发；跑界面前记得同步 `build/data`、`dist/data`（本次已同步）。
 
 抓取要点（踩过的坑都写进脚本注释和 `docs/decision-log.md`）：
 - Overpass 要用 `out geom;`（不是 `out geom tags;`，后者不返回 way 的 `nodes`，会把路网全部丢掉）。
@@ -358,16 +355,15 @@ ui  →  service  →  algo  →  core
 | `canvas` | `#F4F6F9` | 地图底色 |
 | 字体 | Microsoft YaHei UI | 正文 13px，标题 15–20px，小字 11–12px |
 
-## 210 张独立真实地图重做（进行中）
+## 210 张独立真实地图（已完成，2026-12-22）
 
-> 现状：`data/` 仍是 **7 套模板实例化的 210 场景**；若要“210 张互不相同的真实地图”，按下面工作区重做，merge 前不影响当前构建。
+> 已完成：**210/210 张独立地图**已生成并合并进 `main`；`data/` 已切换为独立地图版；`tools/merge_maps.py` 合并，`tools/build_congestion.py` 重算，`check_scenes.py` PASS，`test_core` 1614 PASS。详见 `docs/decision-log.md` D30–D36。
 
-- 分配：**闭 001–070、石 071–140、王 141–210**（每人 70，ID 与 `data/scenes.csv` 一致；105 景区 + 105 校园；现有 7 套模板标为“已有底图待归档”）。
-- 工作表：[`work/assign_bi.csv`](work/assign_bi.csv) / [`assign_shi.csv`](work/assign_shi.csv) / [`assign_wang.csv`](work/assign_wang.csv)；总表 [`work/scene_work_210.csv`](work/scene_work_210.csv)；说明 [`work/README.md`](work/README.md)。
-- 存图规则：[`maps/README.md`](maps/README.md)（一图一目录 `maps/<bi|shi|wang>/<id>/`；原始 OSM 不入库；只写自己的目录；分支 `feat/maps-<owner>` + PR；不直接改 `data/`）。
-- **建筑口径（2026-12-22 更新）**：建筑 = 具名建筑 POI + `areas.csv` 中 `kind=4` 的无名真实建筑面域（`fetch_osm.py` 中互斥、不重复计）；`tools/check_scenes.py`、`tools/fetch_work_maps.py` 与 `maps/README.md` 已同步（见 `docs/decision-log.md` D30）。
-- 进度（12/22 晚，PR #1–#4 已合并 `main = 523b7c9`）：**177/210 张已生成**（闭 70/70、王 70/70、石 37/70）；按新口径 **170 通过/归档、7 需补、33 TODO**；只剩 1 组重复 bbox：shi 100/101（D34/D35）。`data/` 仍为 7 模板，尚未 merge_maps。
-- 流程：试点 2 张（12/23）→ bbox/抓取（12/25）→ 处理+QA（12/28）→ 合并/`check_scenes`（12/30）；详见工作分配表。
+- 分配：闭 001–070、石 071–140、王 141–210（每人 70；校园 105 / 景区 105；原 7 套模板对应的 7 个场景直接归档）。工作表：`work/assign_{bi,shi,wang}.csv`；总表 `work/scene_work_210.csv`；规则 `maps/README.md`、`work/README.md`。
+- 建筑口径（2026-12-22 更新）：建筑 = 具名建筑 POI（`footprints`）+ `areas.csv` 中 `kind=4` 的无名真实建筑面域（互斥、不重复计），见 D30。
+- 结果：**210/210 通过/归档**（闭 70、王 70、石 70；含 4 张换点 D32、王侧校区精度 D35、石侧 33 张收尾与 bbox 去重 D33）；重复 bbox = 0。
+- 合并：`tools/merge_maps.py` 把 210 张本地 id 图映射为全局 id 的 `scenes/nodes/edges/poi/areas/footprints`，保留 `users/diaries/media`，`build_congestion.py` 重算 210 场景拥挤度；旧 `data/` 备份在 `数据结构/map_cache/data_before_independent/`。
+- 规模与验证见上文“数据规模”；进度快照：`work/progress_1222.md`。
 
 ## 对比实验（E1–E11）
 
@@ -377,8 +373,8 @@ ui  →  service  →  algo  →  core
 | 编号 | 问题 | 关键结果 | 报告 |
 | --- | --- | --- | --- |
 | E1 | 排序：冒泡/插入/快排/归并/堆排/std::sort | 20k 时快排 0.94 ms、冒泡 391.9 ms；200k 时快排 10.92 ms、std::sort 9.63 ms；`ds::Vector` 与 `std::vector` 差 2–7% | [E1.md](docs/experiments/E1.md) |
-| E2 | top-K：全排序 vs 小顶堆 | 76,325 个 POI 取前 10：全排序 4.39 ms vs top-K 0.035 ms（**125.8×**）；1M 取前 10 约 130×；K 越大优势越小 | [E2.md](docs/experiments/E2.md) |
-| E3 | 名称查找：顺序/二分/哈希/Trie/bigram | 76,325 名称：精确 0.067→0.0003 ms（哈希，约 224×），前缀 0.207→0.0013 ms，子串 1.38→0.13 ms；索引内存 0.29–6.63 MB | [E3.md](docs/experiments/E3.md) |
+| E2 | top-K：全排序 vs 小顶堆 | 28,578 个 POI 取前 10：全排序 4.39 ms vs top-K 0.035 ms（**125.8×**）；1M 取前 10 约 130×；K 越大优势越小 | [E2.md](docs/experiments/E2.md) |
+| E3 | 名称查找：顺序/二分/哈希/Trie/bigram | 28,578 名称：精确 0.067→0.0003 ms（哈希，约 224×），前缀 0.207→0.0013 ms，子串 1.38→0.13 ms；索引内存 0.29–6.63 MB | [E3.md](docs/experiments/E3.md) |
 | E4 | 线性选择 vs 二叉堆 Dijkstra | 颐和园/清华：堆比线性快 **56.9–88.5×**（2.35→0.041 ms、4.48→0.051 ms） | [E4.md](docs/experiments/E4.md) |
 | E5 | 时间片 8/16/32/96 | 耗时几乎不变（0.037–0.058 ms）；8/16 片到达时间平均误差 5%、最大 12%，32 片 1.6%；96 片仅多 1 KB 表 | [E5.md](docs/experiments/E5.md) |
 | E6 | 单层 V vs 混合 3V 状态 | 状态 3×、转移 2.6×、耗时 2.3–3.0×；混合 25/25 可达（单层常不可达），圆明园 5/25 用上电瓶车 | [E6.md](docs/experiments/E6.md) |

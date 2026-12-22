@@ -1,5 +1,5 @@
 exp,algorithm,dataset,n,seed,ms,mem_mb,correct,note
-E5,时间片粒度8,颐和园,8,0,0.057,0.000,1,depart=08:00;10:00;targets=20;routes=40;path_diff=0;mean_abs_time_err=4.951468%;mean_signed_time_err=-4.886164%;max_abs_time_err=12.023850%;profile_bytes=96;resampling=bucket_avg;ref=96
-E5,时间片粒度16,颐和园,16,0,0.037,0.000,1,depart=08:00;10:00;targets=20;routes=40;path_diff=0;mean_abs_time_err=5.202135%;mean_signed_time_err=-3.493306%;max_abs_time_err=10.497940%;profile_bytes=192;resampling=bucket_avg;ref=96
-E5,时间片粒度32,颐和园,32,0,0.045,0.000,1,depart=08:00;10:00;targets=20;routes=40;path_diff=0;mean_abs_time_err=1.600987%;mean_signed_time_err=-0.142809%;max_abs_time_err=2.853815%;profile_bytes=384;resampling=bucket_avg;ref=96
-E5,时间片粒度96,颐和园,96,0,0.058,0.001,1,depart=08:00;10:00;targets=20;routes=40;path_diff=0;mean_abs_time_err=0.000000%;mean_signed_time_err=0.000000%;max_abs_time_err=0.000000%;profile_bytes=1152;resampling=bucket_avg;ref=96
+E5,时间片粒度8,颐和园,8,0,0.083,0.000,1,depart=08:00;10:00;targets=20;routes=40;path_diff=0;mean_abs_time_err=4.970330%;mean_signed_time_err=-4.908777%;max_abs_time_err=11.990707%;profile_bytes=96;resampling=bucket_avg;ref=96
+E5,时间片粒度16,颐和园,16,0,0.087,0.000,1,depart=08:00;10:00;targets=20;routes=40;path_diff=0;mean_abs_time_err=5.225919%;mean_signed_time_err=-3.514876%;max_abs_time_err=10.470086%;profile_bytes=192;resampling=bucket_avg;ref=96
+E5,时间片粒度32,颐和园,32,0,0.073,0.000,1,depart=08:00;10:00;targets=20;routes=40;path_diff=0;mean_abs_time_err=1.594273%;mean_signed_time_err=-0.209749%;max_abs_time_err=2.842840%;profile_bytes=384;resampling=bucket_avg;ref=96
+E5,时间片粒度96,颐和园,96,0,0.051,0.001,1,depart=08:00;10:00;targets=20;routes=40;path_diff=0;mean_abs_time_err=0.000000%;mean_signed_time_err=0.000000%;max_abs_time_err=0.000000%;profile_bytes=1152;resampling=bucket_avg;ref=96

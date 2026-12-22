@@ -15,3 +15,6 @@ map_cache/
 *.exe
 *.dll
 ~$*
+
+# merge_maps.py 的暂存输出（data/ 才是结果）
+data_new/

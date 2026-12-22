@@ -1,5 +1,5 @@
 exp,algorithm,dataset,n,seed,ms,mem_mb,correct,note
-E4,线性选择,颐和园,2885,0,2.354,0.0,1,edges=5898;queries=10;reps=3;total_ms=70.63;sample_route_sec=2072.3;note=O(V^2)
-E4,二叉堆,颐和园,2885,0,0.041,0.0,1,edges=5898;queries=10;reps=3;total_ms=1.24;note=speedup=56.86x_over_linear
-E4,线性选择,清华大学,6740,0,4.480,0.0,1,edges=14993;queries=10;reps=3;total_ms=134.41;sample_route_sec=355.0;note=O(V^2)
-E4,二叉堆,清华大学,6740,0,0.051,0.0,1,edges=14993;queries=10;reps=3;total_ms=1.52;note=speedup=88.46x_over_linear
+E4,线性选择,颐和园,2885,0,3.629,0.0,1,edges=5898;queries=10;reps=3;total_ms=108.88;sample_route_sec=2047.7;note=O(V^2)
+E4,二叉堆,颐和园,2885,0,0.086,0.0,1,edges=5898;queries=10;reps=3;total_ms=2.58;note=speedup=42.14x_over_linear
+E4,线性选择,清华大学,6740,0,7.201,0.0,1,edges=14993;queries=10;reps=3;total_ms=216.02;sample_route_sec=347.6;note=O(V^2)
+E4,二叉堆,清华大学,6740,0,0.099,0.0,1,edges=14993;queries=10;reps=3;total_ms=2.98;note=speedup=72.60x_over_linear

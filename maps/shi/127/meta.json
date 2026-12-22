@@ -1,0 +1,38 @@
+{
+  "id": 127,
+  "name": "首都师范大学(良乡校区)",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.70753,
+    116.167024,
+    39.715521,
+    116.177904
+  ],
+  "start": [
+    39.711526,
+    116.172464
+  ],
+  "view": [
+    39.70753,
+    116.167024,
+    39.715521,
+    116.177904
+  ],
+  "startNode": 44,
+  "heat": 28391,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 21,
+    "buildings_named": 10,
+    "buildingAreas": 11,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 1071,
+    "startScc": true,
+    "reachablePois": 57,
+    "totalPois": 60
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": 121,
+  "name": "中国科学院大学",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    40.400672,
+    116.662499,
+    40.417456,
+    116.686938
+  ],
+  "start": [
+    40.409064,
+    116.674718
+  ],
+  "view": [
+    40.400672,
+    116.662499,
+    40.417456,
+    116.686938
+  ],
+  "startNode": 416,
+  "heat": 6566,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 338,
+    "buildings_named": 47,
+    "buildingAreas": 291,
+    "facilities": 95,
+    "facilityTypes": 15,
+    "edges": 5541,
+    "startScc": true,
+    "reachablePois": 142,
+    "totalPois": 142
+  }
+}

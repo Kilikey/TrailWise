@@ -1,0 +1,38 @@
+{
+  "id": 134,
+  "name": "北京政法职业学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.755982,
+    116.357912,
+    39.763322,
+    116.369511
+  ],
+  "start": [
+    39.759652,
+    116.363711
+  ],
+  "view": [
+    39.755982,
+    116.357912,
+    39.763322,
+    116.369511
+  ],
+  "startNode": 255,
+  "heat": 23771,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 70,
+    "buildings_named": 0,
+    "buildingAreas": 70,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 792,
+    "startScc": true,
+    "reachablePois": 43,
+    "totalPois": 50
+  }
+}

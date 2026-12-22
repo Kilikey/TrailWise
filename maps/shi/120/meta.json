@@ -1,0 +1,38 @@
+{
+  "id": 120,
+  "name": "中国劳动关系学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.925436,
+    116.30569,
+    39.931653,
+    116.315134
+  ],
+  "start": [
+    39.928545,
+    116.310412
+  ],
+  "view": [
+    39.925436,
+    116.30569,
+    39.931653,
+    116.315134
+  ],
+  "startNode": 272,
+  "heat": 28343,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 134,
+    "buildings_named": 30,
+    "buildingAreas": 104,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 712,
+    "startScc": true,
+    "reachablePois": 79,
+    "totalPois": 80
+  }
+}

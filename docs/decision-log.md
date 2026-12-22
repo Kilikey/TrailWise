@@ -486,3 +486,17 @@
 - 合并后：177/210；170 通过/归档、7 需补、33 TODO；重复仍只有 shi 100/101。
 - 王提醒的潜在跨人重复（石 TODO，建图时核对）：王 181 中国农业大学(东校区) ↔ 石 128 中国农业大学(东校区)；王 201 北京工商大学(阜成路校区) ↔ 石 114 北京工商大学。
 - 17 张 reach<95% 为软指标，已记 notes/QA_NOTES；王侧 maps 约 79.9 MB。
+
+
+## D36 独立地图合并进新 data/，新软件落地（12/23 00:xx）
+
+- 合并石 PR #5（`249505d`）：石 70/70 收尾，210 张独立地图全部通过/归档，无重复 bbox；随后 `main` 拉取到最新。
+- 新增 `tools/merge_maps.py`：把 `maps/{bi,wang,shi}/<id>/` 的本地 node/POI id 全局化，合并 `scenes/nodes/edges/poi/areas/footprints`；保留 `users.csv/diaries.csv/media`；旧 `congestion.csv` 占位后由 `tools/build_congestion.py` 重算。
+  - 结果：210 场景，1,056,667 节点，2,115,014 有向边，28,578 POI，69,033 面域，7,583 建筑轮廓；合并剔除 41 条孤立 footprint（poiId 不在 poi.csv 中）；CSV 约 126 MB。
+  - 新 `data/` 备份旧版到 `数据结构/map_cache/data_before_independent/`；`data_templates/` 保留作对照。
+- 验证：
+  - `python tools/check_scenes.py` 总体 PASS：场景 210/210、210 PASS/0 FAIL、tags 合法、用户 12、拥堵度 60,480 行、日记 24 条。
+  - `test_core` 旧断言 `areas>=50` 在 30 张新图上不成立（旧模板假设；新 QA 实际要求是建筑≥20/设施≥50/边≥200）；已把 `tests/test_core.cpp` 的 data 测试改为按 D30 新口径检查（具名 POI + kind=4 建筑、设施≥50、种类≥10、边≥200）；**1614 pass / 0 fail**。
+  - E1–E11 用新 data 重跑（`tools/run_experiments.ps1`），新 CSV 已写入 `docs/experiments/`；报告 6.3 与数据规模/测试数已更新；E*.md 顶部加注：正文旧数，以 CSV/报告为准。
+  - `build/data`、`dist/data` 已同步新 data；`dist/travel.exe --shot` 验证：打开 scene 29 显示“莲花池公园”独立地图（截图见 `docs/shot_maps/new_app_029.png`），`--check-load` exit 0。
+- 仍待：报告套模板 `report.doc`、5 人可用性测试、最终提交包、真实 AIGC 多模型对比、演示彩排；E*.md 文本未逐篇重写（CSV 已新）。

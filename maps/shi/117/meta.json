@@ -1,0 +1,38 @@
+{
+  "id": 117,
+  "name": "北京物资学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.925178,
+    116.62667,
+    39.934119,
+    116.637474
+  ],
+  "start": [
+    39.929649,
+    116.632072
+  ],
+  "view": [
+    39.925178,
+    116.62667,
+    39.934119,
+    116.637474
+  ],
+  "startNode": 221,
+  "heat": 25375,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 64,
+    "buildings_named": 48,
+    "buildingAreas": 16,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 871,
+    "startScc": true,
+    "reachablePois": 94,
+    "totalPois": 98
+  }
+}

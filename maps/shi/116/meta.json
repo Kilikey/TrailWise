@@ -1,0 +1,38 @@
+{
+  "id": 116,
+  "name": "北京印刷学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.740164,
+    116.319002,
+    39.746358,
+    116.32743
+  ],
+  "start": [
+    39.743261,
+    116.323216
+  ],
+  "view": [
+    39.740164,
+    116.319002,
+    39.746358,
+    116.32743
+  ],
+  "startNode": 274,
+  "heat": 31763,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 40,
+    "buildings_named": 10,
+    "buildingAreas": 30,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 488,
+    "startScc": true,
+    "reachablePois": 57,
+    "totalPois": 60
+  }
+}

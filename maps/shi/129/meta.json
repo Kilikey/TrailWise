@@ -1,0 +1,38 @@
+{
+  "id": 129,
+  "name": "北京中医药大学(和平街校区)",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.964465,
+    116.416062,
+    39.975265,
+    116.428518
+  ],
+  "start": [
+    39.969865,
+    116.42229
+  ],
+  "view": [
+    39.964465,
+    116.416062,
+    39.975265,
+    116.428518
+  ],
+  "startNode": 56,
+  "heat": 20208,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 189,
+    "buildings_named": 38,
+    "buildingAreas": 151,
+    "facilities": 50,
+    "facilityTypes": 14,
+    "edges": 1926,
+    "startScc": true,
+    "reachablePois": 87,
+    "totalPois": 88
+  }
+}

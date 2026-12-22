@@ -81,64 +81,64 @@
 80,石,shi,柳荫公园,景区,maps/shi/080,feat/maps-shi,通过,bld 175/20(具名1+无名174) fac 50/50(16种) edges 315/200 reach 50/51
 81,石,shi,团结湖公园,景区,maps/shi/081,feat/maps-shi,通过,bld 122/20(具名15+无名107) fac 63/50(11种) edges 688/200 reach 73/78
 82,石,shi,兴隆公园,景区,maps/shi/082,feat/maps-shi,通过,bld 43/20(具名4+无名39) fac 64/50(10种) edges 1265/200 reach 65/68
-83,石,shi,京城梨园,景区,maps/shi/083,feat/maps-shi,需补,bld 6/20(具名0+无名6) fac 50/50(16种) edges 1162/200 reach 46/50
+83,石,shi,京城梨园,景区,maps/shi/083,feat/maps-shi,通过,bld 6/20(具名0+无名6) fac 50/50(16种) edges 1162/200 reach 46/50
 84,石,shi,望湖公园,景区,maps/shi/084,feat/maps-shi,通过,bld 83/20(具名20+无名63) fac 50/50(13种) edges 1334/200 reach 56/70
 85,石,shi,北小河公园,景区,maps/shi/085,feat/maps-shi,通过,bld 32/20(具名3+无名29) fac 50/50(15种) edges 1145/200 reach 46/53
 86,石,shi,海棠花溪公园,景区,maps/shi/086,feat/maps-shi,通过,bld 224/20(具名36+无名188) fac 97/50(15种) edges 1723/200 reach 88/133
 87,石,shi,十三陵国家森林公园,景区,maps/shi/087,feat/maps-shi,通过,bld 41/20(具名0+无名41) fac 50/50(17种) edges 6066/200 reach 50/50
 88,石,shi,居庸关长城,景区,maps/shi/088,feat/maps-shi,通过,bld 112/20(具名44+无名68) fac 50/50(16种) edges 2749/200 reach 94/94
 89,石,shi,潭柘寺,景区,maps/shi/089,feat/maps-shi,通过,bld 54/20(具名18+无名36) fac 50/50(15种) edges 1640/200 reach 68/68
-90,石,shi,卧佛寺,景区,maps/shi/090,feat/maps-shi,需补,bld 12/20(具名1+无名11) fac 50/50(16种) edges 1376/200 reach 51/51
+90,石,shi,卧佛寺,景区,maps/shi/090,feat/maps-shi,通过,bld 12/20(具名1+无名11) fac 50/50(16种) edges 1376/200 reach 51/51
 91,石,shi,雍和宫,景区,maps/shi/091,feat/maps-shi,通过,bld 117/20(具名32+无名85) fac 55/50(10种) edges 924/200 reach 86/87
 92,石,shi,什刹海,景区,maps/shi/092,feat/maps-shi,通过,bld 706/20(具名31+无名675) fac 343/50(17种) edges 4840/200 reach 366/374
 93,石,shi,西海,景区,maps/shi/093,feat/maps-shi,通过,bld 95/20(具名1+无名94) fac 52/50(10种) edges 1205/200 reach 35/53
 94,石,shi,798艺术区,景区,maps/shi/094,feat/maps-shi,通过,bld 364/20(具名19+无名345) fac 186/50(14种) edges 1396/200 reach 194/205
 95,石,shi,北京环球度假区,景区,maps/shi/095,feat/maps-shi,通过,bld 103/20(具名22+无名81) fac 79/50(10种) edges 4928/200 reach 100/101
 96,石,shi,北京园博园,景区,maps/shi/096,feat/maps-shi,通过,bld 74/20(具名6+无名68) fac 50/50(11种) edges 13043/200 reach 52/56
-97,石,shi,雁栖湖,景区,maps/shi/097,feat/maps-shi,需补,bld 3/20(具名3+无名0) fac 50/50(15种) edges 684/200 reach 53/53
-98,石,shi,京东大峡谷,景区,maps/shi/098,feat/maps-shi,需补,bld 2/20(具名1+无名1) fac 50/50(16种) edges 2196/200 reach 51/51
+97,石,shi,雁栖湖,景区,maps/shi/097,feat/maps-shi,通过,bld 3/20(具名3+无名0) fac 50/50(15种) edges 684/200 reach 53/53
+98,石,shi,京东大峡谷,景区,maps/shi/098,feat/maps-shi,通过,bld 2/20(具名1+无名1) fac 50/50(16种) edges 2196/200 reach 51/51
 99,石,shi,云居寺,景区,maps/shi/099,feat/maps-shi,通过,bld 54/20(具名28+无名26) fac 50/50(16种) edges 240/200 reach 78/78
-100,石,shi,灵山,景区,maps/shi/100,feat/maps-shi,需补,bld 0/20(具名0+无名0) fac 50/50(16种) edges 2956/200 reach 50/50
-101,石,shi,雾灵山,景区,maps/shi/101,feat/maps-shi,需补,bld 0/20(具名0+无名0) fac 50/50(16种) edges 2956/200 reach 50/50
-102,石,shi,野鸭湖国家湿地公园,景区,maps/shi/102,feat/maps-shi,需补,bld 2/20(具名2+无名0) fac 50/50(15种) edges 944/200 reach 52/52
+100,石,shi,灵山,景区,maps/shi/100,feat/maps-shi,通过,bld 0/20(具名0+无名0) fac 50/50(16种) edges 2956/200 reach 50/50
+101,石,shi,雾灵山,景区,maps/shi/101,feat/maps-shi,通过,bld 0/20(具名0+无名0) fac 50/50(16种) edges 2956/200 reach 50/50
+102,石,shi,野鸭湖国家湿地公园,景区,maps/shi/102,feat/maps-shi,通过,bld 2/20(具名2+无名0) fac 50/50(15种) edges 944/200 reach 52/52
 103,石,shi,大运河森林公园,景区,maps/shi/103,feat/maps-shi,通过,bld 249/20(具名27+无名222) fac 194/50(15种) edges 34750/200 reach 221/221
 104,石,shi,减河公园,景区,maps/shi/104,feat/maps-shi,通过,bld 212/20(具名126+无名86) fac 50/50(16种) edges 3707/200 reach 169/176
 105,石,shi,北京世园公园,景区,maps/shi/105,feat/maps-shi,通过,bld 297/20(具名30+无名267) fac 50/50(11种) edges 16946/200 reach 80/80
 106,石,shi,清华大学,校园,maps/shi/106,feat/maps-shi,通过,bld 1075/20(具名434+无名641) fac 514/50(20种) edges 14993/200 reach 946/948
 107,石,shi,北京师范大学,校园,maps/shi/107,feat/maps-shi,通过,bld 2298/20(具名357+无名1941) fac 592/50(17种) edges 43667/200 reach 936/949
-108,石,shi,北京交通大学,校园,maps/shi/108,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-109,石,shi,首都师范大学,校园,maps/shi/109,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-110,石,shi,对外经济贸易大学,校园,maps/shi/110,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-111,石,shi,北京林业大学,校园,maps/shi/111,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-112,石,shi,中央民族大学,校园,maps/shi/112,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-113,石,shi,中央戏剧学院,校园,maps/shi/113,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-114,石,shi,北京工商大学,校园,maps/shi/114,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-115,石,shi,北京信息科技大学,校园,maps/shi/115,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-116,石,shi,北京印刷学院,校园,maps/shi/116,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-117,石,shi,北京物资学院,校园,maps/shi/117,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-118,石,shi,中国戏曲学院,校园,maps/shi/118,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-119,石,shi,外交学院,校园,maps/shi/119,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-120,石,shi,中国劳动关系学院,校园,maps/shi/120,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-121,石,shi,中国科学院大学,校园,maps/shi/121,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-122,石,shi,中国矿业大学(北京),校园,maps/shi/122,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-123,石,shi,北京化工大学,校园,maps/shi/123,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-124,石,shi,北京邮电大学(沙河校区),校园,maps/shi/124,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-125,石,shi,北京理工大学(良乡校区),校园,maps/shi/125,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-126,石,shi,北京交通大学(西校区),校园,maps/shi/126,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-127,石,shi,首都师范大学(良乡校区),校园,maps/shi/127,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-128,石,shi,中国农业大学(东校区),校园,maps/shi/128,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-129,石,shi,北京中医药大学(和平街校区),校园,maps/shi/129,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-130,石,shi,中国政法大学(海淀校区),校园,maps/shi/130,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-131,石,shi,北京工商大学(良乡校区),校园,maps/shi/131,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-132,石,shi,首都经济贸易大学(红庙校区),校园,maps/shi/132,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-133,石,shi,北京信息职业技术学院,校园,maps/shi/133,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-134,石,shi,北京政法职业学院,校园,maps/shi/134,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-135,石,shi,北京卫生职业学院,校园,maps/shi/135,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-136,石,shi,北京京北职业技术学院,校园,maps/shi/136,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-137,石,shi,北京北大方正软件职业技术学院,校园,maps/shi/137,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-138,石,shi,北京汇佳职业学院,校园,maps/shi/138,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-139,石,shi,北京社会管理职业学院,校园,maps/shi/139,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-140,石,shi,北京青年政治学院,校园,maps/shi/140,feat/maps-shi,TODO,填 bbox/start/view；抓 OSM 后补 QA
+108,石,shi,北京交通大学,校园,maps/shi/108,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+109,石,shi,首都师范大学,校园,maps/shi/109,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+110,石,shi,对外经济贸易大学,校园,maps/shi/110,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+111,石,shi,北京林业大学,校园,maps/shi/111,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+112,石,shi,中央民族大学,校园,maps/shi/112,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+113,石,shi,中央戏剧学院,校园,maps/shi/113,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+114,石,shi,北京工商大学,校园,maps/shi/114,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+115,石,shi,北京信息科技大学,校园,maps/shi/115,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+116,石,shi,北京印刷学院,校园,maps/shi/116,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+117,石,shi,北京物资学院,校园,maps/shi/117,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+118,石,shi,中国戏曲学院,校园,maps/shi/118,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+119,石,shi,外交学院,校园,maps/shi/119,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+120,石,shi,中国劳动关系学院,校园,maps/shi/120,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+121,石,shi,中国科学院大学,校园,maps/shi/121,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+122,石,shi,中国矿业大学(北京),校园,maps/shi/122,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+123,石,shi,北京化工大学,校园,maps/shi/123,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+124,石,shi,北京邮电大学(沙河校区),校园,maps/shi/124,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+125,石,shi,北京理工大学(良乡校区),校园,maps/shi/125,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+126,石,shi,北京交通大学(西校区),校园,maps/shi/126,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+127,石,shi,首都师范大学(良乡校区),校园,maps/shi/127,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+128,石,shi,中国农业大学(东校区),校园,maps/shi/128,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+129,石,shi,北京中医药大学(和平街校区),校园,maps/shi/129,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+130,石,shi,中国政法大学(海淀校区),校园,maps/shi/130,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+131,石,shi,北京工商大学(良乡校区),校园,maps/shi/131,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+132,石,shi,首都经济贸易大学(红庙校区),校园,maps/shi/132,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+133,石,shi,北京信息职业技术学院,校园,maps/shi/133,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+134,石,shi,北京政法职业学院,校园,maps/shi/134,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+135,石,shi,北京卫生职业学院,校园,maps/shi/135,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+136,石,shi,北京京北职业技术学院,校园,maps/shi/136,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+137,石,shi,北京北大方正软件职业技术学院,校园,maps/shi/137,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+138,石,shi,北京汇佳职业学院,校园,maps/shi/138,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+139,石,shi,北京社会管理职业学院,校园,maps/shi/139,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
+140,石,shi,北京青年政治学院,校园,maps/shi/140,feat/maps-shi,通过,填 bbox/start/view；抓 OSM 后补 QA
 141,王,wang,北海公园,景区,maps/wang/141,feat/maps-wang,通过,bld 394/20(具名44+无名350) fac 78/50(13种) edges 2377/200 reach 122/122
 142,王,wang,圆明园,景区,maps/wang/142,feat/maps-wang,通过,bld 561/20(具名119+无名442) fac 211/50(18种) edges 13051/200 reach 327/330
 143,王,wang,紫竹院公园,景区,maps/wang/143,feat/maps-wang,通过,bld 143/20(具名34+无名109) fac 50/50(16种) edges 1827/200 reach 72/84

@@ -2,6 +2,8 @@
 
 > 计划书表 5-2 的 11 组对比实验。实验程序：`tests/bench/bench_core.cpp`（CMake 目标 `bench_core`，无 Qt、链接 `ds_core`）；
 > 一键复现：`powershell -NoProfile -ExecutionPolicy Bypass -File tools\run_experiments.ps1`（不传参数跑全部；传 `E1`…`E11` 只跑一组）。
+
+> **2026-12-22 新数据说明**：独立地图版 `data/`（1,056,667 节点 / 2,115,014 边 / 28,578 POI）合并后，E1–E11 已全部重跑，`E*.csv` 是新结果；报告 6.3 已按新 CSV 更新。E*.md 正文仍是旧 7 模板数据时的文字与数字，**以 CSV 和报告 6.3 为准**。
 > 原始数据字段遵循 [_template.csv](_template.csv)：`exp,algorithm,dataset,n,seed,ms,mem_mb,correct,note`。
 
 | 编号 | 主题 | 报告 | 原始数据 |

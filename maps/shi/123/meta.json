@@ -1,0 +1,38 @@
+{
+  "id": 123,
+  "name": "北京化工大学",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.966645,
+    116.410446,
+    39.973823,
+    116.419579
+  ],
+  "start": [
+    39.970234,
+    116.415012
+  ],
+  "view": [
+    39.966645,
+    116.410446,
+    39.973823,
+    116.419579
+  ],
+  "startNode": 829,
+  "heat": 22469,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 166,
+    "buildings_named": 37,
+    "buildingAreas": 129,
+    "facilities": 106,
+    "facilityTypes": 16,
+    "edges": 2013,
+    "startScc": true,
+    "reachablePois": 141,
+    "totalPois": 143
+  }
+}

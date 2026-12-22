@@ -4,35 +4,35 @@
   "type": "景区",
   "owner": "shi",
   "bbox": [
-    40.39948,
-    115.82814,
-    40.42361,
-    115.85704
+    40.368111,
+    115.79057,
+    40.454979,
+    115.89461
   ],
   "start": [
     40.411545,
     115.84259
   ],
   "view": [
-    40.39948,
-    115.82814,
-    40.42361,
-    115.85704
+    40.368111,
+    115.79057,
+    40.454979,
+    115.89461
   ],
-  "startNode": 284,
+  "startNode": 1346,
   "heat": 12025,
   "rating": 4.5,
   "source": "OpenStreetMap/Overpass",
   "fetchedAt": "2026-12-22",
   "qa": {
-    "buildings": 2,
+    "buildings": 58,
     "buildings_named": 2,
-    "buildingAreas": 0,
+    "buildingAreas": 56,
     "facilities": 50,
     "facilityTypes": 15,
-    "edges": 944,
+    "edges": 7934,
     "startScc": true,
-    "reachablePois": 52,
+    "reachablePois": 51,
     "totalPois": 52
   }
 }
