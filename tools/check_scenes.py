@@ -7,6 +7,7 @@
   场景总数 ≥ 200（整体，--templates 模式不要求）
   用户 ≥ 10（data/users.csv；当前 12 个账号；登录/注册已在 F15 接入）
   Poi.tags 为 8 位兴趣掩码（0..255）
+  建筑口径：具名建筑 POI（footprints）+ areas.csv 中 kind=4 的无名真实建筑面域（互斥，不重复计）
   data/congestion.csv：210 场景 × 3 roadType × 96 时间片（F6）
   data/diaries.csv：≥ 20 条日记，作者/目的地/兴趣/媒体路径/comp 存档合法（F10–F14）
 
@@ -49,6 +50,11 @@ def main():
     pois = load(base, "poi.csv")
     edges = load(base, "edges.csv")
     fps = {f[0] for f in load(base, "footprints.csv")}
+    areas = load(base, "areas.csv")
+    unnamed_buildings = {}
+    for a in areas:
+        if len(a) >= 2 and a[1].strip() == "4":
+            unnamed_buildings[a[0]] = unnamed_buildings.get(a[0], 0) + 1
     users = load(base, "users.csv")
     congestion = load(base, "congestion.csv")
     diaries = load(base, "diaries.csv")
@@ -70,9 +76,11 @@ def main():
         ps = [p for p in pois if p[1] == sid]
         es = [e for e in edges if e[0] == sid]
         bld = [p for p in ps if p[0] in fps]
+        bld_unnamed = unnamed_buildings.get(sid, 0)
+        bld_total = len(bld) + bld_unnamed
         fac = [p for p in ps if p[0] not in fps]
         kinds = sorted(set(int(p[3]) for p in fac))
-        ok_b = len(bld) >= 20
+        ok_b = bld_total >= 20
         ok_k = len(kinds) >= 10
         ok_n = len(fac) >= 50
         ok_e = len(es) >= 200
@@ -83,8 +91,8 @@ def main():
         else:
             failed += 1
         if args.all or not ok or len(scenes) <= 12:
-            print("  %-14s 建筑 %3d %s  设施 %3d %s（%2d 种 %s）  边 %5d %s   => %s" % (
-                s[1], len(bld), "PASS" if ok_b else "FAIL",
+            print("  %-14s 建筑 %3d（具名 %2d+无名 %2d） %s  设施 %3d %s（%2d 种 %s）  边 %5d %s   => %s" % (
+                s[1], bld_total, len(bld), bld_unnamed, "PASS" if ok_b else "FAIL",
                 len(fac), "PASS" if ok_n else "FAIL", len(kinds), "PASS" if ok_k else "FAIL",
                 len(es), "PASS" if ok_e else "FAIL", "PASS" if ok else "FAIL"))
     print("场景体检: %d PASS / %d FAIL" % (passed, failed))

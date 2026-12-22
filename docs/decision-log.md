@@ -415,3 +415,18 @@
   - 试点 2 张/人（12/23）→ bbox/抓取（12/25）→ 处理+QA（12/28）→ 合并/`check_scenes`（12/30）；`tools/merge_maps.py` 由集成人补，**merge 前 `data/` 保持 7 模板版本，不影响当前构建**。
 - 规模/工期估算（供参考）：200–210 张独立真实 OSM 地图、每张达标，一个人约 10–18 人天（2–3 周），2–3 人并行约 5–8 个工作日；唯一地图数据约 100–150 MB（约为现在 7 套模板的 28 倍），最终 `data/` 约 110–180 MB；最大风险是 200 个真实区域里设施/建筑不达标，需要补/换点。
 - 文档：`work/README.md`、`maps/README.md`、`maps/_meta_template.json`、`tools/make_work_assign.py`、`work/owners.csv`、`work/scene_work_210.csv`、`work/assign_*.csv`；README/TEAM 已加链接与待办。
+
+## D30 独立地图建筑口径更新（同意王方案 1；2026-12-22）
+
+- 背景：王在 PR #1（分支 `feat/maps-wang`）提出：当前 QA 只把“有名字的 building”计入建筑；OSM 大量无名真实建筑在 `areas.csv` 的 `kind=4`，未计入。若计入，44 张需补中 29 张可通过（约 55/70）。用户确认同意。
+- 回应：集成人已在 PR #1 评论（2026-12-22）同意方案 1，并请王按新口径更新 `maps/wang/**/meta.json`、`qa.md`、`work/assign_wang.csv`、`QA_NOTES.md` 后回复；暂未合并 PR #1。
+- 最终口径：**建筑 = 具名建筑 POI（`footprints.csv` 对应 POI）+ `areas.csv` 中 `kind=4` 的无名真实建筑面域**。`fetch_osm.py` 中 named building 进 footprints、其余 building 进 kind=4，互斥，不重复计；设施≥50/≥10 种、边≥200、起点 SCC、可达率不变。
+- 实现：
+  - `tools/check_scenes.py`：加载 areas，按场景统计 kind=4；输出“建筑 X（具名 A+无名 B）”；模板模式/210 场景检查均使用新口径；当前 `data/` 7 模板 210 场景仍 PASS。
+  - `tools/fetch_work_maps.py`：QA 新字段 `buildings`（总数）、`buildings_named`、`buildingAreas`；`tools/recompute_map_qa.py` 用于重算已有地图。
+  - `maps/README.md`、`maps/_meta_template.json`、`work/README.md`、`docs/acceptance/要求对照表.md` 同步新口径。
+- 闭的结果（bi，`feat/maps-bi-2`）：
+  - 重算后 47/70 → 修 bbox/扩点/归档后 **64/70 通过/归档**（2 归档 + 62 通过），68 个地图目录，无重复 bbox；
+  - 42 中国政法大学改到学院路校区（OSM way 378420724 附近 bbox），与 60 昌平校区区分；57 北工大通州、43 中央美院、68 北京经济技术职业学院等扩 bbox 后通过；
+  - 剩 4 张自然景区需补（18 司马台长城、29 十渡、31 云蒙山、34 潮白河：建筑不足）；2 张 geocode 失败（17 八达岭国家森林公园、66 北京工艺美术职业学院：OSM 无同名/需人工 bbox 或换点）。
+- 其他：石仍 2/70（071/106 模板归档）；王 70/70 首轮已生成，待按新口径重算；PR #1 仍开。

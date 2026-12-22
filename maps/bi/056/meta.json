@@ -1,0 +1,38 @@
+{
+  "id": 56,
+  "name": "北京交通大学(东校区)",
+  "type": "校园",
+  "owner": "bi",
+  "bbox": [
+    39.9423,
+    116.3376,
+    39.9488,
+    116.344
+  ],
+  "start": [
+    39.94555,
+    116.3408
+  ],
+  "view": [
+    39.9423,
+    116.3376,
+    39.9488,
+    116.344
+  ],
+  "startNode": 119,
+  "heat": 8456,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 84,
+    "buildings_named": 14,
+    "buildingAreas": 70,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 306,
+    "startScc": true,
+    "reachablePois": 60,
+    "totalPois": 64
+  }
+}

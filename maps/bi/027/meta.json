@@ -1,0 +1,38 @@
+{
+  "id": 27,
+  "name": "顺义奥林匹克水上公园",
+  "type": "景区",
+  "owner": "bi",
+  "bbox": [
+    40.159,
+    116.67425,
+    40.204,
+    116.69675
+  ],
+  "start": [
+    40.1815,
+    116.6855
+  ],
+  "view": [
+    40.159,
+    116.67425,
+    40.204,
+    116.69675
+  ],
+  "startNode": 226,
+  "heat": 11356,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 92,
+    "buildings_named": 0,
+    "buildingAreas": 92,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 1500,
+    "startScc": true,
+    "reachablePois": 45,
+    "totalPois": 50
+  }
+}

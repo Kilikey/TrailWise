@@ -42,10 +42,12 @@ maps/<owner>/<id>/
 
 ## 4. 每张图必须过的 QA（写入 `meta.json.qa` 与 `qa.md`）
 
-- 建筑 ≥ 20、设施 ≥ 50 且设施种类 ≥ 10、有向边 ≥ 200（与 `tools/check_scenes.py` 同口径）；
+- **建筑 ≥ 20**：具名建筑 POI（`footprints.csv`）+ `areas.csv` 中 `kind=4` 的无名真实建筑面域（生成器里两者互斥、不重复计；2026-12-22 集成人确认的新口径，见 `docs/decision-log.md` D30）；
+  设施 ≥ 50 且设施种类 ≥ 10、有向边 ≥ 200（与 `tools/check_scenes.py` 同口径）；
 - 起点在**主强连通分量**内（`startScc=true`），起点到 POI 可达率尽量 ≥ 95%（记录 `reachablePois/totalPois`）；
 - 无空/重复节点、无越界边、无重复 POI 名；CSV UTF-8、表头与模板一致；
 - `meta.json` 字段齐全（id/name/type/owner/bbox/start/startNode/heat/rating/source/fetchedAt/qa）。
+- `qa` 字段：`buildings`（总数）、`buildings_named`、`buildingAreas`（无名 kind=4）、`facilities`、`facilityTypes`、`edges`、`startScc`、`reachablePois`、`totalPois`。
 - 不达标先自己修（补设施/换点/调整起点），不要带病提交；确实修不了在 `notes` 写“换点/失败”，由集成人决定。
 
 ## 5. 分支、提交、合并（防冲突）

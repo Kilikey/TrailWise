@@ -170,13 +170,16 @@ def build_one(row, cache_dir, owner, out_dir, info):
     fp = {f[0] for f in s["footprints"]}
     pois = s["pois"]
     bld = [p for p in pois if p[0] in fp]
+    bld_areas = sum(1 for a in s["areas"] if len(a) > 1 and str(a[1]) == "4")
+    bld_total = len(bld) + bld_areas  # 新口径：具名建筑 + kind=4 无名真实建筑
     fac = [p for p in pois if p[0] not in fp]
     kinds = sorted({p[3] for p in fac})
     edges = s["edges"]
     reach = reachable_from(s["start"], edges, s["nodes"], pois)
     reach_pois = sum(1 for p in pois if p[9] in reach)
-    ok = len(bld) >= 20 and len(fac) >= 50 and len(kinds) >= 10 and len(edges) >= 200
-    qa = {"buildings": len(bld), "facilities": len(fac), "facilityTypes": len(kinds),
+    ok = bld_total >= 20 and len(fac) >= 50 and len(kinds) >= 10 and len(edges) >= 200
+    qa = {"buildings": bld_total, "buildings_named": len(bld), "buildingAreas": bld_areas,
+          "facilities": len(fac), "facilityTypes": len(kinds),
           "edges": len(edges), "startScc": True, "reachablePois": reach_pois,
           "totalPois": len(pois)}
     meta = {"id": sid, "name": row["name"], "type": row["type"], "owner": owner,
@@ -187,7 +190,7 @@ def build_one(row, cache_dir, owner, out_dir, info):
         json.dump(meta, f, ensure_ascii=False, indent=2)
     with open(os.path.join(out_dir, "qa.md"), "w", encoding="utf-8") as f:
         f.write(f"# {sid} {row['name']} QA\n\n- 结果: {'PASS' if ok else 'FAIL'}\n")
-        f.write(f"- 建筑 {len(bld)}/20；设施 {len(fac)}/50（{len(kinds)} 种/10）；有向边 {len(edges)}/200\n")
+        f.write(f"- 建筑 {bld_total}/20（具名 {len(bld)} + 无名 kind=4 {bld_areas}）；设施 {len(fac)}/50（{len(kinds)} 种/10）；有向边 {len(edges)}/200\n")
         f.write(f"- 起点 {s['start']}；可达 POI {reach_pois}/{len(pois)}\n\n## build 日志摘录\n\n```\n")
         f.write("\n".join(buf.getvalue().splitlines()[-12:]) + "\n```\n")
     with open(os.path.join(cache_dir, f"build_{sid}.log"), "w", encoding="utf-8") as f:

@@ -20,6 +20,7 @@
 1. 打开自己的 `work/assign_<代号>.csv`，只改自己的表。
 2. 先填 `bbox_s/bbox_w/bbox_n/bbox_e`（南、西、北、东，纬度/经度）、`start_lat/start_lon`（起点，放在主路/步道上）、`view_s/w/n/e`（初始视野，可先留空由 bbox 推导）。
 3. 抓 OSM → 处理成 5 个 CSV + `meta.json`（格式见 `maps/_meta_template.json`）→ 填 `qa`。
+   **2026-12-22 起建筑口径**：具名建筑 POI + `areas.csv` 中 `kind=4` 的无名真实建筑面域（互斥、不重复计），见 `maps/README.md` 第 4 节与 `docs/decision-log.md` D30。
 4. 状态列：`TODO` → `WIP` → `待验收` → `通过`；不达标写 `需补`/`失败` 并在 `notes` 说明。
 5. 每 10 张 / 每周五在群里报进度；集成人把汇总状态写回总表。
 

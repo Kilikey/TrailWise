@@ -4,31 +4,33 @@
   "type": "景区",
   "owner": "bi",
   "bbox": [
-    40.656692,
-    117.273698,
-    40.663721,
-    117.295419
+    40.65388,
+    117.26501,
+    40.666533,
+    117.304107
   ],
   "start": [
     40.660207,
-    117.284558
+    117.284559
   ],
   "view": [
-    40.656692,
-    117.273698,
-    40.663721,
-    117.295419
+    40.65388,
+    117.26501,
+    40.666533,
+    117.304107
   ],
   "startNode": 44,
   "heat": 24735,
   "rating": 4.0,
   "source": "OpenStreetMap/Overpass",
-  "fetchedAt": "2026-12-21",
+  "fetchedAt": "2026-12-22",
   "qa": {
-    "buildings": 0,
+    "buildings": 12,
+    "buildings_named": 0,
+    "buildingAreas": 12,
     "facilities": 50,
     "facilityTypes": 16,
-    "edges": 1728,
+    "edges": 2920,
     "startScc": true,
     "reachablePois": 50,
     "totalPois": 50
