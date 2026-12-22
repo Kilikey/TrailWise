@@ -1,0 +1,38 @@
+{
+  "id": 133,
+  "name": "北京信息职业技术学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.968531,
+    116.473477,
+    39.974638,
+    116.48011
+  ],
+  "start": [
+    39.971584,
+    116.476794
+  ],
+  "view": [
+    39.968531,
+    116.473477,
+    39.974638,
+    116.48011
+  ],
+  "startNode": 65,
+  "heat": 29910,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 42,
+    "buildings_named": 3,
+    "buildingAreas": 39,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 325,
+    "startScc": true,
+    "reachablePois": 53,
+    "totalPois": 53
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": 140,
+  "name": "北京青年政治学院",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.976797,
+    116.465308,
+    39.982797,
+    116.471368
+  ],
+  "start": [
+    39.979797,
+    116.468338
+  ],
+  "view": [
+    39.976797,
+    116.465308,
+    39.982797,
+    116.471368
+  ],
+  "startNode": 155,
+  "heat": 7599,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 61,
+    "buildings_named": 7,
+    "buildingAreas": 54,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 620,
+    "startScc": true,
+    "reachablePois": 49,
+    "totalPois": 57
+  }
+}

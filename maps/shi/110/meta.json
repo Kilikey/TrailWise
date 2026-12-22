@@ -1,0 +1,38 @@
+{
+  "id": 110,
+  "name": "对外经济贸易大学",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.974477,
+    116.416789,
+    39.983393,
+    116.426111
+  ],
+  "start": [
+    39.978935,
+    116.42145
+  ],
+  "view": [
+    39.974477,
+    116.416789,
+    39.983393,
+    116.426111
+  ],
+  "startNode": 190,
+  "heat": 30606,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 78,
+    "buildings_named": 28,
+    "buildingAreas": 50,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 1268,
+    "startScc": true,
+    "reachablePois": 75,
+    "totalPois": 78
+  }
+}

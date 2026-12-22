@@ -1,0 +1,38 @@
+{
+  "id": 124,
+  "name": "北京邮电大学(沙河校区)",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    40.150752,
+    116.275352,
+    40.161404,
+    116.291313
+  ],
+  "start": [
+    40.156078,
+    116.283333
+  ],
+  "view": [
+    40.150752,
+    116.275352,
+    40.161404,
+    116.291313
+  ],
+  "startNode": 347,
+  "heat": 7122,
+  "rating": 4.2,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 31,
+    "buildings_named": 21,
+    "buildingAreas": 10,
+    "facilities": 50,
+    "facilityTypes": 20,
+    "edges": 1004,
+    "startScc": true,
+    "reachablePois": 58,
+    "totalPois": 71
+  }
+}

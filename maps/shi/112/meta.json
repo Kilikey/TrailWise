@@ -1,0 +1,38 @@
+{
+  "id": 112,
+  "name": "中央民族大学",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.94702,
+    116.31109,
+    39.95227,
+    116.31792
+  ],
+  "start": [
+    39.949645000000004,
+    116.314505
+  ],
+  "view": [
+    39.94702,
+    116.31109,
+    39.95227,
+    116.31792
+  ],
+  "startNode": 45,
+  "heat": 8147,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 41,
+    "buildings_named": 15,
+    "buildingAreas": 26,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 253,
+    "startScc": true,
+    "reachablePois": 57,
+    "totalPois": 65
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": 125,
+  "name": "北京理工大学(良乡校区)",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.722959,
+    116.159434,
+    39.739193,
+    116.173285
+  ],
+  "start": [
+    39.731076,
+    116.166359
+  ],
+  "view": [
+    39.722959,
+    116.159434,
+    39.739193,
+    116.173285
+  ],
+  "startNode": 511,
+  "heat": 27910,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 96,
+    "buildings_named": 62,
+    "buildingAreas": 34,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 2679,
+    "startScc": true,
+    "reachablePois": 109,
+    "totalPois": 112
+  }
+}
