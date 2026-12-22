@@ -1,0 +1,38 @@
+{
+  "id": 74,
+  "name": "北京动物园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.935682,
+    116.32068,
+    39.946426,
+    116.3384
+  ],
+  "start": [
+    39.941054,
+    116.32954
+  ],
+  "view": [
+    39.935682,
+    116.32068,
+    39.946426,
+    116.3384
+  ],
+  "startNode": 87,
+  "heat": 30161,
+  "rating": 4.4,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 199,
+    "buildings_named": 48,
+    "buildingAreas": 151,
+    "facilities": 55,
+    "facilityTypes": 11,
+    "edges": 3279,
+    "startScc": true,
+    "reachablePois": 88,
+    "totalPois": 103
+  }
+}
