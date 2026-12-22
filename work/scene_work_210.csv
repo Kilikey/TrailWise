@@ -27,12 +27,12 @@
 26,闭,bi,北京世界公园,景区,maps/bi/026,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 27,闭,bi,顺义奥林匹克水上公园,景区,maps/bi/027,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 28,闭,bi,青龙峡,景区,maps/bi/028,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-29,闭,bi,十渡,景区,maps/bi/029,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
+29,闭,bi,莲花池公园,景区,maps/bi/029,feat/maps-bi,TODO,换点（D32）：十渡 -> 莲花池公园
 30,闭,bi,妙峰山,景区,maps/bi/030,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-31,闭,bi,云蒙山,景区,maps/bi/031,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
+31,闭,bi,海淀公园,景区,maps/bi/031,feat/maps-bi,TODO,换点（D32）：云蒙山 -> 海淀公园
 32,闭,bi,松山,景区,maps/bi/032,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 33,闭,bi,翠湖国家城市湿地公园,景区,maps/bi/033,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-34,闭,bi,潮白河森林公园,景区,maps/bi/034,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
+34,闭,bi,北京国际雕塑公园,景区,maps/bi/034,feat/maps-bi,TODO,换点（D32）：潮白河森林公园 -> 北京国际雕塑公园
 35,闭,bi,未来科学城滨水公园,景区,maps/bi/035,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 36,闭,bi,北京大学,校园,maps/bi/036,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 37,闭,bi,北京航空航天大学,校园,maps/bi/037,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
@@ -64,7 +64,7 @@
 63,闭,bi,北京工业职业技术学院,校园,maps/bi/063,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 64,闭,bi,北京农业职业学院,校园,maps/bi/064,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 65,闭,bi,北京交通运输职业学院,校园,maps/bi/065,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
-66,闭,bi,北京工艺美术职业学院,校园,maps/bi/066,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
+66,闭,bi,北京外国语大学,校园,maps/bi/066,feat/maps-bi,TODO,换点（D32）：北京工艺美术职业学院 -> 北京外国语大学
 67,闭,bi,北京科技经营管理学院,校园,maps/bi/067,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 68,闭,bi,北京经济技术职业学院,校园,maps/bi/068,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA
 69,闭,bi,北京劳动保障职业学院,校园,maps/bi/069,feat/maps-bi,TODO,填 bbox/start/view；抓 OSM 后补 QA

@@ -1,38 +1,38 @@
 {
   "id": 66,
-  "name": "北京工艺美术职业学院",
+  "name": "北京外国语大学",
   "type": "校园",
   "owner": "bi",
   "bbox": [
-    40.183,
-    116.2325,
-    40.187,
-    116.238
+    39.950783,
+    116.296363,
+    39.95704,
+    116.3126
   ],
   "start": [
-    40.185,
-    116.23525
+    39.953912,
+    116.304482
   ],
   "view": [
-    40.183,
-    116.2325,
-    40.187,
-    116.238
+    39.950783,
+    116.296363,
+    39.95704,
+    116.3126
   ],
-  "startNode": 4,
-  "heat": 24500,
-  "rating": 4.1,
+  "startNode": 96,
+  "heat": 12000,
+  "rating": 4.7,
   "source": "OpenStreetMap/Overpass",
   "fetchedAt": "2026-12-22",
   "qa": {
-    "buildings": 0,
-    "buildings_named": 0,
-    "buildingAreas": 0,
+    "buildings": 190,
+    "buildings_named": 44,
+    "buildingAreas": 146,
     "facilities": 50,
-    "facilityTypes": 16,
-    "edges": 74,
+    "facilityTypes": 18,
+    "edges": 494,
     "startScc": true,
-    "reachablePois": 50,
-    "totalPois": 50
+    "reachablePois": 93,
+    "totalPois": 94
   }
 }

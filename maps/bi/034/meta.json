@@ -1,38 +1,38 @@
 {
   "id": 34,
-  "name": "潮白河森林公园",
+  "name": "北京国际雕塑公园",
   "type": "景区",
   "owner": "bi",
   "bbox": [
-    40.289409,
-    116.725709,
-    40.335724,
-    116.768515
+    39.90128,
+    116.229013,
+    39.907327,
+    116.246718
   ],
   "start": [
-    40.312567,
-    116.747112
+    39.904303,
+    116.237865
   ],
   "view": [
-    40.289409,
-    116.725709,
-    40.335724,
-    116.768515
+    39.90128,
+    116.229013,
+    39.907327,
+    116.246718
   ],
-  "startNode": 991,
-  "heat": 22547,
-  "rating": 4.0,
+  "startNode": 137,
+  "heat": 14000,
+  "rating": 4.5,
   "source": "OpenStreetMap/Overpass",
   "fetchedAt": "2026-12-22",
   "qa": {
-    "buildings": 1,
-    "buildings_named": 1,
-    "buildingAreas": 0,
-    "facilities": 50,
-    "facilityTypes": 15,
-    "edges": 3471,
+    "buildings": 69,
+    "buildings_named": 12,
+    "buildingAreas": 57,
+    "facilities": 53,
+    "facilityTypes": 13,
+    "edges": 2662,
     "startScc": true,
-    "reachablePois": 49,
-    "totalPois": 51
+    "reachablePois": 57,
+    "totalPois": 65
   }
 }

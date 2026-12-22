@@ -1,38 +1,38 @@
 {
   "id": 31,
-  "name": "云蒙山",
+  "name": "海淀公园",
   "type": "景区",
   "owner": "bi",
   "bbox": [
-    40.537227,
-    116.656129,
-    40.579408,
-    116.740039
+    39.979482,
+    116.284269,
+    39.98916,
+    116.294776
   ],
   "start": [
-    40.558318,
-    116.698084
+    39.984321,
+    116.289523
   ],
   "view": [
-    40.537227,
-    116.656129,
-    40.579408,
-    116.740039
+    39.979482,
+    116.284269,
+    39.98916,
+    116.294776
   ],
-  "startNode": 1459,
-  "heat": 21589,
-  "rating": 4.2,
+  "startNode": 370,
+  "heat": 15000,
+  "rating": 4.6,
   "source": "OpenStreetMap/Overpass",
   "fetchedAt": "2026-12-22",
   "qa": {
-    "buildings": 6,
-    "buildings_named": 0,
-    "buildingAreas": 6,
+    "buildings": 31,
+    "buildings_named": 4,
+    "buildingAreas": 27,
     "facilities": 50,
-    "facilityTypes": 15,
-    "edges": 4393,
+    "facilityTypes": 17,
+    "edges": 2376,
     "startScc": true,
-    "reachablePois": 48,
-    "totalPois": 50
+    "reachablePois": 52,
+    "totalPois": 54
   }
 }

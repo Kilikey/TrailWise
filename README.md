@@ -366,7 +366,7 @@ ui  →  service  →  algo  →  core
 - 工作表：[`work/assign_bi.csv`](work/assign_bi.csv) / [`assign_shi.csv`](work/assign_shi.csv) / [`assign_wang.csv`](work/assign_wang.csv)；总表 [`work/scene_work_210.csv`](work/scene_work_210.csv)；说明 [`work/README.md`](work/README.md)。
 - 存图规则：[`maps/README.md`](maps/README.md)（一图一目录 `maps/<bi|shi|wang>/<id>/`；原始 OSM 不入库；只写自己的目录；分支 `feat/maps-<owner>` + PR；不直接改 `data/`）。
 - **建筑口径（2026-12-22 更新）**：建筑 = 具名建筑 POI + `areas.csv` 中 `kind=4` 的无名真实建筑面域（`fetch_osm.py` 中互斥、不重复计）；`tools/check_scenes.py`、`tools/fetch_work_maps.py` 与 `maps/README.md` 已同步（见 `docs/decision-log.md` D30）。
-- 进度（12/22 晚）：**闭 66/70 通过/归档**（2 归档 + 64 通过；4 张待补：29 十渡、31 云蒙山、34 潮白河、66 工艺美术）；**王 70/70 已生成**（PR #1 待按新口径重算）；**石 2/70**（071/106 模板归档）。
+- 进度（12/22 晚）：**闭 70/70 通过/归档**（2 归档 + 68 通过；29/31/34/66 换点为莲花池公园/海淀公园/北京国际雕塑公园/北京外国语大学，见 D32）；**王 70/70 已生成**（PR #1 待按新口径重算）；**石 2/70**（071/106 模板归档）。
 - 流程：试点 2 张（12/23）→ bbox/抓取（12/25）→ 处理+QA（12/28）→ 合并/`check_scenes`（12/30）；详见工作分配表。
 
 ## 对比实验（E1–E11）

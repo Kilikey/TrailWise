@@ -1,38 +1,38 @@
 {
   "id": 29,
-  "name": "十渡",
+  "name": "莲花池公园",
   "type": "景区",
   "owner": "bi",
   "bbox": [
-    39.639624,
-    115.576812,
-    39.652824,
-    115.590012
+    39.886189,
+    116.30324,
+    39.895361,
+    116.315541
   ],
   "start": [
-    39.646224,
-    115.583412
+    39.890775,
+    116.309391
   ],
   "view": [
-    39.639624,
-    115.576812,
-    39.652824,
-    115.590012
+    39.886189,
+    116.30324,
+    39.895361,
+    116.315541
   ],
-  "startNode": 107,
-  "heat": 25678,
+  "startNode": 407,
+  "heat": 16000,
   "rating": 4.6,
   "source": "OpenStreetMap/Overpass",
   "fetchedAt": "2026-12-22",
   "qa": {
-    "buildings": 5,
-    "buildings_named": 0,
-    "buildingAreas": 5,
+    "buildings": 69,
+    "buildings_named": 23,
+    "buildingAreas": 46,
     "facilities": 50,
     "facilityTypes": 15,
-    "edges": 2114,
+    "edges": 2059,
     "startScc": true,
-    "reachablePois": 50,
-    "totalPois": 50
+    "reachablePois": 64,
+    "totalPois": 73
   }
 }
