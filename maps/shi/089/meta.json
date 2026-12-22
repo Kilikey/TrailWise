@@ -1,0 +1,38 @@
+{
+  "id": 89,
+  "name": "潭柘寺",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.897675,
+    116.020894,
+    39.906559,
+    116.028009
+  ],
+  "start": [
+    39.902117,
+    116.024451
+  ],
+  "view": [
+    39.897675,
+    116.020894,
+    39.906559,
+    116.028009
+  ],
+  "startNode": 111,
+  "heat": 4966,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 54,
+    "buildings_named": 18,
+    "buildingAreas": 36,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 1640,
+    "startScc": true,
+    "reachablePois": 68,
+    "totalPois": 68
+  }
+}

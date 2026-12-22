@@ -1,0 +1,38 @@
+{
+  "id": 99,
+  "name": "云居寺",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.605231,
+    115.764785,
+    39.611231,
+    115.77105
+  ],
+  "start": [
+    39.608231,
+    115.767918
+  ],
+  "view": [
+    39.605231,
+    115.764785,
+    39.611231,
+    115.77105
+  ],
+  "startNode": 120,
+  "heat": 11666,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 54,
+    "buildings_named": 28,
+    "buildingAreas": 26,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 240,
+    "startScc": true,
+    "reachablePois": 78,
+    "totalPois": 78
+  }
+}

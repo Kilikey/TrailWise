@@ -1,0 +1,38 @@
+{
+  "id": 91,
+  "name": "雍和宫",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.943852,
+    116.407627,
+    39.949852,
+    116.413774
+  ],
+  "start": [
+    39.946852,
+    116.4107
+  ],
+  "view": [
+    39.943852,
+    116.407627,
+    39.949852,
+    116.413774
+  ],
+  "startNode": 379,
+  "heat": 26847,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 117,
+    "buildings_named": 32,
+    "buildingAreas": 85,
+    "facilities": 55,
+    "facilityTypes": 10,
+    "edges": 924,
+    "startScc": true,
+    "reachablePois": 86,
+    "totalPois": 87
+  }
+}

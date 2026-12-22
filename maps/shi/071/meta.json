@@ -1,0 +1,38 @@
+{
+  "id": 71,
+  "name": "天坛公园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.8715,
+    116.3925,
+    39.8885,
+    116.416
+  ],
+  "start": [
+    39.8799,
+    116.4042
+  ],
+  "view": [
+    39.87296,
+    116.39415,
+    39.88683,
+    116.41422
+  ],
+  "startNode": 71,
+  "heat": 25444,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass（现有 7 套模板归档）",
+  "fetchedAt": "2026-12-15",
+  "qa": {
+    "buildings": 440,
+    "buildings_named": 47,
+    "buildingAreas": 393,
+    "facilities": 89,
+    "facilityTypes": 14,
+    "edges": 7665,
+    "startScc": true,
+    "reachablePois": 135,
+    "totalPois": 136
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": 75,
+  "name": "地坛公园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.948482,
+    116.404662,
+    39.957066,
+    116.413415
+  ],
+  "start": [
+    39.952774,
+    116.409038
+  ],
+  "view": [
+    39.948482,
+    116.404662,
+    39.957066,
+    116.413415
+  ],
+  "startNode": 90,
+  "heat": 24112,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 150,
+    "buildings_named": 12,
+    "buildingAreas": 138,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 405,
+    "startScc": true,
+    "reachablePois": 58,
+    "totalPois": 62
+  }
+}

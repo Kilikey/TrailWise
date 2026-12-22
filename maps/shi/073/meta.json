@@ -1,0 +1,38 @@
+{
+  "id": 73,
+  "name": "陶然亭公园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.868277,
+    116.367395,
+    39.878839,
+    116.382795
+  ],
+  "start": [
+    39.873558,
+    116.375095
+  ],
+  "view": [
+    39.868277,
+    116.367395,
+    39.878839,
+    116.382795
+  ],
+  "startNode": 892,
+  "heat": 27562,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 191,
+    "buildings_named": 15,
+    "buildingAreas": 176,
+    "facilities": 54,
+    "facilityTypes": 13,
+    "edges": 1987,
+    "startScc": true,
+    "reachablePois": 63,
+    "totalPois": 69
+  }
+}

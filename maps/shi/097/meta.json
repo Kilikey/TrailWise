@@ -1,0 +1,38 @@
+{
+  "id": 97,
+  "name": "雁栖湖",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    40.37013,
+    116.650629,
+    40.37613,
+    116.656629
+  ],
+  "start": [
+    40.37313,
+    116.653629
+  ],
+  "view": [
+    40.37013,
+    116.650629,
+    40.37613,
+    116.656629
+  ],
+  "startNode": 168,
+  "heat": 25369,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 3,
+    "buildings_named": 3,
+    "buildingAreas": 0,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 684,
+    "startScc": true,
+    "reachablePois": 53,
+    "totalPois": 53
+  }
+}

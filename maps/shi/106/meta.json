@@ -1,0 +1,38 @@
+{
+  "id": 106,
+  "name": "清华大学",
+  "type": "校园",
+  "owner": "shi",
+  "bbox": [
+    39.99,
+    116.3075,
+    40.0135,
+    116.333
+  ],
+  "start": [
+    40.0016,
+    116.32
+  ],
+  "view": [
+    39.99133,
+    116.30926,
+    40.01195,
+    116.33082
+  ],
+  "startNode": 2222,
+  "heat": 25853,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass（现有 7 套模板归档）",
+  "fetchedAt": "2026-12-15",
+  "qa": {
+    "buildings": 1075,
+    "buildings_named": 434,
+    "buildingAreas": 641,
+    "facilities": 514,
+    "facilityTypes": 20,
+    "edges": 14993,
+    "startScc": true,
+    "reachablePois": 946,
+    "totalPois": 948
+  }
+}

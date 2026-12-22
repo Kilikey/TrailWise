@@ -1,0 +1,38 @@
+{
+  "id": 95,
+  "name": "北京环球度假区",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.849585,
+    116.670434,
+    39.860135,
+    116.684515
+  ],
+  "start": [
+    39.85486,
+    116.677474
+  ],
+  "view": [
+    39.849585,
+    116.670434,
+    39.860135,
+    116.684515
+  ],
+  "startNode": 928,
+  "heat": 28625,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 103,
+    "buildings_named": 22,
+    "buildingAreas": 81,
+    "facilities": 79,
+    "facilityTypes": 10,
+    "edges": 4928,
+    "startScc": true,
+    "reachablePois": 100,
+    "totalPois": 101
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": 87,
+  "name": "十三陵国家森林公园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    40.23,
+    116.253,
+    40.27,
+    116.3
+  ],
+  "start": [
+    40.25,
+    116.2765
+  ],
+  "view": [
+    40.23,
+    116.253,
+    40.27,
+    116.3
+  ],
+  "startNode": 825,
+  "heat": 29987,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 41,
+    "buildings_named": 0,
+    "buildingAreas": 41,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 6066,
+    "startScc": true,
+    "reachablePois": 50,
+    "totalPois": 50
+  }
+}

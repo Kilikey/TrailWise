@@ -1,0 +1,38 @@
+{
+  "id": 104,
+  "name": "减河公园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    40.136843,
+    116.63053,
+    40.145276,
+    116.658282
+  ],
+  "start": [
+    40.141059,
+    116.644406
+  ],
+  "view": [
+    40.136843,
+    116.63053,
+    40.145276,
+    116.658282
+  ],
+  "startNode": 975,
+  "heat": 23936,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 212,
+    "buildings_named": 126,
+    "buildingAreas": 86,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 3707,
+    "startScc": true,
+    "reachablePois": 169,
+    "totalPois": 176
+  }
+}

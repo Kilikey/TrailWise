@@ -1,0 +1,38 @@
+{
+  "id": 76,
+  "name": "龙潭公园",
+  "type": "景区",
+  "owner": "shi",
+  "bbox": [
+    39.871857,
+    116.427074,
+    39.88136,
+    116.440478
+  ],
+  "start": [
+    39.876609,
+    116.433776
+  ],
+  "view": [
+    39.871857,
+    116.427074,
+    39.88136,
+    116.440478
+  ],
+  "startNode": 333,
+  "heat": 25401,
+  "rating": 4.0,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 98,
+    "buildings_named": 13,
+    "buildingAreas": 85,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 1581,
+    "startScc": true,
+    "reachablePois": 54,
+    "totalPois": 63
+  }
+}
