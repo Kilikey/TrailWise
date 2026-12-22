@@ -1,0 +1,36 @@
+{
+  "id": 160,
+  "name": "碧云寺",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.993459,
+    116.180674,
+    39.999459,
+    116.188611
+  ],
+  "start": [
+    39.996459,
+    116.184642
+  ],
+  "view": [
+    39.993459,
+    116.180674,
+    39.999459,
+    116.188611
+  ],
+  "startNode": 471,
+  "heat": 31456,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 2,
+    "facilities": 50,
+    "facilityTypes": 15,
+    "edges": 1360,
+    "startScc": true,
+    "reachablePois": 52,
+    "totalPois": 52
+  }
+}

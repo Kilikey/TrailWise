@@ -1,0 +1,36 @@
+{
+  "id": 165,
+  "name": "北京欢乐谷",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.862797,
+    116.481029,
+    39.870915,
+    116.495225
+  ],
+  "start": [
+    39.866856,
+    116.488127
+  ],
+  "view": [
+    39.862797,
+    116.481029,
+    39.870915,
+    116.495225
+  ],
+  "startNode": 324,
+  "heat": 26267,
+  "rating": 4.0,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 2,
+    "facilities": 53,
+    "facilityTypes": 10,
+    "edges": 1165,
+    "startScc": true,
+    "reachablePois": 51,
+    "totalPois": 55
+  }
+}

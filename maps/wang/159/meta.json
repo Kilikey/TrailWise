@@ -1,0 +1,36 @@
+{
+  "id": 159,
+  "name": "戒台寺",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.865387,
+    116.076871,
+    39.871387,
+    116.082871
+  ],
+  "start": [
+    39.868387,
+    116.079871
+  ],
+  "view": [
+    39.865387,
+    116.076871,
+    39.871387,
+    116.082871
+  ],
+  "startNode": 901,
+  "heat": 20479,
+  "rating": 4.1,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 25,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 2003,
+    "startScc": true,
+    "reachablePois": 75,
+    "totalPois": 75
+  }
+}

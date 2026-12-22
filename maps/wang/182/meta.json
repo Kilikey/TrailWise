@@ -1,0 +1,36 @@
+{
+  "id": 182,
+  "name": "北京体育大学",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    40.016851,
+    116.306284,
+    40.030361,
+    116.319521
+  ],
+  "start": [
+    40.023606,
+    116.312902
+  ],
+  "view": [
+    40.016851,
+    116.306284,
+    40.030361,
+    116.319521
+  ],
+  "startNode": 149,
+  "heat": 3712,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 32,
+    "facilities": 50,
+    "facilityTypes": 12,
+    "edges": 2180,
+    "startScc": true,
+    "reachablePois": 79,
+    "totalPois": 82
+  }
+}

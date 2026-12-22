@@ -1,0 +1,36 @@
+{
+  "id": 190,
+  "name": "中华女子学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.990596,
+    116.425667,
+    39.996596,
+    116.432296
+  ],
+  "start": [
+    39.993596,
+    116.428982
+  ],
+  "view": [
+    39.990596,
+    116.425667,
+    39.996596,
+    116.432296
+  ],
+  "startNode": 115,
+  "heat": 11635,
+  "rating": 4.7,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 26,
+    "facilities": 50,
+    "facilityTypes": 18,
+    "edges": 362,
+    "startScc": true,
+    "reachablePois": 71,
+    "totalPois": 76
+  }
+}

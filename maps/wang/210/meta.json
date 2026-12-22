@@ -1,0 +1,36 @@
+{
+  "id": 210,
+  "name": "北京教育学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.984676,
+    116.302611,
+    39.990676,
+    116.308611
+  ],
+  "start": [
+    39.987676,
+    116.305611
+  ],
+  "view": [
+    39.984676,
+    116.302611,
+    39.990676,
+    116.308611
+  ],
+  "startNode": 9,
+  "heat": 24317,
+  "rating": 4.6,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 50,
+    "facilities": 50,
+    "facilityTypes": 20,
+    "edges": 1004,
+    "startScc": true,
+    "reachablePois": 100,
+    "totalPois": 100
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": 205,
+  "name": "北京戏曲艺术职业学院",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.85158,
+    116.368749,
+    39.85758,
+    116.374748
+  ],
+  "start": [
+    39.85458,
+    116.371748
+  ],
+  "view": [
+    39.85158,
+    116.368749,
+    39.85758,
+    116.374748
+  ],
+  "startNode": 16,
+  "heat": 31980,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 1,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 157,
+    "startScc": true,
+    "reachablePois": 5,
+    "totalPois": 51
+  }
+}

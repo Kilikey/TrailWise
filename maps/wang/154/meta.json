@@ -1,0 +1,36 @@
+{
+  "id": 154,
+  "name": "太阳宫公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.968408,
+    116.442734,
+    39.980496,
+    116.457928
+  ],
+  "start": [
+    39.974452,
+    116.450331
+  ],
+  "view": [
+    39.968408,
+    116.442734,
+    39.980496,
+    116.457928
+  ],
+  "startNode": 449,
+  "heat": 29416,
+  "rating": 4.5,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 5,
+    "facilities": 50,
+    "facilityTypes": 17,
+    "edges": 1697,
+    "startScc": true,
+    "reachablePois": 46,
+    "totalPois": 55
+  }
+}

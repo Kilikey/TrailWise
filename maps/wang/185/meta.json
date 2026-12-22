@@ -1,0 +1,36 @@
+{
+  "id": 185,
+  "name": "北京联合大学",
+  "type": "校园",
+  "owner": "wang",
+  "bbox": [
+    39.9221,
+    116.370431,
+    39.9821,
+    116.430431
+  ],
+  "start": [
+    39.9521,
+    116.400431
+  ],
+  "view": [
+    39.9221,
+    116.370431,
+    39.9821,
+    116.430431
+  ],
+  "startNode": 13853,
+  "heat": 13193,
+  "rating": 4.8,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 388,
+    "facilities": 1801,
+    "facilityTypes": 18,
+    "edges": 30363,
+    "startScc": true,
+    "reachablePois": 2159,
+    "totalPois": 2189
+  }
+}

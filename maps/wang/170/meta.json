@@ -1,0 +1,36 @@
+{
+  "id": 170,
+  "name": "百花山",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.8268,
+    115.5804,
+    39.8868,
+    115.6404
+  ],
+  "start": [
+    39.8568,
+    115.6104
+  ],
+  "view": [
+    39.8268,
+    115.5804,
+    39.8868,
+    115.6404
+  ],
+  "startNode": 5172,
+  "heat": 21684,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 6,
+    "facilities": 50,
+    "facilityTypes": 16,
+    "edges": 25352,
+    "startScc": true,
+    "reachablePois": 56,
+    "totalPois": 56
+  }
+}

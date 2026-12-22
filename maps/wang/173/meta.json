@@ -1,0 +1,36 @@
+{
+  "id": 173,
+  "name": "通州运河公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.846765,
+    116.705501,
+    39.893262,
+    116.761701
+  ],
+  "start": [
+    39.870013,
+    116.733601
+  ],
+  "view": [
+    39.846765,
+    116.705501,
+    39.893262,
+    116.761701
+  ],
+  "startNode": 3754,
+  "heat": 27053,
+  "rating": 4.3,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 27,
+    "facilities": 179,
+    "facilityTypes": 15,
+    "edges": 31827,
+    "startScc": true,
+    "reachablePois": 205,
+    "totalPois": 206
+  }
+}

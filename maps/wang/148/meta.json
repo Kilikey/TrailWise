@@ -1,0 +1,36 @@
+{
+  "id": 148,
+  "name": "明城墙遗址公园",
+  "type": "景区",
+  "owner": "wang",
+  "bbox": [
+    39.896718,
+    116.412117,
+    39.902718,
+    116.428917
+  ],
+  "start": [
+    39.899718,
+    116.420517
+  ],
+  "view": [
+    39.896718,
+    116.412117,
+    39.902718,
+    116.428917
+  ],
+  "startNode": 469,
+  "heat": 23668,
+  "rating": 4.9,
+  "source": "OpenStreetMap/Overpass",
+  "fetchedAt": "2026-12-22",
+  "qa": {
+    "buildings": 7,
+    "facilities": 50,
+    "facilityTypes": 13,
+    "edges": 1320,
+    "startScc": true,
+    "reachablePois": 52,
+    "totalPois": 57
+  }
+}
