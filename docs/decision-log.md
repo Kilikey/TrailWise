@@ -507,26 +507,18 @@
 - 新增 include/service/AiAssistant.h、src/service/AiAssistant.cpp：本地确定性中文意图解析（不是 LLM）。
   - 场景完整名/常用简称，缺省沿用当前场景；交通方式关键词（步行/自行车/电瓶车/混合，支持简单否定和组合）；HH:MM/上午10点/下午3点/10点半 时间 → 15 分钟片。
   - 当前场景 POI 名称最长匹配（同名取评分/热度最高，最多 8 个）；多个 POI 自动走 F8 多点闭环；未点名时按类别词或推荐意图取评分/热度 top-k（默认 3 个景点）。
-- 新增 include/ui/AssistantDialog.h、src/ui/AssistantDialog.cpp；主窗口顶部新增「小助手」按钮；对话框先展示解析结果与里程/时间，点「在地图上打开这条路线」才切换场景并调用现有 
-outeTime / 	our(kTourAuto)；未改路线/TSP 算法，未改数据契约。
-- 新增调试参数 --assistant "<一句话>"（打开对话框并解析）和 --assistant-apply（应用规划，配合 --shot）；截图 docs/shot_assistant.png、shot_assistant_route.png、shot_assistant_tour.png。
-- 验证：	est_core 新增 ssistant 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；**1647 项通过 / 0 失败**。README.md、docs/用户手册.md、
-eport-draft.md、docs/report/README.md、docs/acceptance/要求对照表.md 中测试数同步为 1647。
+- 新增 include/ui/AssistantDialog.h、src/ui/AssistantDialog.cpp；主窗口顶部新增「小助手」按钮；对话框先展示解析结果与里程/时间，点「在地图上打开这条路线」才切换场景并调用现有 `routeTime` / `tour(kTourAuto)`；未改路线/TSP 算法，未改数据契约。
+- 新增调试参数 `--assistant "<一句话>"`（打开对话框并解析）和 `--assistant-apply`（应用规划，配合 `--shot`）；截图 docs/shot_assistant.png、shot_assistant_route.png、shot_assistant_tour.png。
+- 验证：`test_core` 新增 `assistant` 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；**1647 项通过 / 0 失败**。README.md、docs/用户手册.md、docs/report/report-draft.md、docs/report/README.md、docs/acceptance/要求对照表.md 中测试数同步为 1647。
 - 真实外部 AIGC 多模型对比仍需要 API key；本次不伪造模型响应/用量，不把本地解析写成 LLM 调用。
 
 ## D38 report.doc 生成（12/23）
 
 - 用户要求先做 report.doc。仓库无学校官方模板（旧 release-test 的 report.doc 仅 237 字节占位），因此按 docs/report/TEMPLATE.md 的 8 章结构生成自制干净封面 + 页眉页脚 + 可更新目录 + 七张主流程截图。
-- 新增 	ools/build_report_doc.py：从 docs/report/report-draft.md 生成 
-eport.docx（python-docx；封面、页码字段、TOC 域、三线感表格、代码块、7 图）；新增 	ools/build_report_word.ps1：Word COM 更新字段并将 .docx 另存 Word 97-2003 
-eport.doc + 
-eport.pdf（必须用 SaveAs2(...,0)，旧 SaveAs 在本机新版 Word 会卡住）。
-- 产物：docs/report/report.doc（约 3.0 MB，OLE 文件头 D0CF11E0）、
-eport.docx（约 2.86 MB）、
-eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 1647，含小助手 5.6 节与 7 张截图。
+- 新增 `tools/build_report_doc.py`：从 `docs/report/report-draft.md` 生成 `report.docx`（python-docx；封面、页码字段、TOC 域、三线感表格、代码块、7 图）；新增 `tools/build_report_word.ps1`：Word COM 更新字段并将 `.docx` 另存 Word 97-2003 `report.doc` + `report.pdf`（必须用 SaveAs2(...,0)，旧 SaveAs 在本机新版 Word 会卡住）。
+- 产物：docs/report/report.doc（约 3.0 MB，OLE 文件头 D0CF11E0）、report.docx（约 2.86 MB）、report.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 1647，含小助手 5.6 节与 7 张截图。
 - 已更新 docs/report/report-draft.md 的标题/日期/截图区、docs/report/README.md 状态与重建命令、README 的相关状态。
 - 提交前仍需：确认学校官方模板（如有）与三位真实姓名/学号；5 人可用性、真实 AIGC 多模型对比与最终打包另做。
-
 
 ## D39 行迹小助手接入真 DeepSeek AI + 本地回退（12/23）
 
@@ -547,3 +539,12 @@ eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 16
 
 - 文档：README/用户手册/report-draft 已加入在线 DeepSeek + 回退说明与 4 张截图；`docs/report/report.docx` 已重新生成（含在线 AI 说明，约 2.87 MB）；`report.doc/pdf` 未能重新生成（Word COM 更新目录时超时/卡住，旧 report.doc 为 11:09 版本，不含在线 AI 段；后续可重跑 `tools\build_report_word.ps1`）。
 - 新软件：`build\travel.exe` 已更新并复制到 `dist\travel.exe`；`dist/data` 仍为新独立地图数据。
+
+
+## D40 report.doc/pdf 同步 D39（在线 DeepSeek 小助手；12/23）
+
+- D39 合并后 `report.docx` 已含在线 DeepSeek 小助手说明，但 `report.doc/pdf` 仍是旧版（不含在线 AI 段）。本次在 `docs/report-doc-latest` 分支补同步。
+- 在 `docs/report/report-draft.md` 增加第 8 张图：`shot_assistant_online.png`（DeepSeek 在线小助手：三景点推荐 + AI 解读）；重新生成 `report.docx`，更新目录后用 Word 另存 `report.doc`（Word 97-2003，约 3.1 MB）和 `report.pdf`。
+- 结果：**23 页、8 张截图**；PDF 文本可检索到“DeepSeek 在线小助手”“在线 DeepSeek 路径”“图 6-8”“1647”。
+- `tools/build_report_word.ps1` 仍为辅助脚本；本机 Word 在更新 TOC/字段后 Quit() 偶发挂住，已改为拆成“更新字段保存 docx”与“只读打开另存 doc/pdf”两阶段，并在报告 README 注明卡住时的处理方式。最终 doc/pdf 已由更新后的 docx 成功导出（字节签名/PDF 页数校验）。
+- README、`docs/report/README.md` 页数/截图数同步为 23 页 / 8 张。

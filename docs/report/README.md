@@ -1,15 +1,15 @@
 # 报告与交付物 · 工作说明
 
-> 本目录用于存放学校课程设计报告（`report.doc`）的底稿与素材。当前进度：**report.doc / report.docx / report.pdf 已生成（封面 + 目录 + 8 章 + 7 张截图，22 页）**；
+> 本目录用于存放学校课程设计报告（`report.doc`）的底稿与素材。当前进度：**report.doc / report.docx / report.pdf 已生成（封面 + 目录 + 8 章 + 8 张截图，23 页）**；
 > 用户手册、小论文草稿、周报、11 组实验（E1–E11）与验收走查已入库。剩余：学校官方模板（如有）与真实姓名/学号确认、5 人可用性测试、真实 AIGC 模型对比与最终提交包。
 
 ## 文件
 
 | 文件 | 用途 | 状态 |
 | --- | --- | --- |
-| [`report.doc`](report.doc) | **课程设计报告最终文档**（Word 97-2003，封面 + 目录 + 8 章 + 7 张截图） | 已生成（3.0 MB，Word 打开）；Word 统计 22 页 |
+| [`report.doc`](report.doc) | **课程设计报告最终文档**（Word 97-2003，封面 + 目录 + 8 章 + 8 张截图，含 D39 在线 DeepSeek 小助手） | 已生成（3.1 MB，Word 打开）；Word 统计 23 页 |
 | [`report.docx`](report.docx) | 同内容可编辑版（python-docx 生成，Word 更新目录） | 已生成，便于继续改姓名/模板 |
-| [`report.pdf`](report.pdf) | 预览/查版式（由 Word 导出） | 已生成，22 页 |
+| [`report.pdf`](report.pdf) | 预览/查版式（由 Word 导出） | 已生成，23 页 |
 | [`report-draft.md`](report-draft.md) | 报告 8 章内容底稿（Markdown，含截图引用、E1–E11 实验表、数据字典） | 已更新为最终内容（1647 测试、小助手） |
 | [`../用户手册.md`](../用户手册.md) | 用户手册（可作报告第 8 章 + `document` 交付物） | 已成稿，待可用性测试后微调 |
 | [`../小论文.md`](../小论文.md) | ≥2 页 A4 小论文草稿（摘要/引言/方法/实验/结论/参考文献） | 已成稿，待排版定稿 |
@@ -44,11 +44,11 @@
 ## 重新生成报告
 
 ```powershell
-python tools\build_report_doc.py       # report-draft.md -> report.docx（封面/目录字段/表格/7 图）
+python tools\build_report_doc.py       # report-draft.md -> report.docx（封面/目录字段/表格/8 图）
 powershell -File tools\build_report_word.ps1  # Word 更新字段，另存 report.doc + report.pdf
 ```
 
-Word COM 版本已修成 `SaveAs2(..., 0)`（`SaveAs` 在新版 Word 上可能卡住）；生成后请检查目录页码与封面姓名。
+Word COM 版本已改为 `SaveAs2(..., 0)`（`SaveAs` 在新版 Word 上可能卡住）。本机 Word 在 `Fields.Update()`/保存后退出时偶尔会挂住；本次最终产物已由更新后的 `report.docx` 另存生成。如果重跑脚本卡住：结束 `WINWORD`、确认 `report.docx` 已更新，再在 Word 打开 `report.docx` 另存为 `.doc` 并导出 PDF 即可；生成后检查目录页码与封面姓名。
 
 ## 写作口径提醒（避免前后矛盾）
 

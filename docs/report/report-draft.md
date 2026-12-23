@@ -238,6 +238,8 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 
 ![图 6-7 小助手推荐：三个景点多点闭环](../shot_assistant_tour.png)
 
+![图 6-8 DeepSeek 在线小助手（三景点推荐 + AI 解读）](../shot_assistant_online.png)
+
 ### 6.2 自动测试
 
 - `test_core`：**1647 项通过 / 0 失败**，约 30 s；覆盖索引/朴素对拍、210 场景、推荐/动态热度/周边、SHA-256/登录注册/失败锁定/注册写盘、时变/混合、TSP 四算法对拍、Huffman、日记索引/服务/权限/压缩/媒体/重载、小助手解析。

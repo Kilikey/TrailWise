@@ -15,6 +15,9 @@ if (-not (Test-Path -LiteralPath $docx)) {
 $word = $null
 $document = $null
 try {
+    # Stage 1: update fields / TOC in the editable .docx and save it.
+    # (Do not combine this with SaveAs2 to .doc in the same Word instance on this machine:
+    #  that made Word hang after the field update.)
     $word = New-Object -ComObject Word.Application
     $word.Visible = $false
     $word.DisplayAlerts = 0
@@ -25,16 +28,27 @@ try {
     }
     $document.Repaginate() | Out-Null
     $document.Save() | Out-Null
+    $document.Close($false) | Out-Null
+    $document = $null
+    $word.Quit() | Out-Null
+    $word = $null
+
+    # Stage 2: open the updated docx read-only, save legacy .doc, export preview PDF.
     # 0 = wdFormatDocument (Word 97-2003 .doc), 17 = wdFormatPDF
+    $word = New-Object -ComObject Word.Application
+    $word.Visible = $false
+    $word.DisplayAlerts = 0
+    $document = $word.Documents.Open($docx, $false, $true, $false)
     $document.SaveAs2($doc, 0) | Out-Null
     $document.ExportAsFixedFormat($pdf, 17) | Out-Null
     $document.Close($false) | Out-Null
     $document = $null
+    $word.Quit() | Out-Null
+    $word = $null
     Write-Host "wrote $doc"
     Write-Host "wrote $pdf"
 }
 finally {
     if ($document) { try { $document.Close($false) | Out-Null } catch {} }
     if ($word) { try { $word.Quit() | Out-Null } catch {} }
-    if ($word) { [void][System.Runtime.InteropServices.Marshal]::FinalReleaseComObject($word) }
 }
