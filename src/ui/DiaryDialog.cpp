@@ -78,7 +78,7 @@ QString tagsText(int mask) {
 
 QString avgText(const ds::Diary& d) {
     if (d.scoreCnt <= 0) return QStringLiteral("暂无评分");
-    return QStringLiteral("★ %1（%2 人）").arg(d.avgScore(), 0, 'f', 1).arg(d.scoreCnt);
+    return QStringLiteral("★ %1（%2 次评分）").arg(d.avgScore(), 0, 'f', 1).arg(d.scoreCnt);
 }
 
 QString listItemText(const ds::AppService& svc, const ds::Diary& d) {

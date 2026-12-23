@@ -44,11 +44,12 @@ QString minuteText(double seconds) {
     return mins <= 0 ? QStringLiteral("<1 分钟") : QString("%1 分钟").arg(mins);
 }
 
-QString joinNames(const ds::SceneData& sc, const ds::Vector<int>& ids) {
+QString joinNames(const ds::SceneData& sc, const ds::Vector<int>& ids,
+                  const QString& sep = QStringLiteral(" → ")) {
     QString out;
     for (int id : ids) {
         if (id < 0 || id >= static_cast<int>(sc.pois.size())) continue;
-        if (!out.isEmpty()) out += QStringLiteral(" → ");
+        if (!out.isEmpty()) out += sep;
         out += QString::fromStdString(sc.pois[static_cast<std::size_t>(id)].name);
     }
     return out;
@@ -322,8 +323,7 @@ bool planWithOnlineAi(const ds::AppService& svc, int currentScene, const std::st
                           .arg(QString::fromStdString(sc.meta.name),
                                QString::fromUtf8(ds::AppService::modeName(mode)), aiTimeLabel(depart));
     if (tour) {
-        summary += QStringLiteral(" · 游览 %1 个地点：%2")
-                       .arg(ids.size()).arg(picked.join(QStringLiteral(" → ")));
+        summary += QStringLiteral(" · 游览 %1 个地点").arg(ids.size());
     } else {
         summary += QStringLiteral(" · 前往 %1").arg(picked.first());
     }
@@ -538,8 +538,10 @@ void AssistantDialog::runQuery() {
             result_->setText(QStringLiteral("这条多点路线没有规划成功：") + QString::fromStdString(tr.error));
             return;
         }
+        body += QStringLiteral("候选地点（未排序）：") +
+                joinNames(sc, plan_.targets, QStringLiteral("、")) + "\n";
         body += QStringLiteral("闭环顺序：") + joinNames(sc, tr.order) + QStringLiteral(" → 起点\n");
-        body += QStringLiteral("总里程 %1 · 预计 %2\n")
+        body += QStringLiteral("总里程 %1 · 路上约 %2\n")
                     .arg(distText(tr.length), minuteText(tr.time));
         body += QStringLiteral("算法：%1 · 自动按真实路网时间求 TSP 顺序")
                     .arg(QString::fromUtf8(ds::tourAlgorithmName(tr.algorithm)));
@@ -557,11 +559,12 @@ void AssistantDialog::runQuery() {
                                  .arg(QString::fromStdString(target.name)));
             return;
         }
-        body += QStringLiteral("总里程 %1 · 预计 %2 · 已匹配到 %3")
+        body += QStringLiteral("总里程 %1 · 路上约 %2 · 已匹配到 %3")
                     .arg(distText(r.length), minuteText(r.time),
                          QString::fromStdString(target.name));
     }
-    if (plan_.recommended) {
+    body += QStringLiteral("\n提示：预计时间为路上用时，不含游览/排队/休息。");
+    if (plan_.recommended && !aiSource_.startsWith(QStringLiteral("在线 AI"))) {
         body += QStringLiteral("\n提示：没有点名具体地点，按评分与热度选出了推荐项。");
     }
     if (!aiExplanation_.isEmpty()) body += QStringLiteral("\n\nAI 解读：") + aiExplanation_;

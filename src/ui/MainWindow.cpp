@@ -349,15 +349,15 @@ void MainWindow::buildUi() {
 
     auto* rBtns = new QHBoxLayout();
     rBtns->setSpacing(8);
-    auto* bNav = new QPushButton(QStringLiteral("开始导航"), routeCard_);
+    auto* bNav = new QPushButton(QStringLiteral("查看高亮路线"), routeCard_);
+    bNav->setToolTip(QStringLiteral("仅在地图上高亮路线，不提供实时定位或逐向导航"));
     bNav->setStyleSheet(kPrimaryQss);
     bNav->setFixedHeight(36);
     bNav->setCursor(Qt::PointingHandCursor);
     connect(bNav, &QPushButton::clicked, this, [this] {
         if (routePoi_ < 0 || sceneIdx_ < 0) return;
         const ds::SceneData& sc = svc_.scene(sceneIdx_);
-        navigating_ = true;
-        showToast(QStringLiteral("导航中 · 沿高亮路线前往 %1")
+        showToast(QStringLiteral("已高亮路线 · 前往 %1")
                       .arg(qs(sc.pois[static_cast<std::size_t>(routePoi_)].name)));
     });
     auto* bClear = new QPushButton(QStringLiteral("清除"), routeCard_);
@@ -969,6 +969,8 @@ void MainWindow::applyScene(int index) {
     canvas_->setCategoryFilter(0);
 
     sceneBtn_->setLabelText(qs(sc.meta.name) + QStringLiteral(" ▾"));
+    search_->edit()->setPlaceholderText(
+        QString("只搜「%1」：景点、教学楼、食堂、洗手间…").arg(qs(sc.meta.name)));
     for (int i = 0; i < chips_.size(); ++i) chips_[i]->setChecked(i == 0);
 
     detail_->hide();
@@ -1017,12 +1019,14 @@ void MainWindow::hidePopovers() {
         svc_.searchSort(sceneIdx_, q.toStdString(), filterCat_, searchSort_, 6, ids);
         clearPanel();
         if (ids.empty()) {
-            showPanelTitle(QStringLiteral("没有找到匹配的地点"));
+            showPanelTitle(QString("在「%1」没有找到匹配；切换场景再搜")
+                               .arg(qs(svc_.scene(sceneIdx_).meta.name)));
         } else {
             static const char* kSortShort[] = {"综合", "热度", "评分"};
-            showPanelTitle(QStringLiteral("搜索 “%1” · %2")
+            showPanelTitle(QStringLiteral("搜索 “%1” · %2 · %3")
                                .arg(q)
-                               .arg(QString::fromUtf8(kSortShort[searchSort_])));
+                               .arg(QString::fromUtf8(kSortShort[searchSort_]))
+                               .arg(qs(svc_.scene(sceneIdx_).meta.name)));
             const ds::SceneData& sc = svc_.scene(sceneIdx_);
             for (int i : ids) {
                 const ds::Poi& p = sc.pois[static_cast<std::size_t>(i)];
@@ -1092,9 +1096,10 @@ void MainWindow::selectPoi(int index) {
     detailName_->setText(qs(p.name));
     detailMeta_->setText(poiMetaText(p));
 
-    const ds::RouteResult r = svc_.route(sceneIdx_, sc.meta.startNode, p.nodeId, 0);
+    const ds::RouteResult r =
+        svc_.routeTime(sceneIdx_, sc.meta.startNode, p.nodeId, 0, departSlice_);
     if (r.ok) {
-        detailDist_->setText(QString("距当前位置 %1 · 步行约 %2")
+        detailDist_->setText(QString("距默认入口 %1 · 当前时段步行约 %2")
                                  .arg(fmtDist(r.length))
                                  .arg(fmtMinutes(r.time)));
     } else {
@@ -1199,7 +1204,8 @@ void MainWindow::showRecommend() {
     const ds::SceneData& sc = svc_.scene(sceneIdx_);
 
     clearPanel();
-    QString title = QStringLiteral("为你推荐");
+    const QString sceneName = qs(sc.meta.name);
+    QString title = QStringLiteral("为你推荐 · ") + sceneName;
     if (currentUser_ >= 0 && currentUser_ < svc_.userCount()) {
         title += QStringLiteral(" · ") + qs(svc_.user(currentUser_).name);
     }
@@ -1233,7 +1239,8 @@ void MainWindow::showRecommend() {
     filterBox->show();
 
     if (ids.empty()) {
-        auto* empty = makeLabel(QStringLiteral("当前兴趣和类别下没有可推荐的地点，试试多选几个兴趣"), 12,
+        auto* empty = makeLabel(QString("当前兴趣和类别下在「%1」没有可推荐的地点，试试多选几个兴趣或换个场景")
+                                    .arg(sceneName), 12,
                                 theme::muted());
         empty->setContentsMargins(12, 8, 12, 10);
         panelLay_->addWidget(empty);
@@ -1314,7 +1321,7 @@ void MainWindow::applyMode(int mode) {
     const ds::RouteResult r =
         svc_.routeTime(sceneIdx_, sc.meta.startNode, target.nodeId, mode, departSlice_);
 
-    const QString label = QString("出发 %1 · %2 · 我的位置 → %3")
+    const QString label = QString("出发 %1 · %2 · 默认入口 → %3")
                               .arg(timeOfSlice(departSlice_))
                               .arg(qs(ds::AppService::modeName(mode)))
                               .arg(qs(target.name));
@@ -1334,7 +1341,7 @@ void MainWindow::applyMode(int mode) {
     if (modes.size() + 1 != r.nodes.size()) modes.clear();
     canvas_->setRoute(r.nodes, modes);
     canvas_->focusRoute(r.nodes);
-    routeStat_->setText(QString("%1 · %2").arg(fmtDist(r.length)).arg(fmtMinutes(r.time)));
+    routeStat_->setText(QString("%1 · 路上约 %2").arg(fmtDist(r.length)).arg(fmtMinutes(r.time)));
     routeSub_->setText(label);
 
     // 把连续同方式的路段聚合为“分段”，用于路线卡展示逐段拥挤度与方式序列
@@ -1360,34 +1367,35 @@ void MainWindow::applyMode(int mode) {
         if (seg.cong < l.minCong) l.minCong = seg.cong;
         if (seg.cong > l.maxCong) l.maxCong = seg.cong;
     }
+    auto congWord = [](double c) {
+        if (c >= 0.9) return QStringLiteral("畅通");
+        if (c >= 0.75) return QStringLiteral("较畅通");
+        if (c >= 0.6) return QStringLiteral("一般");
+        if (c >= 0.45) return QStringLiteral("较拥挤");
+        return QStringLiteral("拥挤");
+    };
+    auto legText = [&congWord](const Leg& l) {
+        const double avg = l.time > 1e-9 ? l.congWeighted / l.time : l.maxCong;
+        return QString("%1 %2 · 约%3（%4）")
+            .arg(segModeName(l.mode))
+            .arg(fmtDist(l.len))
+            .arg(fmtMinutes(l.time))
+            .arg(congWord(avg));
+    };
     QString detail;
     if (!legs.empty()) {
         if (legs.size() == 1) {
-            const Leg& l = legs.front();
-            const double avg = l.time > 1e-9 ? l.congWeighted / l.time : l.maxCong;
-            if (l.maxCong - l.minCong < 0.005) {
-                detail = QString("逐段：%1 %2（均 %3）")
-                             .arg(segModeName(l.mode))
-                             .arg(avg, 0, 'f', 2)
-                             .arg(avg, 0, 'f', 2);
-            } else {
-                detail = QString("逐段：%1 %2–%3（均 %4）")
-                             .arg(segModeName(l.mode))
-                             .arg(l.minCong, 0, 'f', 2)
-                             .arg(l.maxCong, 0, 'f', 2)
-                             .arg(avg, 0, 'f', 2);
-            }
+            detail = QStringLiteral("逐段：") + legText(legs.front());
         } else {
             QString seq;
             for (const Leg& l : legs) {
-                const double avg = l.time > 1e-9 ? l.congWeighted / l.time : l.maxCong;
                 if (!seq.isEmpty()) seq += QStringLiteral(" → ");
-                seq += QString("%1 %2").arg(segModeName(l.mode)).arg(avg, 0, 'f', 2);
+                seq += legText(l);
             }
             detail = QStringLiteral("逐段：") + seq;
         }
         if (r.transferTime > 0.5) {
-            detail += QString(" · 换乘约 %1 秒").arg(qRound(r.transferTime));
+            detail += QString(" · 换乘约 %1 分钟").arg(qMax(1, qRound(r.transferTime / 60.0)));
         }
     }
     routeDetail_->setText(detail);
@@ -1599,13 +1607,14 @@ void MainWindow::planTour() {
                       .arg(tr.gap * 100.0, 0, 'f', 1)
                       .arg(tr.referenceIsOptimal ? QStringLiteral("最优") : QStringLiteral("下界"));
     }
-    QString text = QString("%1 · %2 · %3 · %4\n算法：%5 · 顺序：%6 → 起点")
+    QString text = QString("%1 · %2 · 路上约 %3 · %4\n算法：%5 · 顺序：%6 → 起点")
                        .arg(qs(ds::AppService::modeName(mode)))
                        .arg(fmtDist(tr.length))
                        .arg(fmtMinutes(tr.time))
                        .arg(gapText)
                        .arg(QString::fromUtf8(ds::tourAlgorithmName(tr.algorithm)))
                        .arg(seq);
+    text += QStringLiteral("\n提示：预计时间为路上用时，不含游览/排队/休息。");
     if (tr.capped) text += QStringLiteral("\n分支限界达到节点上限，返回当前最好解。");
     tourResult_->setText(text);
     updateTourHint();
