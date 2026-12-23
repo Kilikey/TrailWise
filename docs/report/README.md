@@ -35,12 +35,12 @@
 3. **可用性测试**：按 [`../可用性测试.md`](../可用性测试.md) 的任务卡找 5 位同学走 3 条流程，回填记录表并修问题。
 4. **合规风险**：已修复（D27）：F12/F14 日记排序/推荐改用自研二叉堆 / `ds::topK`，`DiaryIndex` 去重改用自研堆排序，生产 `src/` 无 `std::sort`。
 5. **AIGC**：真实外部模型 + 多模型对比需要 API key；当前仅本地兜底 + mock 验证。
-6. **最终回归**：`build/test_core.exe`（1456 项）、`python tools/check_scenes.py`、3 条固定演示流程（搜索/路线/多点/日记/AIGC）；更新截图。
+6. **最终回归**：`build/test_core.exe`（1647 项）、`python tools/check_scenes.py`、3 条固定演示流程（搜索/路线/多点/日记/AIGC）；更新截图。
 7. **提交包**：按上面目录打包；`run.exe` 用 `dist/` 整体（exe + data + Qt DLL），不要只放 exe；用 `--check-load` 在中文目录冒烟。
 
 ## 写作口径提醒（避免前后矛盾）
 
-- 测试数：`test_core` **1456** 项；`check_scenes.py` 总体 PASS。
+- 测试数：`test_core` **1647** 项；`check_scenes.py` 总体 PASS。
 - 实验：E1–E11 全部入库，同一台机器（i5-11400H，6C/12T）重跑；E4–E7 绝对耗时已按该机器替换。不要再引用旧 AMD 机器数字。
 - 压缩：真实 24 篇 Huffman 3,474 B（78.2%，1.278×）；LZSS 4,697 B（膨胀，0.945×）；1MB 长文 LZSS 1.772× 优于 Huffman 1.395×；Huffman Base64 后 4,656 B（>原文 4,440 B）。
 - E9：1 万篇无命中 4.34→0.011 ms（402.8×）、稀有词 7.4×、常见词 0.7×（倒排略慢）；不要写成“倒排所有查询都更快”。

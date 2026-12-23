@@ -103,13 +103,20 @@ int main(int argc, char** argv) {
         const bool diary = diaryAigc || diaryNew || args.contains("--diary") || !diaryQuery.isEmpty() ||
                            args.contains("--diary-mode") || args.contains("--diary-id");
         const bool diaryShot = diary || diaryAigc;
+        const int assistantIdx = args.indexOf("--assistant");
+        const QString assistantQuery =
+            (assistantIdx >= 0 && assistantIdx + 1 < args.size() && !args.at(assistantIdx + 1).startsWith("--"))
+                ? args.at(assistantIdx + 1) : QString();
+        const bool assistant = args.contains("--assistant") || !assistantQuery.isEmpty();
+        const bool assistantApply = args.contains("--assistant-apply");
         const int shotDelayIdx = args.indexOf("--shot-delay");
         const int shotDelay = (shotDelayIdx >= 0 && shotDelayIdx + 1 < args.size())
                                   ? args.at(shotDelayIdx + 1).toInt() : 500;
         QTimer::singleShot(900, &window, [&window, path, demo, mode, search, layers, sceneMenu, sceneQuery,
                                          sortKey, nearby, nearbyPoi, nearbyCat, recommend, demoUser,
                                          routePoi, depart, tour, tourPois, diary, diaryAigc, diaryMode,
-                                         diaryQuery, diaryId, diaryShot, diaryNew, shotDelay]() {
+                                         diaryQuery, diaryId, diaryShot, diaryNew, shotDelay, assistant,
+                                         assistantQuery, assistantApply]() {
             if (demoUser > 0) window.loginUserForDemo(demoUser);
             if (demo) window.runDemo();
             if (routePoi >= 0) window.routeToForDemo(routePoi);
@@ -130,9 +137,14 @@ int main(int argc, char** argv) {
             } else if (diary) {
                 window.openDiaryForDemo(diaryMode, diaryQuery, diaryId);
             }
-            QTimer::singleShot(shotDelay > 0 ? shotDelay : 500, &window, [&window, path, diaryShot]() {
+            if (assistant && !assistantApply) window.openAssistantForDemo(assistantQuery);
+            if (assistantApply && !assistantQuery.isEmpty()) {
+                window.applyAssistantQueryForDemo(assistantQuery);
+            }
+            QTimer::singleShot(shotDelay > 0 ? shotDelay : 500, &window,
+                               [&window, path, diaryShot, assistant]() {
                 QWidget* target = &window;
-                if (diaryShot) {
+                if (diaryShot || assistant) {
                     QWidget* aw = QApplication::activeWindow();
                     if (aw && aw != &window && qobject_cast<QDialog*>(aw)) {
                         target = aw;

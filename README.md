@@ -11,6 +11,7 @@
 > 报告 8 章草稿、用户手册、小论文草稿、周报与可用性测试模板已产出（`docs/report/`、`docs/用户手册.md`、`docs/小论文.md`）。
 > 验收走查、PPT 要求对照与提交包准备见 [`docs/acceptance/`](docs/acceptance/README.md)；教学提交包用 `tools/package_submission.ps1`。
 > 旅游日记 F10–F14（标题精确查找 / 全文检索 / 目的地·热度·评分排序 / Huffman 压缩 / 日记推荐）与 AIGC 旅游动画（外部接口 + 本地 Qt 兜底）已接入。
+> 提高项 **行迹小助手**已接入：一句话（场景 + 方式 + 时间 + 地点）→ 场景/方式/时间解析 → 最近的 POI 单点路线或多点 TSP 闭环；离线可用。
 > 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
 > 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
 >
@@ -43,6 +44,8 @@
 | ![旅游日记](docs/shot_diary.png) | ![写日记](docs/shot_diary_editor.png) |
 | ![日记推荐](docs/shot_diary_recommend.png) | ![AIGC 旅游动画](docs/shot_aigc.png) |
 | ![日记全文检索](docs/shot_diary_search.png) | ![AIGC 外部接口验证](docs/shot_aigc_remote.png) |
+| ![一句话小助手](docs/shot_assistant.png) | ![小助手规划路线](docs/shot_assistant_route.png) |
+| ![小助手多点闭环](docs/shot_assistant_tour.png) | |
 
 ## 构建
 
@@ -61,7 +64,7 @@ cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Releas
       -DCMAKE_PREFIX_PATH=D:/Qt/6.11.1/mingw_64 `
       -DCMAKE_CXX_COMPILER=D:/Qt/Tools/mingw1310_64/bin/g++.exe
 cmake --build D:/dev/travel/build -j 8
-.\build\test_core.exe        # 核心层 1614 项断言（含索引对拍、210 场景、路线、TSP、Huffman、日记索引/服务）
+.\build\test_core.exe        # 核心层 1647 项断言（含索引对拍、210 场景、路线、TSP、Huffman、日记索引/服务）
 .\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
 .\build\bench_core.exe data docs\experiments   # E1–E11 对比实验（或 tools\run_experiments.ps1）
 ```
@@ -119,8 +122,8 @@ travel/
 │   ├── algo/                   TopK（小顶堆）/ Dijkstra（含截断）/ TimeRoute（F6/F7）/ Tsp（F8）
 │   ├── index/                  SceneIndex（POI）+ DiaryIndex（标题哈希 / 全文 bigram 倒排）
 │   ├── store/                  DataStore：CSV -> 场景数据 + 用户表
-│   ├── service/                AppService：搜索 / 路线 / 多点闭环 / 周边 / 推荐 / 登录注册 / 日记 F10–F14；Diary 模型
-│   └── ui/                     Theme / Icons / Widgets / MapCanvas / LoginDialog / MainWindow / DiaryDialog / AigcDialog
+│   ├── service/                AppService：搜索 / 路线 / 多点闭环 / 周边 / 推荐 / 登录注册 / 日记 F10–F14；Diary 模型；AiAssistant 一句话解析
+│   └── ui/                     Theme / Icons / Widgets / MapCanvas / LoginDialog / MainWindow / DiaryDialog / AigcDialog / AssistantDialog
 ├── src/                        与 include 一一对应的实现
 ├── data/                       210 个场景 + users.csv + congestion.csv + diaries.csv + media/（约 122 MB）
 ├── data_templates/             真实模板（7 套）
@@ -139,7 +142,7 @@ travel/
 ├── tools/scene_names_start.csv 210 个场景名单（每人 70，owner 列）
 ├── tools/scenes_meta_*.csv     每个场景的 template/heat/rating
 ├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
-├── tests/test_core.cpp         核心层断言（当前 1614 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
+├── tests/test_core.cpp         核心层断言（当前 1647 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
 ├── tests/bench/bench_core.cpp  E1–E11 对比实验（排序/top-K/查找/路线/范围查询/日记检索/压缩/并发）
 ├── tools/run_experiments.ps1   一键编译并复现 E1–E11，写 docs/experiments/E*.csv
 ├── tools/package_submission.ps1 教学目标提交包：姓名1-姓名2-姓名3/{report.doc,run.exe,source_code,document}
@@ -197,7 +200,7 @@ ui  →  service  →  algo  →  core
 - 全屏地图画布：拖拽平移、滚轮缩放（以光标为锚点）、平滑缩放动画、点选/悬停
 - 底图：真实建筑轮廓（OSM 多边形）/ 绿地 / 水面 / 校园面域 / 步行广场 / 白色道路（含描边）、路线（白描边；步行蓝 / 自行车绿 / 电瓶车橙分段着色）
 - POI：类别配色圆点、**真实楼宇轮廓 + 名称**（放得下才画，自动避让）、选中水滴针、悬停放大
-- 顶部：品牌 + 场景切换（210 项，可搜索、可滚动）、账号 chip（未登录 / 当前用户名）、搜索框（实时结果列表）、7 个类别 chip、排序按钮（综合/热度/评分）、推荐入口、多点入口、日记入口
+- 顶部：品牌 + 场景切换（210 项，可搜索、可滚动）、账号 chip（未登录 / 当前用户名）、搜索框（实时结果列表）、7 个类别 chip、排序按钮（综合/热度/评分）、推荐入口、多点入口、日记入口、**小助手入口**
 - 左下：POI 详情卡（评分/热度/步行距离）+「到这里」「周边」「点赞」（周边面板支持类别下拉/输入类别名过滤）
 - 推荐面板：兴趣可多选（登录后默认取当前用户的兴趣，未登录为全部兴趣），候选 = 兴趣 ∩ 当前类别，按评分+热度取 Top 10；点赞 +100 热度后重开面板会按新热度刷新
 - 登录 / 注册对话框：用户名 + 密码；可退出登录/切换账号；注册可选 8 个兴趣并自动登录；当前用户与角色显示在账号 chip / 对话框中
@@ -206,6 +209,7 @@ ui  →  service  →  algo  →  core
 - 旅游日记窗口（F10–F14）：左侧日记列表 + 右侧详情；支持全文/标题精确检索、目的地/热度/评分排序、“推荐”Top 10、“我的日记”、写日记/编辑/删除（本人或 admin）、1–5 分评分、Huffman 存档比例与解压校验、媒体缩略图
 - 写日记编辑器：标题、210 场景目的地下拉、8 个兴趣标签、图片/视频导入（复制到 `data/media/`）、多行正文
 - AIGC 旅游动画窗口：外部模型可配置生成分镜字幕；无 key/失败时本地兜底——用正文句子 + `data/media/` 图片 + Qt 渐变/Ken Burns 动画播放 4 帧左右的分镜；可暂停/重播
+- 行迹小助手对话框：一句话输入 + 示例 + 解析结果（场景、方式、时间、目标/推荐说明、路线统计）；可一键「在地图上打开这条路线」；多目标自动进入 F8 多点闭环
 - 右侧：图层（4 个开关）、定位、放大、缩小；左下比例尺；右下 OSM 署名
 
 **交互**：点击 POI 或搜索结果 → 详情卡；「到这里」→ 出路线；「周边」→ 300 米内设施按图距离排序，
@@ -217,6 +221,7 @@ ui  →  service  →  algo  →  core
 点顶部「多点」进入闭环模式：在地图上点 POI 加入/取消目标（最多 8 个），在卡片里拖动排序、选算法/方式/出发时段后点「规划闭环」，
 地图显示编号与闭环路线、卡片显示顺序与总览；再点「多点」或关闭卡片即退出，回到单目标路线模式；
 点顶部「日记」进入旅游日记：未登录可浏览/搜索/看动画；登录后可写日记、评分、管理自己的日记（admin 可管理全部）；
+点顶部「小助手」，输入 `上午10点步行去颐和园佛香阁` 或 `颐和园半日游，推荐三个必去景点`，核对解析结果后点「在地图上打开这条路线」；也支持 `骑车逛清华，找一家咖啡馆`。助手只做本地意图解析与调用现有 `routeTime` / `tour`，不改变路线算法。
 搜索框支持全文/标题精确切换，排序支持目的地/热度/评分，点「推荐」按当前用户兴趣（未登录按热度/评分）出 Top 10；
 日记详情可「生成旅游动画」「解压校验」；「压缩存档」为全部日记补 Huffman 存档；
 类别 chip 过滤；场景切换；Esc/点击空白处收起弹层（弹层在点击地图时收起）。
@@ -247,6 +252,8 @@ ui  →  service  →  algo  →  core
 .\build\travel.exe --shot out.png --layers          # 图层面板
 .\build\travel.exe --shot out.png --scene 178 --demo  # 切到第 178 个场景（1-based）
 .\build\travel.exe --shot out.png --scene-menu --scene-query 大学   # 场景菜单 + 搜索词
+.\build\travel.exe --shot out.png --assistant "上午10点步行去颐和园佛香阁"   # 一句话小助手对话框
+.\build\travel.exe --shot out.png --assistant "颐和园半日游，推荐三个必去景点" --assistant-apply   # 直接应用推荐闭环
 ```
 
 **AIGC 旅游动画（外部接口 + 本地兜底）**
@@ -261,6 +268,16 @@ ui  →  service  →  algo  →  core
 - 日志：运行时追加 `data/aigc_log.csv`（time,diaryId,provider,usedRemote,status）；人读记录见 [docs/llm-log/AIGC.md](docs/llm-log/AIGC.md)。
 - 已用本地 mock HTTP 服务验证外部分支：返回 4 条 captions，状态显示“来源：外部模型 mock-travel-v1”，`usedRemote=1`；
   真实外部模型因当前环境没有 key 未实际调用（详见 llm-log）。
+
+**行迹小助手（提高项：一句话规划路线）**
+
+- 入口：顶部「小助手」；输入一句话，点「帮我规划」。支持省略场景（沿用当前场景）、场景简称（如 `清华`、`北大`、`北邮`）、
+  步行/自行车/电瓶车/混合、`10:00` / `上午10点` / `下午3点` / `10点半` 等时间、点名 1 个或多个 POI（多个自动走 F8 多点闭环）、
+  类别词（咖啡/洗手间/食堂/图书馆/停车场等）和推荐意图（“半日游”“推荐三个必去景点”）。
+- 解析结果先在对话框展示：场景、方式、出发时间、目标列表、里程/时间；多点会显示 TSP 访问顺序。点「在地图上打开这条路线」才应用，
+  避免输入被误解时直接跳转；应用后复用现有路线卡/多点闭环卡和地图高亮。
+- 核心解析在 `include/service/AiAssistant.h`、`src/service/AiAssistant.cpp`，纯本地、确定性、离线可用；不是外部大模型调用。
+  若要接外部大模型，只替换意图解析入口即可，路线/多点仍由现有自研算法计算。
 
 ## 数据格式（`data/*.csv`，UTF-8）
 
@@ -325,10 +342,10 @@ ui  →  service  →  algo  →  core
 
 - 210 个场景（`data/`，2026-12-22 起为独立地图版）：**1,056,667 节点、2,115,014 有向边、28,578 POI、69,033 面域、7,583 轮廓**；CSV 约 126 MB（含媒体约 128 MB；congestion.csv 60480 行、diaries.csv 24 行、media 4 张图）。
 - 数据由 `maps/<owner>/<id>/`（210 张，每张 5 CSV + meta + qa）经 `python tools/merge_maps.py --out data_new --apply` 合并、`tools/build_congestion.py` 重算拥挤度；合并时剔除 41 条孤立 footprint。
-- `python tools/check_scenes.py` 总体 PASS（210/210、用户 12 ≥ 10、tags 合法、拥挤度 60480 行、日记 24 条）；`test_core` **1614 项通过 / 0 失败**。
+- `python tools/check_scenes.py` 总体 PASS（210/210、用户 12 ≥ 10、tags 合法、拥挤度 60480 行、日记 24 条）；`test_core` **1647 项通过 / 0 失败**。
 - 210 张独立地图全部通过（新建筑口径：具名建筑 POI + `areas.csv` 的 `kind=4` 无名真实建筑）；无重复 bbox；闭 70/70、王 70/70、石 70/70（含 7 张原模板归档）。
 - 旧的 7 套模板/`data_templates/`/`fetch_osm.py`/`build_scenes.py`/`assign_templates.py` 保留作历史对照与回归；**当前 `data/` 不再由模板实例化生成**。
-- 性能：新数据启动约 14 秒；`test_core`（1614 项）约 30–85 秒（含 5 次全量装载）；E11 单独运行进程工作集约 221.5 MB。
+- 性能：新数据启动约 14 秒；`test_core`（1647 项）约 30–85 秒（含 5 次全量装载）；E11 单独运行进程工作集约 221.5 MB。
 - 只改 `data/` 不改代码时，CMake POST_BUILD 不会触发；跑界面前记得同步 `build/data`、`dist/data`（本次已同步）。
 
 抓取要点（踩过的坑都写进脚本注释和 `docs/decision-log.md`）：
@@ -357,7 +374,7 @@ ui  →  service  →  algo  →  core
 
 ## 210 张独立真实地图（已完成，2026-12-22）
 
-> 已完成：**210/210 张独立地图**已生成并合并进 `main`；`data/` 已切换为独立地图版；`tools/merge_maps.py` 合并，`tools/build_congestion.py` 重算，`check_scenes.py` PASS，`test_core` 1614 PASS。详见 `docs/decision-log.md` D30–D36。
+> 已完成：**210/210 张独立地图**已生成并合并进 `main`；`data/` 已切换为独立地图版；`tools/merge_maps.py` 合并，`tools/build_congestion.py` 重算，`check_scenes.py` PASS，`test_core` 1647 PASS。详见 `docs/decision-log.md` D30–D36。
 
 - 分配：闭 001–070、石 071–140、王 141–210（每人 70；校园 105 / 景区 105；原 7 套模板对应的 7 个场景直接归档）。工作表：`work/assign_{bi,shi,wang}.csv`；总表 `work/scene_work_210.csv`；规则 `maps/README.md`、`work/README.md`。
 - 建筑口径（2026-12-22 更新）：建筑 = 具名建筑 POI（`footprints`）+ `areas.csv` 中 `kind=4` 的无名真实建筑面域（互斥、不重复计），见 D30。
@@ -435,6 +452,7 @@ ui  →  service  →  algo  →  core
 15. 中文目录下读写数据：`std::ifstream/ofstream` 直接接收 UTF-8 路径在 Windows 上会按 ANSI 代码页解释，含中文的提交目录（`姓名1-姓名2-姓名3`）会“数据装载失败”。
     已改用 `std::filesystem::u8path`（`DataStore.cpp`、`AppService.cpp`），并加 `--check-load` 自检；打包脚本在中文目录下冒烟通过。
 16. 核心算法自研：F12/F14 的日记排序/推荐已改用自研二叉堆 / `ds::topK`（`AppService.cpp`），`DiaryIndex` 的 bigram 去重也改用自研堆排序，生产 `src/` 已没有 `std::sort` 调用（CSV 解析中仍用 `std::vector`，属于 I/O 辅助，不是核心算法）。
+17. 行迹小助手：本地语义解析（不是 LLM），支持常见别名、时间/方式/类别关键词和最多 8 个点名 POI；未点名地点时按类别/评分/热度推荐，不能理解复杂多轮追问。它只调用现有 `routeTime` / `tour`，不新增或替代核心算法；测试见 `test_core` 的 `assistant` 组。
 
 下一步按计划书顺序：
 
@@ -448,6 +466,7 @@ ui  →  service  →  algo  →  core
 - [x] E4–E7 对比实验（线性/堆 Dijkstra、8/16/32/96 时间片、状态扩展 V→3V、TSP 四算法规模/质量；`tests/bench/bench_core.cpp` + `docs/experiments/`）
 - [x] 日记模块 F10–F14（编辑/浏览/评分、标题哈希、bigram 全文检索、目的地/热度/评分排序、Huffman 压缩、兴趣推荐、本人/admin 权限）
 - [x] AIGC 旅游动画（外部 HTTP 接口可配置 + 本地 Qt 动画兜底 + `docs/llm-log/` 记录）
+- [x] 行迹小助手：一句话规划路线（本地语义解析 + 单点路线 / 多点 TSP 闭环，`AiAssistant` + `AssistantDialog`）
 - [x] E1–E3、E8–E11 对比实验（排序/top-K/查找结构/范围查询/全文检索/Huffman-LZSS/并发；报告与原始数据见 `docs/experiments/`）
 - [x] 登录 / 注册 / 多用户（F15；12 个账号、salt + SHA-256、失败 5 次锁 30 秒、注册写回 users.csv、按登录用户兴趣推荐）
 - [x] 角色权限细化（日记本人/管理员权限）

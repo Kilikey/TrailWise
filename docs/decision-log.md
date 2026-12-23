@@ -500,3 +500,14 @@
   - E1–E11 用新 data 重跑（`tools/run_experiments.ps1`），新 CSV 已写入 `docs/experiments/`；报告 6.3 与数据规模/测试数已更新；E*.md 顶部加注：正文旧数，以 CSV/报告为准。
   - `build/data`、`dist/data` 已同步新 data；`dist/travel.exe --shot` 验证：打开 scene 29 显示“莲花池公园”独立地图（截图见 `docs/shot_maps/new_app_029.png`），`--check-load` exit 0。
 - 仍待：报告套模板 `report.doc`、5 人可用性测试、最终提交包、真实 AIGC 多模型对比、演示彩排；E*.md 文本未逐篇重写（CSV 已新）。
+
+## D37 行迹小助手 · 一句话规划路线（提高项；12/23）
+
+- 用户提出提高项：内嵌 AI 小助手，一句话帮忙规划路线；选择先做这一项可演示的增量功能。
+- 新增 include/service/AiAssistant.h、src/service/AiAssistant.cpp：本地确定性中文意图解析（不是 LLM）。
+  - 场景完整名/常用简称，缺省沿用当前场景；交通方式关键词（步行/自行车/电瓶车/混合，支持简单否定和组合）；HH:MM/上午10点/下午3点/10点半 时间 → 15 分钟片。
+  - 当前场景 POI 名称最长匹配（同名取评分/热度最高，最多 8 个）；多个 POI 自动走 F8 多点闭环；未点名时按类别词或推荐意图取评分/热度 top-k（默认 3 个景点）。
+- 新增 include/ui/AssistantDialog.h、src/ui/AssistantDialog.cpp；主窗口顶部新增「小助手」按钮；对话框先展示解析结果与里程/时间，点「在地图上打开这条路线」才切换场景并调用现有 outeTime / 	our(kTourAuto)；未改路线/TSP 算法，未改数据契约。
+- 新增调试参数 --assistant "<一句话>"（打开对话框并解析）和 --assistant-apply（应用规划，配合 --shot）；截图 docs/shot_assistant.png、shot_assistant_route.png、shot_assistant_tour.png。
+- 验证：	est_core 新增 ssistant 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；**1647 项通过 / 0 失败**。README.md、docs/用户手册.md、eport-draft.md、docs/report/README.md、docs/acceptance/要求对照表.md 中测试数同步为 1647。
+- 真实外部 AIGC 多模型对比仍需要 API key；本次不伪造模型响应/用量，不把本地解析写成 LLM 调用。
