@@ -566,3 +566,13 @@ eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 16
 - 验证：`cmake --build build --target travel test_core -j 8` 成功；`build\\test_core.exe` **1647 pass / 0 fail**；`--assistant`/`--assistant-apply` 截图验证修改后文案（`build/uxfix_route.png`、`uxfix_tour.png`、`uxfix_assistant_tour.png`）。
 - 另修 M-07：日记评分由“★ 4.9（52 人）”改“★ 4.9（52 次评分）”，不把累计提交次数当人数。
 - 文档：`docs/可用性测试-AI启发式.md` 第 8 节添加修复记录；README/用户手册更新“查看高亮路线”等文案。其余 M/L 项保留待办。
+
+
+## D43 AI 走查余下 M/L 项全部修复（12/23）
+
+- 用户要求“全修啊，别有遗漏”。在 PR #8 分支继续修余下 19 条候选问题的中/低项；不改核心算法/数据契约。
+- 交互与状态：M-01 小助手在线请求可切“取消请求”、防重复提交、错误中文化；AIGC 外部字幕改由 QThread 后台获取，窗口先播本地分镜，返回后替换字幕/来源。M-04 多点重新排序有提示、改参数/目标显示“请重新规划”、清空/退出有确认。M-06 在线开关移到输入前，新增“换本地规则候选/换在线 AI 候选”，解析来源置顶。L-02 增加就地能力边界和“我理解为…”结果；L-03 算法下拉默认折叠为“高级算法 ▾”。
+- 文案与可读性：M-02 把 TSP/算法名折叠、把 Huffman/Base64/Qt/环境变量等改为“本机存档/校验存档/预览旅游动画/本机动画”等用户词；M-03 推荐条目加命中兴趣与排序说明；M-07 评分“次评分”；M-08 新增 AIGC“保存当前画面”PNG 与预览文案；M-09 搜索结果加默认入口距离/步行时间。
+- 截图：用当前构建重拍 17 张关键 docs 截图（主界面/搜索/推荐/周边/路线/多点/日记/AIGC/本地助手等）；依赖真实 DeepSeek 的 online/one 旧截图未重拍（当前环境无 key），fallback 截图已用无网络假端点重拍；docs 已注明。build 下新增验证截图 `uxfix_route.png`、`uxfix_tour2.png`、`uxfix_assistant2.png`、`uxfix_aigc.png`。
+- 验证：`cmake --build build --target travel test_core -j 8` 成功；`test_core` **1647 pass / 0 fail**；离线 `--assistant`/`--assistant-apply`、日记/AIGC 截图通过。`docs/可用性测试-AI启发式.md` 第 8 节改为“全部 19 项已处理”清单。
+- 额外：D39 在 `AssistantDialog.cpp` 为候选 POI 排序引入的 `std::sort` 已改为手写插入排序，恢复生产 `src/` 无 `std::sort`。

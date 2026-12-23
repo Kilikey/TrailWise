@@ -337,9 +337,9 @@ void DiaryDialog::buildUi() {
     recommendBtn_->setToolTip(QStringLiteral("按用户兴趣、评分与热度推荐日记 Top 10"));
     mineBtn_ = new QPushButton(QStringLiteral("我的日记"), this);
     mineBtn_->setCheckable(true);
-    compressBtn_ = new QPushButton(QStringLiteral("压缩存档"), this);
+    compressBtn_ = new QPushButton(QStringLiteral("本机存档"), this);
     compressBtn_->setObjectName("ghost");
-    compressBtn_->setToolTip(QStringLiteral("用 Huffman + Base64 为所有日记生成 comp 存档"));
+    compressBtn_->setToolTip(QStringLiteral("在本机保存压缩备份，离线也能校验"));
     newBtn_ = new QPushButton(QStringLiteral("写日记"), this);
     newBtn_->setObjectName("primary");
     bar->addWidget(search_);
@@ -405,9 +405,10 @@ void DiaryDialog::buildUi() {
     for (int s = 5; s >= 1; --s) rateBox_->addItem(QString("%1 分").arg(s), s);
     rateBox_->setFixedWidth(74);
     rateBtn_ = new QPushButton(QStringLiteral("提交评分"), this);
-    aigcBtn_ = new QPushButton(QStringLiteral("生成旅游动画"), this);
+    aigcBtn_ = new QPushButton(QStringLiteral("预览旅游动画"), this);
     aigcBtn_->setObjectName("primary");
-    verifyBtn_ = new QPushButton(QStringLiteral("解压校验"), this);
+    aigcBtn_->setToolTip(QStringLiteral("在窗口内预览旅游分镜；目前不导出视频"));
+    verifyBtn_ = new QPushButton(QStringLiteral("校验存档"), this);
     rateRow->addWidget(rateLbl);
     rateRow->addWidget(rateBox_);
     rateRow->addWidget(rateBtn_);
@@ -506,7 +507,7 @@ void DiaryDialog::reloadList() {
         }
     } else if (recommendMode_) {
         svc_.recommendDiaries(userIndex_, 10, ids);
-        hint = userIndex_ >= 0 ? QStringLiteral("为你推荐 Top 10 · 兴趣 ∩ 标签 + 评分/热度")
+    hint = userIndex_ >= 0 ? QStringLiteral("为你推荐 Top 10 · 按兴趣标签和评分/热度")
                                : QStringLiteral("热门推荐 Top 10 · 未登录按评分/热度");
     } else if (myOnly_ && userIndex_ >= 0 && userIndex_ < svc_.userCount()) {
         svc_.listUserDiaries(svc_.user(userIndex_).id, sortKey, 0, ids);
@@ -598,10 +599,10 @@ void DiaryDialog::showDetail(int diaryId, bool countView) {
         const int compBytes = static_cast<int>(ds::base64Decode(d->comp).size());
         const int textBytes = static_cast<int>(d->text.size());
         const double pct = textBytes > 0 ? 100.0 * compBytes / textBytes : 0.0;
-        comp_->setText(QStringLiteral("Huffman 存档：原 %1 B → 压缩 %2 B（%3%）；Base64 存档 %4 B")
+        comp_->setText(QStringLiteral("本机存档：原 %1 B → 压缩后 %2 B（%3%）；占用 %4 B")
                            .arg(textBytes).arg(compBytes).arg(pct, 0, 'f', 1).arg(static_cast<int>(d->comp.size())));
     } else {
-        comp_->setText(QStringLiteral("Huffman 存档：尚未生成（点顶部“压缩存档”生成）"));
+        comp_->setText(QStringLiteral("本机存档：尚未生成（点顶部“本机存档”生成）"));
     }
 
     const bool logged = userIndex_ >= 0 && userIndex_ < svc_.userCount();
@@ -781,24 +782,24 @@ void DiaryDialog::onVerifyComp() {
     std::string out;
     std::string err;
     if (!svc_.decompressDiary(currentDiaryId_, out, &err)) {
-        QMessageBox::warning(this, QStringLiteral("解压失败"), QString::fromStdString(err));
+        QMessageBox::warning(this, QStringLiteral("存档校验失败"), QString::fromStdString(err));
         return;
     }
     const ds::Diary* d = svc_.diaryById(currentDiaryId_);
     const bool same = d && out == d->text;
     if (same) {
-        QMessageBox::information(this, QStringLiteral("解压校验"),
-                                 QStringLiteral("Huffman 存档解码成功，与原文完全一致（%1 字节）。")
+        QMessageBox::information(this, QStringLiteral("校验存档"),
+                                 QStringLiteral("存档校验成功，与原文完全一致（%1 字节）。")
                                      .arg(static_cast<int>(out.size())));
     } else {
-        QMessageBox::warning(this, QStringLiteral("解压校验"), QStringLiteral("解压结果与原文不一致，请重新压缩存档。"));
+        QMessageBox::warning(this, QStringLiteral("校验存档"), QStringLiteral("存档内容与原文不一致，请重新生成存档。"));
     }
 }
 
 void DiaryDialog::onCompressAll() {
     std::string err;
     if (!svc_.compressAllDiaries(&err)) {
-        QMessageBox::warning(this, QStringLiteral("压缩失败"), QString::fromStdString(err));
+        QMessageBox::warning(this, QStringLiteral("存档失败"), QString::fromStdString(err));
         return;
     }
     int raw = 0, packed = 0;
@@ -811,8 +812,8 @@ void DiaryDialog::onCompressAll() {
         packed += static_cast<int>(ds::base64Decode(d->comp).size());
     }
     reloadList();
-    QMessageBox::information(this, QStringLiteral("压缩存档"),
-                             QStringLiteral("已为 %1 条日记生成 Huffman 存档。\n原文 %2 B → 压缩后 %3 B（%4%）。")
+    QMessageBox::information(this, QStringLiteral("本机存档"),
+                             QStringLiteral("已为 %1 条日记生成压缩备份。\n原文 %2 B → 压缩后 %3 B（%4%）。")
                                  .arg(static_cast<int>(ids.size()))
                                  .arg(raw).arg(packed)
                                  .arg(raw > 0 ? 100.0 * packed / raw : 0.0, 0, 'f', 1));

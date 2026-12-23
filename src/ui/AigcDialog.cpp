@@ -1,5 +1,6 @@
 #include "ui/AigcDialog.h"
 
+#include <memory>
 #include <utility>
 
 #include <QColor>
@@ -8,6 +9,7 @@
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QFont>
 #include <QFontMetrics>
@@ -17,12 +19,14 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QLinearGradient>
+#include <QMessageBox>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPainter>
 #include <QPixmap>
 #include <QPushButton>
+#include <QThread>
 #include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -64,23 +68,23 @@ QStringList splitSentences(const QString& text) {
 QStringList envCaptions(const ds::AppService& svc, const ds::Diary& d, QString* outProvider,
                         QString* outNote, bool* outUsedRemote) {
     *outUsedRemote = false;
-    *outNote = QStringLiteral("未配置外部模型");
+    *outNote = QStringLiteral("未连接在线 AI");
     const QString endpoint = qEnvironmentVariable("TRAILWISE_AIGC_ENDPOINT").trimmed();
     const QString key = qEnvironmentVariable("TRAILWISE_AIGC_KEY").trimmed();
     QString model = qEnvironmentVariable("TRAILWISE_AIGC_MODEL").trimmed();
     if (model.isEmpty()) model = QStringLiteral("trailwise-remote");
-    *outProvider = QStringLiteral("外部模型 ") + model;
+    *outProvider = QStringLiteral("在线 AI · ") + model;
     if (endpoint.isEmpty() || key.isEmpty()) {
-        if (endpoint.isEmpty() && key.isEmpty()) *outNote = QStringLiteral("未配置 TRAILWISE_AIGC_ENDPOINT / TRAILWISE_AIGC_KEY");
-        else if (key.isEmpty()) *outNote = QStringLiteral("缺少 TRAILWISE_AIGC_KEY");
-        else *outNote = QStringLiteral("缺少 TRAILWISE_AIGC_ENDPOINT");
-        *outProvider = QStringLiteral("本地兜底 · Qt 动画");
+        if (endpoint.isEmpty() && key.isEmpty()) *outNote = QStringLiteral("未连接在线 AI，使用本机动画");
+        else if (key.isEmpty()) *outNote = QStringLiteral("在线 AI 配置不完整，使用本机动画");
+        else *outNote = QStringLiteral("缺少在线字幕地址，使用本机动画");
+        *outProvider = QStringLiteral("本机动画（离线可用）");
         return QStringList();
     }
     const QUrl url(endpoint);
     if (!url.isValid() || url.scheme().isEmpty()) {
-        *outNote = QStringLiteral("外部接口地址无效");
-        *outProvider = QStringLiteral("本地兜底 · Qt 动画");
+        *outNote = QStringLiteral("在线 AI 地址无效，使用本机动画");
+        *outProvider = QStringLiteral("本机动画（离线可用）");
         return QStringList();
     }
 
@@ -109,8 +113,8 @@ QStringList envCaptions(const ds::AppService& svc, const ds::Diary& d, QString* 
     req.setRawHeader("Accept", "application/json");
     QNetworkReply* reply = nam.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
     if (!reply) {
-        *outNote = QStringLiteral("外部请求创建失败");
-        *outProvider = QStringLiteral("本地兜底 · Qt 动画");
+        *outNote = QStringLiteral("在线 AI 请求创建失败，使用本机动画");
+        *outProvider = QStringLiteral("本机动画（离线可用）");
         return QStringList();
     }
     QEventLoop loop;
@@ -124,17 +128,17 @@ QStringList envCaptions(const ds::AppService& svc, const ds::Diary& d, QString* 
     const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     if (!reply->isFinished()) {
         reply->abort();
-        error = QStringLiteral("外部模型超时");
+        error = QStringLiteral("在线 AI 响应超时");
     } else if (reply->error() != QNetworkReply::NoError && http == 0) {
-        error = QStringLiteral("外部模型网络错误：") + reply->errorString();
+        error = QStringLiteral("在线 AI 网络不可用");
     } else if (http < 200 || http >= 300) {
-        error = QStringLiteral("外部模型返回 HTTP %1").arg(http);
+        error = QStringLiteral("在线 AI 返回错误（%1）").arg(http);
     }
     const QByteArray data = reply->readAll();
     reply->deleteLater();
     if (!error.isEmpty()) {
-        *outNote = error + QStringLiteral("，已回退本地动画");
-        *outProvider = QStringLiteral("本地兜底 · Qt 动画");
+        *outNote = error + QStringLiteral("，使用本机动画");
+        *outProvider = QStringLiteral("本机动画（离线可用）");
         return QStringList();
     }
 
@@ -168,12 +172,12 @@ QStringList envCaptions(const ds::AppService& svc, const ds::Diary& d, QString* 
         }
     }
     if (caps.isEmpty()) {
-        *outNote = QStringLiteral("外部模型响应无可用 captions，已回退本地动画");
-        *outProvider = QStringLiteral("本地兜底 · Qt 动画");
+        *outNote = QStringLiteral("在线 AI 没有返回可用分镜，使用本机动画");
+        *outProvider = QStringLiteral("本机动画（离线可用）");
         return QStringList();
     }
     *outUsedRemote = true;
-    *outNote = QStringLiteral("外部模型生成分镜字幕，Qt 本地渲染");
+    *outNote = QStringLiteral("在线 AI 生成字幕，本机渲染画面");
     return caps;
 }
 
@@ -201,6 +205,7 @@ void appendAigcLog(const ds::AppService& svc, int diaryId, const QString& provid
 
 struct AigcFrame {
     bool image = false;
+    bool storyCaption = false;
     QPixmap pixmap;
     QString kicker;
     QString title;
@@ -247,6 +252,16 @@ public:
         paused_ = false;
         clock_.restart();
         lastMs_ = 0;
+        update();
+    }
+
+    void setStoryCaptions(const QStringList& caps) {
+        int ci = 0;
+        for (AigcFrame& f : frames_) {
+            if (!f.storyCaption) continue;
+            if (ci >= caps.size()) break;
+            f.caption = caps[ci++];
+        }
         update();
     }
 
@@ -369,6 +384,13 @@ private:
     qint64 lastMs_ = 0;
 };
 
+struct AigcRemoteResult {
+    QStringList captions;
+    QString provider;
+    QString note;
+    bool remote = false;
+};
+
 AigcDialog::AigcDialog(const ds::AppService& svc, int diaryId, QWidget* parent)
     : QDialog(parent), svc_(svc), diaryId_(diaryId) {
     setWindowTitle(QStringLiteral("旅游动画 · 行迹"));
@@ -383,12 +405,9 @@ AigcDialog::AigcDialog(const ds::AppService& svc, int diaryId, QWidget* parent)
 
     const ds::Diary* diary = svc_.diaryById(diaryId);
     QStringList captions;
-    QString note = QStringLiteral("未配置外部模型");
-    provider_ = QStringLiteral("本地兜底 · Qt 动画");
-    bool remote = false;
-    if (diary) captions = envCaptions(svc_, *diary, &provider_, &note, &remote);
-    usedRemote_ = remote;
-    appendAigcLog(svc_, diaryId, provider_, usedRemote_, note);
+    QString note = QStringLiteral("正在检查在线字幕…");
+    provider_ = QStringLiteral("本机动画（离线可用）");
+    usedRemote_ = false;
 
     QVector<AigcFrame> frames;
     const QColor palettes[4][2] = {
@@ -450,6 +469,7 @@ AigcDialog::AigcDialog(const ds::AppService& svc, int diaryId, QWidget* parent)
             if (pm.isNull()) continue;
             AigcFrame f;
             f.image = true;
+            f.storyCaption = true;
             f.pixmap = pm;
             f.kicker = scene;
             f.title = QString();
@@ -467,6 +487,7 @@ AigcDialog::AigcDialog(const ds::AppService& svc, int diaryId, QWidget* parent)
                 f.kicker = QStringLiteral("旅行日记 · %1").arg(scene);
                 f.title = i == 0 ? QString::fromStdString(diary->title) : QStringLiteral("旅途片段");
                 f.caption = caps[i];
+                f.storyCaption = true;
                 f.c1 = palettes[(pal + i + 1) % 4][0];
                 f.c2 = palettes[(pal + i + 1) % 4][1];
                 frames.push_back(f);
@@ -476,6 +497,7 @@ AigcDialog::AigcDialog(const ds::AppService& svc, int diaryId, QWidget* parent)
             f.kicker = QStringLiteral("旅行日记 · %1").arg(scene);
             f.title = QStringLiteral("写在路上");
             f.caption = caps[ci];
+            f.storyCaption = true;
             f.c1 = palettes[(pal + 2) % 4][0];
             f.c2 = palettes[(pal + 2) % 4][1];
             frames.push_back(f);
@@ -513,6 +535,7 @@ AigcDialog::AigcDialog(const ds::AppService& svc, int diaryId, QWidget* parent)
     bottom->addWidget(status, 1);
     auto* replay = new QPushButton(QStringLiteral("重播"), this);
     pauseBtn_ = new QPushButton(QStringLiteral("暂停"), this);
+    auto* saveFrame = new QPushButton(QStringLiteral("保存当前画面"), this);
     auto* close = new QPushButton(QStringLiteral("关闭"), this);
     close->setObjectName("primary");
     connect(replay, &QPushButton::clicked, this, [this] {
@@ -525,11 +548,48 @@ AigcDialog::AigcDialog(const ds::AppService& svc, int diaryId, QWidget* parent)
         canvas_->setPaused(paused);
         pauseBtn_->setText(paused ? QStringLiteral("继续") : QStringLiteral("暂停"));
     });
+    connect(saveFrame, &QPushButton::clicked, this, [this] {
+        if (!canvas_) return;
+        QString path = QFileDialog::getSaveFileName(
+            this, QStringLiteral("保存当前画面"),
+            QDir::homePath() + QStringLiteral("/trailwise_frame.png"),
+            QStringLiteral("PNG 图片 (*.png)"));
+        if (path.isEmpty()) return;
+        if (!path.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)) path += QStringLiteral(".png");
+        if (!canvas_->grab().save(path)) {
+            QMessageBox::warning(this, QStringLiteral("保存失败"), QStringLiteral("这个位置无法保存图片，请换一个文件夹。"));
+        }
+    });
     connect(close, &QPushButton::clicked, this, [this] { accept(); });
     bottom->addWidget(replay);
     bottom->addWidget(pauseBtn_);
+    bottom->addWidget(saveFrame);
     bottom->addWidget(close);
     root->addLayout(bottom);
+
+    // 不阻塞窗口出现：先播放本地分镜，外部字幕在后台取回后再替换故事字幕。
+    if (diary) {
+        auto result = std::make_shared<AigcRemoteResult>();
+        const ds::Diary diaryCopy = *diary;
+        const ds::AppService* svcPtr = &svc_;
+        QThread* thread = QThread::create([svcPtr, diaryCopy, result] {
+            result->captions = envCaptions(*svcPtr, diaryCopy, &result->provider, &result->note,
+                                           &result->remote);
+        });
+        connect(thread, &QThread::finished, this, [this, result, status] {
+            provider_ = result->provider;
+            usedRemote_ = result->remote;
+            if (canvas_ && result->remote) canvas_->setStoryCaptions(result->captions);
+            if (status) {
+                status->setText(QStringLiteral("来源：%1 · %2").arg(provider_, result->note));
+            }
+            appendAigcLog(svc_, diaryId_, provider_, usedRemote_, result->note);
+        });
+        connect(thread, &QThread::finished, thread, &QObject::deleteLater);
+        thread->start();
+    } else {
+        if (status) status->setText(QStringLiteral("来源：%1 · 未找到这篇日记").arg(provider_));
+    }
 }
 
 }  // namespace ui

@@ -152,14 +152,14 @@ QJsonObject extractAiObject(const QByteArray& data, QString* error) {
         const QJsonObject root = doc.object();
         if (root.contains(QStringLiteral("choices"))) {
             const QJsonArray choices = root.value(QStringLiteral("choices")).toArray();
-            if (choices.isEmpty()) { *error = QStringLiteral("AI 响应无 choices"); return {}; }
+            if (choices.isEmpty()) { *error = QStringLiteral("在线 AI 没有返回内容"); return {}; }
             text = choices.at(0).toObject().value(QStringLiteral("message")).toObject()
                        .value(QStringLiteral("content")).toString();
         } else {
             text = QString::fromUtf8(data);
         }
     } else {
-        *error = QStringLiteral("AI 响应不是合法 JSON");
+        *error = QStringLiteral("在线 AI 返回格式异常");
         return {};
     }
     text = text.trimmed();
@@ -170,17 +170,18 @@ QJsonObject extractAiObject(const QByteArray& data, QString* error) {
     }
     const int a = text.indexOf(QLatin1Char('{'));
     const int b = text.lastIndexOf(QLatin1Char('}'));
-    if (a < 0 || b <= a) { *error = QStringLiteral("AI 响应没有 JSON 对象"); return {}; }
+    if (a < 0 || b <= a) { *error = QStringLiteral("在线 AI 返回格式异常"); return {}; }
     QJsonParseError pe2{};
     const QJsonDocument inner = QJsonDocument::fromJson(text.mid(a, b - a + 1).toUtf8(), &pe2);
     if (pe2.error != QJsonParseError::NoError || !inner.isObject()) {
-        *error = QStringLiteral("AI JSON 解析失败");
+        *error = QStringLiteral("在线 AI 返回格式异常");
         return {};
     }
     return inner.object();
 }
 
-bool postOnlineChat(const AiConfig& cfg, const QString& userPrompt, QJsonObject* out, QString* error) {
+bool postOnlineChat(const AiConfig& cfg, const QString& userPrompt, QJsonObject* out, QString* error,
+                    const std::function<bool()>& cancelled = {}) {
     QUrl url(cfg.baseUrl);
     QString path = url.path();
     if (!path.endsWith(QStringLiteral("/chat/completions"))) {
@@ -216,21 +217,33 @@ bool postOnlineChat(const AiConfig& cfg, const QString& userPrompt, QJsonObject*
     timer.setSingleShot(true);
     QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+    QTimer poll;
+    if (cancelled) {
+        poll.setInterval(100);
+        QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
+            if (cancelled()) {
+                if (reply->isRunning()) reply->abort();
+                loop.quit();
+            }
+        });
+        poll.start();
+    }
     timer.start(20000);
     loop.exec();
+    const bool wasCancelled = cancelled && cancelled();
     const bool finished = reply->isFinished();
     const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     const QNetworkReply::NetworkError ne = reply->error();
-    const QString nes = reply->errorString();
     const QByteArray data = reply->readAll();
     if (!finished) reply->abort();
     reply->deleteLater();
-    if (!finished) { *error = QStringLiteral("超时（20s）"); return false; }
+    if (wasCancelled) { *error = QStringLiteral("已取消在线请求"); return false; }
+    if (!finished) { *error = QStringLiteral("响应超时"); return false; }
     if (ne != QNetworkReply::NoError && http == 0) {
-        *error = QStringLiteral("网络错误：") + nes; return false;
+        *error = QStringLiteral("网络不可用，请检查网络后重试"); return false;
     }
     if (http < 200 || http >= 300) {
-        *error = QStringLiteral("HTTP %1").arg(http); return false;
+        *error = QStringLiteral("在线服务返回错误（%1）").arg(http); return false;
     }
     *out = extractAiObject(data, error);
     return !out->isEmpty();
@@ -238,7 +251,9 @@ bool postOnlineChat(const AiConfig& cfg, const QString& userPrompt, QJsonObject*
 
 bool planWithOnlineAi(const ds::AppService& svc, int currentScene, const std::string& sentence,
                       const ds::AssistantPlan& local, const AiConfig& cfg,
-                      ds::AssistantPlan* out, QString* explanation, QString* error) {
+                      ds::AssistantPlan* out, QString* explanation, QString* error,
+                      const std::function<bool()>& cancelled = {}) {
+    (void)currentScene;
     if (local.sceneIndex < 0 || local.sceneIndex >= svc.sceneCount()) {
         *error = QStringLiteral("没有可用场景"); return false;
     }
@@ -246,12 +261,20 @@ bool planWithOnlineAi(const ds::AppService& svc, int currentScene, const std::st
     // 给模型的候选景点：按热度/评分取前 120，再补上本地初解点到的 POI。
     ds::Vector<int> order;
     for (int i = 0; i < static_cast<int>(sc.pois.size()); ++i) order.push_back(i);
-    std::sort(order.begin(), order.end(), [&sc](int a, int b) {
-        const ds::Poi& pa = sc.pois[static_cast<std::size_t>(a)];
-        const ds::Poi& pb = sc.pois[static_cast<std::size_t>(b)];
-        if (pa.heat != pb.heat) return pa.heat > pb.heat;
-        return pa.rating > pb.rating;
-    });
+    // 手写插入排序（按热度降序、评分降序），生产 src 不依赖 std::sort。
+    for (std::size_t i = 1; i < order.size(); ++i) {
+        const int key = order[i];
+        const ds::Poi& pk = sc.pois[static_cast<std::size_t>(key)];
+        std::size_t j = i;
+        while (j > 0) {
+            const ds::Poi& pj = sc.pois[static_cast<std::size_t>(order[j - 1])];
+            const bool keyBefore = pk.heat > pj.heat || (pk.heat == pj.heat && pk.rating > pj.rating);
+            if (!keyBefore) break;
+            order[j] = order[j - 1];
+            --j;
+        }
+        order[j] = key;
+    }
     QStringList names;
     auto addName = [&names](const std::string& n) {
         const QString q = QString::fromStdString(n).trimmed();
@@ -275,7 +298,7 @@ bool planWithOnlineAi(const ds::AppService& svc, int currentScene, const std::st
         "目标最多8个。用户说“带老人/少走路/拍照/好玩”等偏好时，在候选里选合适的并在 explanation 说明。"
         "完全无法理解时 targets 为空。");
     QJsonObject obj;
-    if (!postOnlineChat(cfg, prompt, &obj, error)) return false;
+    if (!postOnlineChat(cfg, prompt, &obj, error, cancelled)) return false;
 
     QStringList picked;
     ds::Vector<int> ids;
@@ -379,6 +402,13 @@ void AssistantDialog::buildUi() {
     sub->setWordWrap(true);
     sub->setStyleSheet(QStringLiteral("font-size:13px;color:#4E5969;"));
     root->addWidget(sub);
+    auto* limits = new QLabel(
+        QStringLiteral("支持：场景 + 方式 + 时间 + POI/类别；未写时间默认 08:00，未写起点从景区默认入口出发。"
+                       "“一个上午”暂不按固定时长解析，也暂不支持“从 A 到 B”的路线。"),
+        this);
+    limits->setWordWrap(true);
+    limits->setStyleSheet(QStringLiteral("font-size:11px;color:#86909C;"));
+    root->addWidget(limits);
 
     auto* tip = new QLabel(QStringLiteral("可以这样说"), this);
     tip->setStyleSheet(QStringLiteral("font-size:12px;font-weight:bold;color:#86909C;margin-top:4px;"));
@@ -401,6 +431,34 @@ void AssistantDialog::buildUi() {
         root->addWidget(b);
     }
 
+    auto* aiRow = new QHBoxLayout();
+    onlineBox_ = new QCheckBox(this);
+    const AiConfig aiCfg = loadAiConfig();
+    if (aiCfg.available()) {
+        onlineBox_->setChecked(true);
+        onlineBox_->setText(QStringLiteral("在线 AI · %1（失败自动用本地规则）").arg(aiCfg.model));
+    } else {
+        onlineBox_->setChecked(false);
+        onlineBox_->setEnabled(false);
+        onlineBox_->setText(QStringLiteral("未连接在线 AI · 使用本地规则"));
+    }
+    onlineBox_->setStyleSheet(QStringLiteral("font-size:12px;color:#4E5969;"));
+    aiRow->addWidget(onlineBox_, 1);
+    alternateBtn_ = new QPushButton(QStringLiteral("换一种解析"), this);
+    alternateBtn_->setCursor(Qt::PointingHandCursor);
+    alternateBtn_->setFixedHeight(28);
+    alternateBtn_->setStyleSheet(
+        "QPushButton{background:#F2F4F8;color:#1D2129;border:none;border-radius:8px;"
+        "padding:0 10px;font-size:11px;} QPushButton:hover{background:#E9EDF4;}");
+    alternateBtn_->setVisible(aiCfg.available());
+    connect(alternateBtn_, &QPushButton::clicked, this, [this] {
+        if (!onlineBox_ || !onlineBox_->isEnabled()) return;
+        onlineBox_->setChecked(!onlineBox_->isChecked());
+        runQuery();
+    });
+    aiRow->addWidget(alternateBtn_, 0);
+    root->addLayout(aiRow);
+
     auto* inputRow = new QHBoxLayout();
     inputRow->setSpacing(8);
     input_ = new QLineEdit(this);
@@ -420,7 +478,13 @@ void AssistantDialog::buildUi() {
         "padding:0 18px;font-size:14px;font-weight:bold;}"
         "QPushButton:hover{background:#0E6AE8;}"
         "QPushButton:pressed{background:#0B7BEC;}");
-    connect(planBtn_, &QPushButton::clicked, this, [this] { runQuery(); });
+    connect(planBtn_, &QPushButton::clicked, this, [this] {
+        if (onlineBusy_) {
+            cancelRequested_ = true;
+            return;
+        }
+        runQuery();
+    });
     inputRow->addWidget(input_, 1);
     inputRow->addWidget(planBtn_, 0);
     root->addLayout(inputRow);
@@ -435,24 +499,9 @@ void AssistantDialog::buildUi() {
     result_->setMinimumHeight(220);
     root->addWidget(result_, 1);
 
-    auto* aiRow = new QHBoxLayout();
-    onlineBox_ = new QCheckBox(this);
-    const AiConfig aiCfg = loadAiConfig();
-    if (aiCfg.available()) {
-        onlineBox_->setChecked(true);
-        onlineBox_->setText(QStringLiteral("在线 AI（%1；断网/失败自动回退本地）").arg(aiCfg.model));
-    } else {
-        onlineBox_->setChecked(false);
-        onlineBox_->setEnabled(false);
-        onlineBox_->setText(QStringLiteral("在线 AI 未配置（使用本地离线语义解析）"));
-    }
-    onlineBox_->setStyleSheet(QStringLiteral("font-size:12px;color:#4E5969;"));
-    aiRow->addWidget(onlineBox_, 1);
-    root->addLayout(aiRow);
-
     auto* footer = new QHBoxLayout();
     footer->setSpacing(8);
-    auto* note = new QLabel(QStringLiteral("路线由 Dijkstra / TSP 在本地计算；在线 AI 只负责理解与解释"), this);
+    auto* note = new QLabel(QStringLiteral("路线在本机计算；在线 AI 只负责理解与解释"), this);
     note->setStyleSheet(QStringLiteral("font-size:11px;color:#86909C;"));
     footer->addWidget(note, 1);
     applyBtn_ = new QPushButton(QStringLiteral("在地图上打开这条路线"), this);
@@ -489,6 +538,7 @@ void AssistantDialog::setQuery(const QString& text) {
 
 void AssistantDialog::runQuery() {
     if (!input_ || !result_ || !applyBtn_) return;
+    if (onlineBusy_) return;
     applyBtn_->setEnabled(false);
     aiSource_.clear();
     aiExplanation_.clear();
@@ -504,22 +554,40 @@ void AssistantDialog::runQuery() {
     const AiConfig cfg = loadAiConfig();
     const bool onlineRequested = onlineBox_ && onlineBox_->isChecked() && cfg.available();
     if (onlineRequested) {
-        result_->setText(QStringLiteral("正在请求在线 AI（%1）…").arg(cfg.model));
+        onlineBusy_ = true;
+        cancelRequested_ = false;
+        planBtn_->setText(QStringLiteral("取消请求"));
+        planBtn_->setEnabled(true);
+        if (alternateBtn_) alternateBtn_->setEnabled(false);
+        result_->setText(QStringLiteral("正在请在线 AI 理解…可点“取消请求”改用本地规则"));
         QCoreApplication::processEvents();
         ds::AssistantPlan aiPlan;
         QString explanation, err;
         if (planWithOnlineAi(svc_, currentScene_, query.toStdString(), localPlan, cfg,
-                             &aiPlan, &explanation, &err)) {
+                             &aiPlan, &explanation, &err,
+                             [this] { return cancelRequested_; })) {
             chosen = aiPlan;
             aiExplanation_ = explanation;
             aiSource_ = QStringLiteral("在线 AI · %1").arg(cfg.model);
         } else {
-            aiSource_ = QStringLiteral("本地离线（在线 AI 失败：%1）").arg(err);
+            aiSource_ = err == QStringLiteral("已取消在线请求")
+                            ? QStringLiteral("本地规则（已取消在线 AI 请求）")
+                            : QStringLiteral("本地规则（在线 AI 失败：%1）").arg(err);
         }
+        onlineBusy_ = false;
+        planBtn_->setText(QStringLiteral("帮我规划"));
+        planBtn_->setEnabled(true);
     } else if (!onlineBox_ || !onlineBox_->isChecked()) {
-        aiSource_ = QStringLiteral("本地离线");
+        aiSource_ = QStringLiteral("本地规则");
     } else {
-        aiSource_ = QStringLiteral("本地离线（未配置 AI key）");
+        aiSource_ = QStringLiteral("本地规则（未连接在线 AI）");
+    }
+    if (alternateBtn_) {
+        alternateBtn_->setVisible(cfg.available());
+        alternateBtn_->setEnabled(cfg.available());
+        alternateBtn_->setText(onlineBox_ && onlineBox_->isChecked()
+                                   ? QStringLiteral("换本地规则候选")
+                                   : QStringLiteral("换在线 AI 候选"));
     }
     plan_ = chosen;
     if (!plan_.ok) {
@@ -530,7 +598,9 @@ void AssistantDialog::runQuery() {
     }
 
     const ds::SceneData& sc = svc_.scene(plan_.sceneIndex);
-    QString body = QString::fromStdString(plan_.summary) + "\n\n";
+    QString body;
+    if (!aiSource_.isEmpty()) body += QStringLiteral("解析来源：") + aiSource_ + QStringLiteral("\n");
+    body += QStringLiteral("我理解为：") + QString::fromStdString(plan_.summary) + "\n\n";
     if (plan_.tour) {
         const ds::TourResult tr = svc_.tour(plan_.sceneIndex, sc.meta.startNode, plan_.targets,
                                             plan_.mode, plan_.departSlice, ds::kTourAuto);
@@ -543,8 +613,7 @@ void AssistantDialog::runQuery() {
         body += QStringLiteral("闭环顺序：") + joinNames(sc, tr.order) + QStringLiteral(" → 起点\n");
         body += QStringLiteral("总里程 %1 · 路上约 %2\n")
                     .arg(distText(tr.length), minuteText(tr.time));
-        body += QStringLiteral("算法：%1 · 自动按真实路网时间求 TSP 顺序")
-                    .arg(QString::fromUtf8(ds::tourAlgorithmName(tr.algorithm)));
+        body += QStringLiteral("访问顺序已按路程时间在本机优化");
     } else {
         const int targetId = plan_.targets[0];
         if (targetId < 0 || targetId >= static_cast<int>(sc.pois.size())) {
@@ -568,7 +637,6 @@ void AssistantDialog::runQuery() {
         body += QStringLiteral("\n提示：没有点名具体地点，按评分与热度选出了推荐项。");
     }
     if (!aiExplanation_.isEmpty()) body += QStringLiteral("\n\nAI 解读：") + aiExplanation_;
-    if (!aiSource_.isEmpty()) body += QStringLiteral("\n解析来源：") + aiSource_;
     result_->setText(body);
     applyBtn_->setEnabled(true);
 }
