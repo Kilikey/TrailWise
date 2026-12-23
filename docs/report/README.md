@@ -1,13 +1,16 @@
 # 报告与交付物 · 工作说明
 
-> 本目录用于存放学校课程设计报告（`report.doc`）的底稿与素材。当前进度：**报告 8 章草稿、用户手册、小论文草稿、周报已完成**；
-> 11 组实验（E1–E11）与验收走查已入库。剩余：套学校模板、5 人可用性测试、真实 AIGC 模型对比与最终提交包。
+> 本目录用于存放学校课程设计报告（`report.doc`）的底稿与素材。当前进度：**report.doc / report.docx / report.pdf 已生成（封面 + 目录 + 8 章 + 7 张截图，22 页）**；
+> 用户手册、小论文草稿、周报、11 组实验（E1–E11）与验收走查已入库。剩余：学校官方模板（如有）与真实姓名/学号确认、5 人可用性测试、真实 AIGC 模型对比与最终提交包。
 
 ## 文件
 
 | 文件 | 用途 | 状态 |
 | --- | --- | --- |
-| [`report-draft.md`](report-draft.md) | 报告 8 章内容底稿（Markdown，含截图引用、E1–E11 实验表、数据字典） | 已成稿，待套学校模板/补真实姓名与格式 |
+| [`report.doc`](report.doc) | **课程设计报告最终文档**（Word 97-2003，封面 + 目录 + 8 章 + 7 张截图） | 已生成（3.0 MB，Word 打开）；Word 统计 22 页 |
+| [`report.docx`](report.docx) | 同内容可编辑版（python-docx 生成，Word 更新目录） | 已生成，便于继续改姓名/模板 |
+| [`report.pdf`](report.pdf) | 预览/查版式（由 Word 导出） | 已生成，22 页 |
+| [`report-draft.md`](report-draft.md) | 报告 8 章内容底稿（Markdown，含截图引用、E1–E11 实验表、数据字典） | 已更新为最终内容（1647 测试、小助手） |
 | [`../用户手册.md`](../用户手册.md) | 用户手册（可作报告第 8 章 + `document` 交付物） | 已成稿，待可用性测试后微调 |
 | [`../小论文.md`](../小论文.md) | ≥2 页 A4 小论文草稿（摘要/引言/方法/实验/结论/参考文献） | 已成稿，待排版定稿 |
 | [`../weekly/2026-12-16.md`](../weekly/2026-12-16.md) | 周报 | 已填 |
@@ -30,13 +33,22 @@
 
 ## 待补 / 下一步
 
-1. **套学校模板**：把 `report-draft.md` 内容按学校 `report.doc` 首页 + 正文格式排版；截图插入 `docs/shot_*.png` 或 `docs/acceptance/screenshots/`；补真实姓名、页码、目录、参考文献。
+1. **学校模板**：仓库里没有学校官方 `.doc/.dot` 模板（旧的 `report.doc` 只是 237 字节占位文件），当前 report 使用自制干净封面（8 章结构按 `TEMPLATE.md`）。如学校模板下发，把 `docs/report/report.docx` 的封面/页眉替换即可；真实姓名/学号请在提交前核对（目前为闭君耀、石同学、王同学）。
 2. **小论文**：把 `../小论文.md` 排成 ≥2 页 A4 并定稿。
 3. **可用性测试**：按 [`../可用性测试.md`](../可用性测试.md) 的任务卡找 5 位同学走 3 条流程，回填记录表并修问题。
 4. **合规风险**：已修复（D27）：F12/F14 日记排序/推荐改用自研二叉堆 / `ds::topK`，`DiaryIndex` 去重改用自研堆排序，生产 `src/` 无 `std::sort`。
 5. **AIGC**：真实外部模型 + 多模型对比需要 API key；当前仅本地兜底 + mock 验证。
 6. **最终回归**：`build/test_core.exe`（1647 项）、`python tools/check_scenes.py`、3 条固定演示流程（搜索/路线/多点/日记/AIGC）；更新截图。
 7. **提交包**：按上面目录打包；`run.exe` 用 `dist/` 整体（exe + data + Qt DLL），不要只放 exe；用 `--check-load` 在中文目录冒烟。
+
+## 重新生成报告
+
+```powershell
+python tools\build_report_doc.py       # report-draft.md -> report.docx（封面/目录字段/表格/7 图）
+powershell -File tools\build_report_word.ps1  # Word 更新字段，另存 report.doc + report.pdf
+```
+
+Word COM 版本已修成 `SaveAs2(..., 0)`（`SaveAs` 在新版 Word 上可能卡住）；生成后请检查目录页码与封面姓名。
 
 ## 写作口径提醒（避免前后矛盾）
 

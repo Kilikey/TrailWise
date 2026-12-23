@@ -511,3 +511,11 @@
 - 新增调试参数 --assistant "<一句话>"（打开对话框并解析）和 --assistant-apply（应用规划，配合 --shot）；截图 docs/shot_assistant.png、shot_assistant_route.png、shot_assistant_tour.png。
 - 验证：	est_core 新增 ssistant 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；**1647 项通过 / 0 失败**。README.md、docs/用户手册.md、eport-draft.md、docs/report/README.md、docs/acceptance/要求对照表.md 中测试数同步为 1647。
 - 真实外部 AIGC 多模型对比仍需要 API key；本次不伪造模型响应/用量，不把本地解析写成 LLM 调用。
+
+## D38 report.doc 生成（12/23）
+
+- 用户要求先做 report.doc。仓库无学校官方模板（旧 release-test 的 report.doc 仅 237 字节占位），因此按 docs/report/TEMPLATE.md 的 8 章结构生成自制干净封面 + 页眉页脚 + 可更新目录 + 七张主流程截图。
+- 新增 	ools/build_report_doc.py：从 docs/report/report-draft.md 生成 eport.docx（python-docx；封面、页码字段、TOC 域、三线感表格、代码块、7 图）；新增 	ools/build_report_word.ps1：Word COM 更新字段并将 .docx 另存 Word 97-2003 eport.doc + eport.pdf（必须用 SaveAs2(...,0)，旧 SaveAs 在本机新版 Word 会卡住）。
+- 产物：docs/report/report.doc（约 3.0 MB，OLE 文件头 D0CF11E0）、eport.docx（约 2.86 MB）、eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 1647，含小助手 5.6 节与 7 张截图。
+- 已更新 docs/report/report-draft.md 的标题/日期/截图区、docs/report/README.md 状态与重建命令、README 的相关状态。
+- 提交前仍需：确认学校官方模板（如有）与三位真实姓名/学号；5 人可用性、真实 AIGC 多模型对比与最终打包另做。

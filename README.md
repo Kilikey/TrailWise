@@ -8,7 +8,7 @@
 > 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
 > 多点闭环支持全排列 / Held-Karp / 分支限界 / 最近邻+2-opt 与 gap（F8）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
 > 11 组对比实验 E1–E11 已全部入库（`docs/experiments/`）；`tools/run_experiments.ps1` 可一键复现。
-> 报告 8 章草稿、用户手册、小论文草稿、周报与可用性测试模板已产出（`docs/report/`、`docs/用户手册.md`、`docs/小论文.md`）。
+> 报告已生成 `docs/report/report.doc`（封面 + 目录 + 8 章 + 7 张截图，22 页；另附可编辑 `.docx` 与预览 `.pdf`），用户手册、小论文草稿、周报与可用性测试模板已产出（`docs/report/`、`docs/用户手册.md`、`docs/小论文.md`）。
 > 验收走查、PPT 要求对照与提交包准备见 [`docs/acceptance/`](docs/acceptance/README.md)；教学提交包用 `tools/package_submission.ps1`。
 > 旅游日记 F10–F14（标题精确查找 / 全文检索 / 目的地·热度·评分排序 / Huffman 压缩 / 日记推荐）与 AIGC 旅游动画（外部接口 + 本地 Qt 兜底）已接入。
 > 提高项 **行迹小助手**已接入：一句话（场景 + 方式 + 时间 + 地点）→ 场景/方式/时间解析 → 最近的 POI 单点路线或多点 TSP 闭环；离线可用。
@@ -147,7 +147,7 @@ travel/
 ├── tools/run_experiments.ps1   一键编译并复现 E1–E11，写 docs/experiments/E*.csv
 ├── tools/package_submission.ps1 教学目标提交包：姓名1-姓名2-姓名3/{report.doc,run.exe,source_code,document}
 └── docs/                       截图、决策记录、测试账号、experiments/E1–E11、llm-log/AIGC、acceptance/验收材料
-    ├── report/                 报告 8 章草稿（report-draft.md）+ 提交说明
+├── report/                 报告最终文档 report.doc/.docx/.pdf + report-draft.md + 生成脚本说明
     ├── 用户手册.md             用户手册（document/报告第 8 章）
     ├── 小论文.md               ≥2 页 A4 小论文草稿
     ├── weekly/                 周报（2026-12-16.md）
@@ -413,12 +413,12 @@ ui  →  service  →  algo  →  core
 ## 已知问题 / 下一步（按计划书里程碑）
 
 **报告与交付物（收尾阶段）**
-- 报告 8 章草稿：[docs/report/report-draft.md](docs/report/report-draft.md)（E1–E11 已汇总；待套学校模板成 `report.doc`）。
+- 报告最终文档：[docs/report/report.doc](docs/report/report.doc)（封面 + 目录 + 8 章 + 7 张截图，Word 统计 22 页；可编辑 `report.docx`、预览 `report.pdf`，生成脚本 `tools/build_report_doc.py` / `build_report_word.ps1`）。内容底稿见 [report-draft.md](docs/report/report-draft.md)。学校官方模板未提供，当前用自制封面；真实姓名/学号提交前核对。
 - 用户手册：[docs/用户手册.md](docs/用户手册.md)（可作 `document/` 与报告第 8 章）。
 - 小论文草稿：[docs/小论文.md](docs/小论文.md)（≥2 页 A4，待排版定稿）。
 - 周报：[docs/weekly/2026-12-16.md](docs/weekly/2026-12-16.md)；可用性测试表：[docs/可用性测试.md](docs/可用性测试.md)（待执行）；提交包说明见 [docs/report/README.md](docs/report/README.md)。
 - 协作提醒：三方 AI 守则已升级 **v1.1**（[完整版](docs/三方AI约束守则.md) / [微信速记版](docs/三方AI约束守则-微信版.md)），本次 E9–E11/文档撞车复盘见 `docs/decision-log.md` D26。
-- 仍待办：报告套模板与真实姓名、5 人可用性测试、真实 AIGC 多模型对比、最终提交包。
+- 仍待办：学校官方模板/真实姓名学号确认、5 人可用性测试、真实 AIGC 多模型对比、最终提交包。
 
 已经踩过并修掉的坑记在 `docs/decision-log.md`，其中若干条值得后来人注意：
 
@@ -474,5 +474,6 @@ ui  →  service  →  algo  →  core
 - [x] 11 组对比实验 E1–E11 与报告表汇总；报告 8 章草稿、用户手册、小论文、周报、可用性测试模板
 - [x] F12/F14 日记排序/推荐与 DiaryIndex 去重改用自研堆/top-K（`AppService.cpp`、`DiaryIndex.cpp`；D27）
 - [ ] 210 张独立真实地图重做（每人 70；`work/` 分配表与 `maps/` 存图规则已就绪，数据待抓取/合并）
-- [ ] 报告套学校模板成 `report.doc`；5 人可用性测试；最终提交包（含真实姓名/最终报告）
+- [x] 生成 `docs/report/report.doc`（封面/目录/8 章/7 图；另存 docx/pdf）——官方模板与真实姓名学号提交前确认
+- [ ] 5 人可用性测试；最终提交包（含真实姓名/最终报告）
 - [ ] 真实大模型/AIGC 接入与多模型对比（需要 API key）

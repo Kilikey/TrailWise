@@ -1,14 +1,11 @@
-# 《数据结构》大作业报告（草稿）
+# 《数据结构》大作业报告
 
 **题目：行迹 TrailWise —— 基于真实路网的个性化旅游与校园导览系统**
 
-- 小组成员：闭君耀、石同学、王同学（按计划书分工；姓名以最终提交表为准）
-- 完成日期：2026-12-16（草稿）
+- 小组成员：闭君耀、石同学、王同学
+- 完成日期：2026-12-23
 - 代码仓库：<https://github.com/Kilikey/TrailWise>
 - 运行环境：Windows 11 / C++17 / Qt 6.11.1 / MinGW 13.1 / CMake + Ninja
-
-> 说明：本文件是 `docs/report/report-draft.md`，为学校课程设计报告表（首页 + 正文）提供内容底稿；
-> 最终 `report.doc` 需套用学校模板并补封面/页码/版面格式。所有数字来自代码、`test_core`、`check_scenes.py` 与 `docs/experiments/`（11 组实验已齐全；实验机器为 i5-11400H）。
 
 ---
 
@@ -218,7 +215,7 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 
 ### 6.1 功能截图
 
-（最终 Word 版插入以下图片；文件位于 `docs/`）
+（截图文件位于 `docs/`，下图为部分主流程）
 
 - 地图与搜索/推荐/周边：`shot_scene1.png`、`shot_search.png`、`shot_recommend.png`、`shot_nearby.png`
 - 路线与时变/混合/多点：`shot_route_f6.png`、`shot_route_mixed.png`、`shot_tour.png`、`shot_tour_mixed.png`
@@ -226,9 +223,19 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 - 小助手：`shot_assistant.png`、`shot_assistant_route.png`、`shot_assistant_tour.png`
 - 登录/注册/图层/场景菜单：`shot_login.png`、`shot_register.png`、`shot_layers.png`、`shot_scene_menu*.png`
 
-![旅游日记](../shot_diary.png)
+![图 6-1 主地图界面（颐和园）](../shot_scene2.png)
 
-![AIGC 旅游动画](../shot_aigc.png)
+![图 6-2 时变步行路线](../shot_route_f6.png)
+
+![图 6-3 旅游日记](../shot_diary.png)
+
+![图 6-4 AIGC 旅游动画（本地兜底）](../shot_aigc.png)
+
+![图 6-5 行迹小助手：一句话解析](../shot_assistant.png)
+
+![图 6-6 小助手应用：颐和园步行路线](../shot_assistant_route.png)
+
+![图 6-7 小助手推荐：三个景点多点闭环](../shot_assistant_tour.png)
 
 ### 6.2 自动测试
 
