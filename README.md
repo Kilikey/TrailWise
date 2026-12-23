@@ -11,7 +11,7 @@
 > 报告已生成 `docs/report/report.doc`（封面 + 目录 + 8 章 + 7 张截图，22 页；另附可编辑 `.docx` 与预览 `.pdf`），用户手册、小论文草稿、周报与可用性测试模板已产出（`docs/report/`、`docs/用户手册.md`、`docs/小论文.md`）。
 > 验收走查、PPT 要求对照与提交包准备见 [`docs/acceptance/`](docs/acceptance/README.md)；教学提交包用 `tools/package_submission.ps1`。
 > 旅游日记 F10–F14（标题精确查找 / 全文检索 / 目的地·热度·评分排序 / Huffman 压缩 / 日记推荐）与 AIGC 旅游动画（外部接口 + 本地 Qt 兜底）已接入。
-> 提高项 **行迹小助手**已接入：一句话（场景 + 方式 + 时间 + 地点）→ 场景/方式/时间解析 → 最近的 POI 单点路线或多点 TSP 闭环；离线可用。
+> 提高项 **行迹小助手**已接入：一句话（场景 + 方式 + 时间 + 地点）→ 最近的 POI 单点路线或多点 TSP 闭环；**可选 DeepSeek 在线 AI 解析/解释，无 key 或断网自动回退本地离线规则解析**。
 > 真实路网、真实建筑轮廓、真实湖面绿地、真实 POI 名称。
 > 数据版权：© OpenStreetMap contributors，ODbL 1.0，界面上有署名。
 >
@@ -276,8 +276,11 @@ ui  →  service  →  algo  →  core
   类别词（咖啡/洗手间/食堂/图书馆/停车场等）和推荐意图（“半日游”“推荐三个必去景点”）。
 - 解析结果先在对话框展示：场景、方式、出发时间、目标列表、里程/时间；多点会显示 TSP 访问顺序。点「在地图上打开这条路线」才应用，
   避免输入被误解时直接跳转；应用后复用现有路线卡/多点闭环卡和地图高亮。
-- 核心解析在 `include/service/AiAssistant.h`、`src/service/AiAssistant.cpp`，纯本地、确定性、离线可用；不是外部大模型调用。
-  若要接外部大模型，只替换意图解析入口即可，路线/多点仍由现有自研算法计算。
+- 核心本地解析在 `include/service/AiAssistant.h`、`src/service/AiAssistant.cpp`，纯本地、确定性、离线可用（规则式，不是 LLM）。
+- **在线真 AI（可选）**：`src/ui/AssistantDialog.cpp` 在勾选「在线 AI」且配置 DeepSeek key 时，把用户原话 + 当前场景候选景点发给 DeepSeek（OpenAI 兼容 `/chat/completions`），让模型输出场景内真实 POI、方式、出发时间与 ≤80 字解释；程序再用白名单校验 POI、按用户“一个/三个/半日游”约束数量，并复用现有 `routeTime` / `tour` 计算真实路线。模型不直接算路线。
+- 配置：把 `ai_config.example.json` 复制为 `%APPDATA%\TrailWise\ai_config.json` 并填 key；也支持环境变量 `TRAILWISE_AI_KEY` / `TRAILWISE_AI_BASE_URL` / `TRAILWISE_AI_MODEL`。`TRAILWISE_AI_OFFLINE=1` 强制离线。**key 不入库**（`.gitignore` 已忽略 `ai_config.json`）。
+- 回退：未配置 key、离线、20 秒超时、网络/HTTP 错误、JSON 无可用 POI 时，全部自动回退本地规则解析，并在“解析来源”行说明原因。
+- 截图：`docs/shot_assistant_online.png`（DeepSeek 在线）、`docs/shot_assistant_offline.png`（本地离线）、`docs/shot_assistant_fallback.png`（在线失败回退）、`docs/shot_assistant_one.png`（“一个”单点约束）。
 
 ## 数据格式（`data/*.csv`，UTF-8）
 
@@ -452,7 +455,7 @@ ui  →  service  →  algo  →  core
 15. 中文目录下读写数据：`std::ifstream/ofstream` 直接接收 UTF-8 路径在 Windows 上会按 ANSI 代码页解释，含中文的提交目录（`姓名1-姓名2-姓名3`）会“数据装载失败”。
     已改用 `std::filesystem::u8path`（`DataStore.cpp`、`AppService.cpp`），并加 `--check-load` 自检；打包脚本在中文目录下冒烟通过。
 16. 核心算法自研：F12/F14 的日记排序/推荐已改用自研二叉堆 / `ds::topK`（`AppService.cpp`），`DiaryIndex` 的 bigram 去重也改用自研堆排序，生产 `src/` 已没有 `std::sort` 调用（CSV 解析中仍用 `std::vector`，属于 I/O 辅助，不是核心算法）。
-17. 行迹小助手：本地语义解析（不是 LLM），支持常见别名、时间/方式/类别关键词和最多 8 个点名 POI；未点名地点时按类别/评分/热度推荐，不能理解复杂多轮追问。它只调用现有 `routeTime` / `tour`，不新增或替代核心算法；测试见 `test_core` 的 `assistant` 组。
+17. 行迹小助手：**默认本地规则解析（不是 LLM）**；配置 DeepSeek key 且在线时走真实 LLM（输出受候选 POI 白名单校验），无 key/断网/超时自动回退本地规则；路线仍由 `routeTime` / `tour` 计算。支持常见别名、时间/方式/类别关键词和最多 8 个点名 POI；不支持复杂多轮追问。
 
 下一步按计划书顺序：
 
@@ -466,7 +469,7 @@ ui  →  service  →  algo  →  core
 - [x] E4–E7 对比实验（线性/堆 Dijkstra、8/16/32/96 时间片、状态扩展 V→3V、TSP 四算法规模/质量；`tests/bench/bench_core.cpp` + `docs/experiments/`）
 - [x] 日记模块 F10–F14（编辑/浏览/评分、标题哈希、bigram 全文检索、目的地/热度/评分排序、Huffman 压缩、兴趣推荐、本人/admin 权限）
 - [x] AIGC 旅游动画（外部 HTTP 接口可配置 + 本地 Qt 动画兜底 + `docs/llm-log/` 记录）
-- [x] 行迹小助手：一句话规划路线（本地语义解析 + 单点路线 / 多点 TSP 闭环，`AiAssistant` + `AssistantDialog`）
+- [x] 行迹小助手：一句话规划路线（可选 DeepSeek 在线 AI + 本地规则回退；单点路线 / 多点 TSP 闭环）
 - [x] E1–E3、E8–E11 对比实验（排序/top-K/查找结构/范围查询/全文检索/Huffman-LZSS/并发；报告与原始数据见 `docs/experiments/`）
 - [x] 登录 / 注册 / 多用户（F15；12 个账号、salt + SHA-256、失败 5 次锁 30 秒、注册写回 users.csv、按登录用户兴趣推荐）
 - [x] 角色权限细化（日记本人/管理员权限）

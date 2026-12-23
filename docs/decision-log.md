@@ -507,15 +507,43 @@
 - 新增 include/service/AiAssistant.h、src/service/AiAssistant.cpp：本地确定性中文意图解析（不是 LLM）。
   - 场景完整名/常用简称，缺省沿用当前场景；交通方式关键词（步行/自行车/电瓶车/混合，支持简单否定和组合）；HH:MM/上午10点/下午3点/10点半 时间 → 15 分钟片。
   - 当前场景 POI 名称最长匹配（同名取评分/热度最高，最多 8 个）；多个 POI 自动走 F8 多点闭环；未点名时按类别词或推荐意图取评分/热度 top-k（默认 3 个景点）。
-- 新增 include/ui/AssistantDialog.h、src/ui/AssistantDialog.cpp；主窗口顶部新增「小助手」按钮；对话框先展示解析结果与里程/时间，点「在地图上打开这条路线」才切换场景并调用现有 outeTime / 	our(kTourAuto)；未改路线/TSP 算法，未改数据契约。
+- 新增 include/ui/AssistantDialog.h、src/ui/AssistantDialog.cpp；主窗口顶部新增「小助手」按钮；对话框先展示解析结果与里程/时间，点「在地图上打开这条路线」才切换场景并调用现有 
+outeTime / 	our(kTourAuto)；未改路线/TSP 算法，未改数据契约。
 - 新增调试参数 --assistant "<一句话>"（打开对话框并解析）和 --assistant-apply（应用规划，配合 --shot）；截图 docs/shot_assistant.png、shot_assistant_route.png、shot_assistant_tour.png。
-- 验证：	est_core 新增 ssistant 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；**1647 项通过 / 0 失败**。README.md、docs/用户手册.md、eport-draft.md、docs/report/README.md、docs/acceptance/要求对照表.md 中测试数同步为 1647。
+- 验证：	est_core 新增 ssistant 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；**1647 项通过 / 0 失败**。README.md、docs/用户手册.md、
+eport-draft.md、docs/report/README.md、docs/acceptance/要求对照表.md 中测试数同步为 1647。
 - 真实外部 AIGC 多模型对比仍需要 API key；本次不伪造模型响应/用量，不把本地解析写成 LLM 调用。
 
 ## D38 report.doc 生成（12/23）
 
 - 用户要求先做 report.doc。仓库无学校官方模板（旧 release-test 的 report.doc 仅 237 字节占位），因此按 docs/report/TEMPLATE.md 的 8 章结构生成自制干净封面 + 页眉页脚 + 可更新目录 + 七张主流程截图。
-- 新增 	ools/build_report_doc.py：从 docs/report/report-draft.md 生成 eport.docx（python-docx；封面、页码字段、TOC 域、三线感表格、代码块、7 图）；新增 	ools/build_report_word.ps1：Word COM 更新字段并将 .docx 另存 Word 97-2003 eport.doc + eport.pdf（必须用 SaveAs2(...,0)，旧 SaveAs 在本机新版 Word 会卡住）。
-- 产物：docs/report/report.doc（约 3.0 MB，OLE 文件头 D0CF11E0）、eport.docx（约 2.86 MB）、eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 1647，含小助手 5.6 节与 7 张截图。
+- 新增 	ools/build_report_doc.py：从 docs/report/report-draft.md 生成 
+eport.docx（python-docx；封面、页码字段、TOC 域、三线感表格、代码块、7 图）；新增 	ools/build_report_word.ps1：Word COM 更新字段并将 .docx 另存 Word 97-2003 
+eport.doc + 
+eport.pdf（必须用 SaveAs2(...,0)，旧 SaveAs 在本机新版 Word 会卡住）。
+- 产物：docs/report/report.doc（约 3.0 MB，OLE 文件头 D0CF11E0）、
+eport.docx（约 2.86 MB）、
+eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 1647，含小助手 5.6 节与 7 张截图。
 - 已更新 docs/report/report-draft.md 的标题/日期/截图区、docs/report/README.md 状态与重建命令、README 的相关状态。
 - 提交前仍需：确认学校官方模板（如有）与三位真实姓名/学号；5 人可用性、真实 AIGC 多模型对比与最终打包另做。
+
+
+## D39 行迹小助手接入真 DeepSeek AI + 本地回退（12/23）
+
+- 用户提供 DeepSeek key；要求“在线用真 AI，离线/失败用本地规则”。
+- 在 PR #6 的 `AssistantDialog` 基础上实现：
+  - 配置：`%APPDATA%\TrailWise\ai_config.json`（apiKey/baseUrl/model，不入库；`.gitignore` 忽略 `ai_config.json`，仓库只放 `ai_config.example.json`）；支持 `TRAILWISE_AI_KEY` / `TRAILWISE_AI_BASE_URL` / `TRAILWISE_AI_MODEL`，`TRAILWISE_AI_OFFLINE=1` 强制离线。
+  - 在线：本地先解析场景；把场景 + 候选 POI（按热度/评分前 120 + 本地初解目标）+ 原话发给 DeepSeek `/chat/completions`；要求 JSON：mode/depart/targets/recommended/explanation；程序按场景 POI 名称白名单校验、按“一个→1 / 三个或半日游→3”数量约束，然后沿用 `routeTime`/`tour` 计算真实路线；AI 只做理解/选点/解释。
+  - 回退：无 key、勾掉在线、20s 超时、网络错误、HTTP 非 2xx、JSON 无可用 POI → 本地 `planRouteFromSentence`；结果显示“解析来源：本地离线（在线 AI 失败：…）”。
+  - UI：对话框新增「在线 AI（deepseek-chat；断网/失败自动回退本地）」勾选，默认有 key 勾选；解析来源/ `AI 解读` 显示在结果卡；对话框加高/结果区加高/解释截 200 字。
+- 实测（12/23）：
+  - DeepSeek API HTTP 200；`推荐好玩的景点，然后帮我规划` → 在线选 3 个点（佛香阁→昆明湖/苏州街等，按 TSP 重排）+ AI 解释，来源显示“在线 AI · deepseek-chat”；
+  - `推荐一个好玩的景点，然后帮我规划` → 模型超选 3 个，程序按“一个”约束截为 1 个（佛香阁，1.7km/30min），解释改为单点说明；
+  - `TRAILWISE_AI_OFFLINE=1` → 本地规则 3 点，来源“本地离线”，复选框置灰“在线 AI 未配置”；
+  - `TRAILWISE_AI_BASE_URL=http://127.0.0.1:9` → 来源“本地离线（在线 AI 失败：网络错误：Connection refused）”，结果与本地一致。
+  - 截图：`docs/shot_assistant_online.png`、`shot_assistant_offline.png`、`shot_assistant_fallback.png`、`shot_assistant_one.png`。
+  - 构建 `travel`/`test_core` 成功；`test_core` 1647 通过 / 0 失败；`check_scenes` 仍 PASS（数据未改）。
+- 安全：key 仅存本机 `%APPDATA%\TrailWise\ai_config.json`，不写入源码/提交；用户曾在聊天中提供 key，建议之后轮换。
+
+- 文档：README/用户手册/report-draft 已加入在线 DeepSeek + 回退说明与 4 张截图；`docs/report/report.docx` 已重新生成（含在线 AI 说明，约 2.87 MB）；`report.doc/pdf` 未能重新生成（Word COM 更新目录时超时/卡住，旧 report.doc 为 11:09 版本，不含在线 AI 段；后续可重跑 `tools\build_report_word.ps1`）。
+- 新软件：`build\travel.exe` 已更新并复制到 `dist\travel.exe`；`dist/data` 仍为新独立地图数据。

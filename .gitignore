@@ -18,3 +18,7 @@ map_cache/
 
 # merge_maps.py 的暂存输出（data/ 才是结果）
 data_new/
+
+# 本地 AI key（绝不入库）
+ai_config.json
+

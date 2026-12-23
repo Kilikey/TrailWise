@@ -10,6 +10,7 @@
 class QLabel;
 class QLineEdit;
 class QPushButton;
+class QCheckBox;
 
 namespace ds {
 class AppService;
@@ -33,9 +34,12 @@ private:
     int defaultDepart_ = 32;
     std::function<void(const ds::AssistantPlan&)> onApply_;
     ds::AssistantPlan plan_;
+    QString aiSource_;
+    QString aiExplanation_;
 
     QLineEdit* input_ = nullptr;
     QLabel* result_ = nullptr;
+    QCheckBox* onlineBox_ = nullptr;
     QPushButton* applyBtn_ = nullptr;
     QPushButton* planBtn_ = nullptr;
 };

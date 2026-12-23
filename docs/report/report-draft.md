@@ -63,7 +63,7 @@
 | F14 | 日记推荐 | 用户兴趣/热度 → Top-10 日记 | 兴趣 ∩ 日记 tags + 评分/热度；无命中回退全部 |
 | F15 | 用户与登录 | 用户名/口令 → 会话 | salt + SHA-256；失败 5 次锁 30 秒；注册写回 users.csv |
 | AIGC | 旅游动画 | 日记 + 图片 → 动画 | 外部模型可配置生成分镜字幕；无 key/失败本地 Qt 兜底 |
-| 提高项 | 行迹小助手 | 一句话 → 场景/方式/时间/路线 | 本地语义解析；单点走 `routeTime`，多目标走 F8 多点闭环；支持推荐/类别/别名 |
+| 提高项 | 行迹小助手 | 一句话 → 场景/方式/时间/路线 | **可选 DeepSeek 在线真 AI + 本地规则回退**；模型只做理解/选点/解释，单点走 `routeTime`，多目标走 F8 多点闭环 |
 
 非功能需求：
 
@@ -195,14 +195,15 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 ### 5.6 行迹小助手（提高项：一句话规划路线）
 
 - 入口：顶部「小助手」打开 `AssistantDialog`；一个输入框 + 三个示例 + 解析结果卡 + 「在地图上打开这条路线」。
-- 核心 `ds::planRouteFromSentence(svc, currentScene, sentence, defaultDepart)`：本地确定性解析（无网络、不是 LLM 调用）。
+- 核心本地 `ds::planRouteFromSentence(svc, currentScene, sentence, defaultDepart)`：确定性解析（无网络、不是 LLM）；**另加在线 DeepSeek 路径**：`AssistantDialog` 把用户原话 + 当前场景候选 POI 发给 DeepSeek，返回 JSON（mode/depart/targets/recommended/explanation），程序按真实 POI 白名单校验并执行「用户说一个→只保留1个」约束，再调用本地 `routeTime`/`tour`。无 key、断网、超时、HTTP/JSON 错误自动回退本地规则，并在“解析来源”显示。
   - 场景：完整 210 场景名优先，支持常用简称（`清华`/`北大`/`北邮`等）；不写场景名就沿用当前场景。
   - 方式：步行 / 自行车 / 电瓶车 / 混合关键词；支持简单否定词和多种方式同时出现（自动按混合）。
   - 时间：`HH:MM`、`10点/10点半/下午3点20分`；换算为 15 分钟时间片，未指定沿用当前出发片（默认 08:00）。
   - 地点：在当前场景 POI 名称中做最长匹配；同名取评分/热度最高；多个 POI 自动走 F8 多点闭环。
   - 无点名地点：识别类别词（咖啡/食堂/图书馆/洗手间/停车场等）或推荐意图（半日游/推荐三个必去景点），按评分 + 热度选 top-k；不写具体地点默认推荐 3 个景点。
 - 界面确认后才应用：切换场景，设置方式/出发片；单点调用现有 `routeTime`，多个目标设置 `tourTargets_` 后调用 `tour(kTourAuto)`，复用路线卡/多点卡/地图高亮；不改变路线或 TSP 算法。
-- 验证：`test_core` 的 `assistant` 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；截图 `docs/shot_assistant.png`、`shot_assistant_route.png`、`shot_assistant_tour.png`；构建后 `test_core` **1647 项通过 / 0 失败**。
+- 验证：`test_core` 的 `assistant` 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；`test_core` **1647 项通过 / 0 失败**。在线实调截图 `docs/shot_assistant_online.png`（DeepSeek 选 3 点 + 解释）、`shot_assistant_offline.png`（本地）、`shot_assistant_fallback.png`（网络失败回退）、`shot_assistant_one.png`（一个→单点）；本地截图 `shot_assistant.png` 等。
+- 配置：`%APPDATA%\TrailWise\ai_config.json`（apiKey/baseUrl/model）或 `TRAILWISE_AI_KEY`；`TRAILWISE_AI_OFFLINE=1` 强制离线；key 不入库。
 
 ### 5.7 界面与可用性
 
