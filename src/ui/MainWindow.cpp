@@ -23,6 +23,7 @@
 #include "ui/LoginDialog.h"
 #include "ui/MapCanvas.h"
 #include "ui/AigcDialog.h"
+#include "ui/AssistantDialog.h"
 #include "ui/DiaryDialog.h"
 #include "ui/Theme.h"
 #include "ui/Widgets.h"
@@ -201,6 +202,14 @@ void MainWindow::buildUi() {
     diaryBtn_->setToolTip(QStringLiteral("旅游日记：浏览、评分、搜索、推荐、生成旅游动画"));
     applyShadow(diaryBtn_, 16, 4, 20);
     connect(diaryBtn_, &QAbstractButton::clicked, this, [this] { openDiaryForDemo(); });
+
+    // ---- 一句话路线助手（提高项：自然语言 → 场景/方式/时间/路线）
+    assistantBtn_ = new ChipButton(QStringLiteral("小助手"), host_);
+    assistantBtn_->setCheckable(false);
+    assistantBtn_->setFixedHeight(32);
+    assistantBtn_->setToolTip(QStringLiteral("一句话规划路线：说出去哪儿、怎么去、几点出发"));
+    applyShadow(assistantBtn_, 16, 4, 20);
+    connect(assistantBtn_, &QAbstractButton::clicked, this, [this] { openAssistantForDemo(); });
 
     // ---- 搜索结果 / 周边设施面板
     panel_ = new Card(host_);
@@ -634,6 +643,10 @@ void MainWindow::relayout() {
         const int dx = tourBtn_ ? tourBtn_->x() + tourBtn_->width() + 8 : x + 8;
         diaryBtn_->move(dx, chipY);
     }
+    if (assistantBtn_) {
+        const int ax = diaryBtn_ ? diaryBtn_->x() + diaryBtn_->width() + 8 : x + 8;
+        assistantBtn_->move(ax, chipY);
+    }
 
     const int panelY = chipY + 32 + 10;
     panel_->move(M, panelY);
@@ -826,6 +839,98 @@ void MainWindow::openAigcForDemo(int diaryId) {
     dlg->show();
     dlg->raise();
     dlg->activateWindow();
+}
+
+void MainWindow::openAssistantForDemo(const QString& query) {
+    if (sceneIdx_ < 0) return;
+    auto* dlg = new AssistantDialog(
+        svc_, sceneIdx_, departSlice_,
+        [this](const ds::AssistantPlan& plan) { applyAssistantPlan(plan); }, this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose, true);
+    dlg->show();
+    dlg->raise();
+    dlg->activateWindow();
+    if (!query.isEmpty()) {
+        dlg->setQuery(query);
+        dlg->runQuery();
+    }
+}
+
+void MainWindow::applyAssistantPlan(const ds::AssistantPlan& plan) {
+    if (!plan.ok || plan.sceneIndex < 0 || plan.sceneIndex >= svc_.sceneCount() ||
+        plan.targets.empty()) {
+        return;
+    }
+    if (plan.sceneIndex != sceneIdx_) switchScene(plan.sceneIndex);
+    const ds::SceneData& sc = svc_.scene(sceneIdx_);
+    clearRoute();
+    if (plan.tour) {
+        if (tourMode_) setTourMode(false);
+        setTourMode(true);
+        tourTargets_.clear();
+        for (int t : plan.targets) {
+            if (t < 0 || t >= static_cast<int>(sc.pois.size())) continue;
+            if (sc.pois[static_cast<std::size_t>(t)].nodeId < 0) continue;
+            bool exists = false;
+            for (int cur : tourTargets_) {
+                if (cur == t) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists && static_cast<int>(tourTargets_.size()) < kMaxTourTargets) {
+                tourTargets_.push_back(t);
+            }
+        }
+        if (tourTargets_.empty()) {
+            setTourMode(false);
+            showToast(QStringLiteral("小助手没有找到可达的目标地点"));
+            return;
+        }
+        if (tourModeBox_) {
+            const bool blocked = tourModeBox_->blockSignals(true);
+            tourModeBox_->setCurrentIndex(qBound(0, plan.mode, 3));
+            tourModeBox_->blockSignals(blocked);
+        }
+        if (tourDepartBox_) {
+            const bool blocked = tourDepartBox_->blockSignals(true);
+            tourDepartBox_->setCurrentIndex(qBound(0, plan.departSlice, 95));
+            tourDepartBox_->blockSignals(blocked);
+        }
+        if (tourAlgoBox_) tourAlgoBox_->setCurrentIndex(0);
+        rebuildTourList();
+        clearTourPlan();
+        canvas_->setTourTargets(tourTargets_);
+        updateTourHint();
+        tourCard_->adjustSize();
+        relayout();
+        planTour();
+        showToast(QStringLiteral("小助手已在地图上规划多点闭环"));
+    } else {
+        if (tourMode_) setTourMode(false);
+        setDepartForDemo(plan.departSlice);
+        setModeForDemo(plan.mode);
+        int target = plan.targets[0];
+        if (target < 0 || target >= static_cast<int>(sc.pois.size())) return;
+        if (sc.pois[static_cast<std::size_t>(target)].nodeId < 0) {
+            showToast(QStringLiteral("小助手找到的地点暂时没有吸附道路节点"));
+            return;
+        }
+        selectPoi(target);
+        requestRoute(target);
+        showToast(QStringLiteral("小助手已在地图上打开路线"));
+    }
+}
+
+void MainWindow::applyAssistantQueryForDemo(const QString& query) {
+    if (sceneIdx_ < 0 || query.trimmed().isEmpty()) return;
+    const ds::AssistantPlan p =
+        ds::planRouteFromSentence(svc_, sceneIdx_, query.toStdString(), departSlice_);
+    if (!p.ok) {
+        showToast(QString::fromStdString(p.error));
+        return;
+    }
+    applyAssistantPlan(p);
 }
 
 void MainWindow::openDiaryNewForDemo() {

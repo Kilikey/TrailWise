@@ -5,6 +5,7 @@
 #include <QVector>
 
 #include "service/AppService.h"
+#include "service/AiAssistant.h"
 
 class QLabel;
 class QLineEdit;
@@ -48,6 +49,9 @@ public:
     void openDiaryForDemo(int mode = 0, const QString& query = QString(), int diaryId = -1);
     void openDiaryNewForDemo();
     void openAigcForDemo(int diaryId = -1);
+    void openAssistantForDemo(const QString& query = QString());
+    void applyAssistantQueryForDemo(const QString& query);
+    void applyAssistantPlan(const ds::AssistantPlan& plan);
 
 protected:
     void resizeEvent(QResizeEvent*) override;
@@ -114,6 +118,7 @@ private:
     int recMask_ = -1;
     ChipButton* tourBtn_ = nullptr;
     ChipButton* diaryBtn_ = nullptr;
+    ChipButton* assistantBtn_ = nullptr;
     ChipButton* userBtn_ = nullptr;
 
     Card* panel_ = nullptr;

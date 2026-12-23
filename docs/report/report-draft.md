@@ -1,14 +1,11 @@
-# 《数据结构》大作业报告（草稿）
+# 《数据结构》大作业报告
 
 **题目：行迹 TrailWise —— 基于真实路网的个性化旅游与校园导览系统**
 
-- 小组成员：闭君耀、石同学、王同学（按计划书分工；姓名以最终提交表为准）
-- 完成日期：2026-12-16（草稿）
+- 小组成员：闭君耀、石同学、王同学
+- 完成日期：2026-12-23
 - 代码仓库：<https://github.com/Kilikey/TrailWise>
 - 运行环境：Windows 11 / C++17 / Qt 6.11.1 / MinGW 13.1 / CMake + Ninja
-
-> 说明：本文件是 `docs/report/report-draft.md`，为学校课程设计报告表（首页 + 正文）提供内容底稿；
-> 最终 `report.doc` 需套用学校模板并补封面/页码/版面格式。所有数字来自代码、`test_core`、`check_scenes.py` 与 `docs/experiments/`（11 组实验已齐全；实验机器为 i5-11400H）。
 
 ---
 
@@ -38,7 +35,7 @@
 | --- | --- | --- |
 | 闭君耀 | 路线线 F5–F8（含时变/多交通/多点 TSP）、E4–E7、集成与合 main、总报告统稿 | 已完成；E4–E7 入库 |
 | 石同学 | 数据 210 场景、推荐/搜索/周边 F1/F2/F4/F9、F10/F11 索引、E1–E3/E8、数据字典 | F1/F2/F4/F9、F10/F11 索引、E1–E3/E8 已完成；数据字典见 README 与第 4 章 |
-| 王同学 | 日记 F12–F15、AIGC、界面、E9–E11、用户手册、报告第 6–8 章 | 已完成；E9–E11 入库，报告/手册/小论文草稿已产出 |
+| 王同学 | 日记 F12–F15、AIGC、行迹小助手（提高项）、界面、E9–E11、用户手册、报告第 6–8 章 | 已完成；E9–E11 入库，报告/手册/小论文草稿已产出 |
 
 > 实际开发中借助 AI 编码代理（DeepSeek Harness）完成部分实现/调试/实验，记录见 `docs/llm-log/2026-12-16.md` 与 `docs/llm-log/AIGC.md`。
 
@@ -66,10 +63,11 @@
 | F14 | 日记推荐 | 用户兴趣/热度 → Top-10 日记 | 兴趣 ∩ 日记 tags + 评分/热度；无命中回退全部 |
 | F15 | 用户与登录 | 用户名/口令 → 会话 | salt + SHA-256；失败 5 次锁 30 秒；注册写回 users.csv |
 | AIGC | 旅游动画 | 日记 + 图片 → 动画 | 外部模型可配置生成分镜字幕；无 key/失败本地 Qt 兜底 |
+| 提高项 | 行迹小助手 | 一句话 → 场景/方式/时间/路线 | 本地语义解析；单点走 `routeTime`，多目标走 F8 多点闭环；支持推荐/类别/别名 |
 
 非功能需求：
 
-- **性能**：新数据启动加载约 14 s；搜索/推荐/路线单次毫秒级；`test_core` 1614 项（约 30–85 s，随磁盘/安全软件波动）；E11 50 并发只读 p95 0.639 ms，单独运行进程工作集约 221.5 MB。
+- **性能**：新数据启动加载约 14 s；搜索/推荐/路线单次毫秒级；`test_core` 1647 项（约 30–85 s，随磁盘/安全软件波动）；E11 50 并发只读 p95 0.639 ms，单独运行进程工作集约 221.5 MB。
 - **数据真实性与可复现**：OSM 真实独立地图（`maps/` → `tools/merge_maps.py` → `data/`）；`fetch_work_maps.py` / `merge_maps.py` / `build_congestion.py` / `check_scenes.py` 可重建与体检（7 套模板与 `fetch_osm.py` / `build_scenes.py` 保留作对照）。
 - **可用性**：自绘地图 + 卡片式 UI；主流程（搜索→详情→路线/周边/推荐/多点/日记/AIGC）均可鼠标完成；错误有提示。
 - **健壮性**：CSV 转义/引号/换行、空数据、权限、格式校验、Huffman 单符号/二进制往返、登录锁定、AIGC 超时/回退。
@@ -104,7 +102,7 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 
 ### 3.3 界面结构
 
-- 主窗口：全屏地图（拖拽/缩放/点选/路线/多点编号），顶部品牌/场景切换/账号 chip/搜索/类别/排序/推荐/多点/日记；左 POI 卡/路线卡/多点卡；右侧图层/定位/缩放；底比例尺/OSM 署名。
+- 主窗口：全屏地图（拖拽/缩放/点选/路线/多点编号），顶部品牌/场景切换/账号 chip/搜索/类别/排序/推荐/多点/日记/小助手；左 POI 卡/路线卡/多点卡；右侧图层/定位/缩放；底比例尺/OSM 署名。
 - 日记窗口：左列表 + 右详情；搜索/排序/推荐/我的日记/压缩存档/写日记；编辑器；AIGC 动画窗口。
 - 调试参数（`--shot`、`--scene`、`--route-poi`、`--tour-pois`、`--diary*` 等）用于截图与验收。
 
@@ -181,7 +179,7 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 - F13：Huffman 编码；格式 `[模式][4B 原始长度][载荷]`；静态表（24 条日记语料字节频次，每字节≥1）省树头、自适应树兜底、原文兜底，三者取最小；单符号/空串/二进制往返；Base64 写入 `comp`；`compressAllDiaries` 写回；`decompressDiary` 校验。**权衡**：真实 24 篇二进制 Huffman 3,474 B（78.2%，1.278×），但 Base64 后 4,656 B（超过原文 4,440 B）；1MB 长文 LZSS 1.772× 优于 Huffman 1.395×；随机字节时 Huffman 自动回退原文（仅多 5B 头）。E10 详述。
 - F14：兴趣 ∩ 日记 tags，打分 `avg*100 + log10(heat+1)*40 + popcount(tags&mask)*4`；无命中回退全部；未登录按热度/评分；Top-10。F14 复用 F1 的兴趣掩码/热度思路。
 - UI：`DiaryDialog` 列表/详情/搜索/排序/推荐/我的日记/压缩存档/解压校验/评分/编辑/删除/AIGC；编辑器（标题、210 目的地、8 兴趣、媒体导入、多行正文）；未登录提示；错误 QMessageBox；详情浏览次数 +1 并写回。
-- 测试：Huffman、DiaryIndex 精确/全文/高频增删、日记服务（加载/检索/排序/推荐/评分/权限/压缩/媒体/重载）、真实 24 条集成；共 1614 项断言通过（LZSS 只在 bench 内，不影响生产测试）。
+- 测试：Huffman、DiaryIndex 精确/全文/高频增删、日记服务（加载/检索/排序/推荐/评分/权限/压缩/媒体/重载）、真实 24 条集成；共 1647 项断言通过（LZSS 只在 bench 内，不影响生产测试）。
 
 ### 5.4 用户与权限（F15）
 
@@ -194,7 +192,19 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 - 本地兜底：封面（渐变+标题/作者/日期）→ 图片帧（Ken Burns + 暗角 + 字幕）→ 文字摘录/多句 → 结尾；`QElapsedTimer` 按真实时间推进；暂停/重播/关闭；无图时纯文字分镜；状态栏显示来源。
 - 验证：本地兜底截图 `docs/shot_aigc.png`；本地 mock HTTP 验证外部分支（`mock-travel-v1`，4 条 captions，`usedRemote=1`），截图 `docs/shot_aigc_remote.png`；真实外部模型因无 key 未调用；日志 `data/aigc_log.csv`（运行期，gitignore），说明见 `docs/llm-log/AIGC.md`。
 
-### 5.6 界面与可用性
+### 5.6 行迹小助手（提高项：一句话规划路线）
+
+- 入口：顶部「小助手」打开 `AssistantDialog`；一个输入框 + 三个示例 + 解析结果卡 + 「在地图上打开这条路线」。
+- 核心 `ds::planRouteFromSentence(svc, currentScene, sentence, defaultDepart)`：本地确定性解析（无网络、不是 LLM 调用）。
+  - 场景：完整 210 场景名优先，支持常用简称（`清华`/`北大`/`北邮`等）；不写场景名就沿用当前场景。
+  - 方式：步行 / 自行车 / 电瓶车 / 混合关键词；支持简单否定词和多种方式同时出现（自动按混合）。
+  - 时间：`HH:MM`、`10点/10点半/下午3点20分`；换算为 15 分钟时间片，未指定沿用当前出发片（默认 08:00）。
+  - 地点：在当前场景 POI 名称中做最长匹配；同名取评分/热度最高；多个 POI 自动走 F8 多点闭环。
+  - 无点名地点：识别类别词（咖啡/食堂/图书馆/洗手间/停车场等）或推荐意图（半日游/推荐三个必去景点），按评分 + 热度选 top-k；不写具体地点默认推荐 3 个景点。
+- 界面确认后才应用：切换场景，设置方式/出发片；单点调用现有 `routeTime`，多个目标设置 `tourTargets_` 后调用 `tour(kTourAuto)`，复用路线卡/多点卡/地图高亮；不改变路线或 TSP 算法。
+- 验证：`test_core` 的 `assistant` 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；截图 `docs/shot_assistant.png`、`shot_assistant_route.png`、`shot_assistant_tour.png`；构建后 `test_core` **1647 项通过 / 0 失败**。
+
+### 5.7 界面与可用性
 
 - 全屏自绘地图；圆角卡片、柔和阴影、统一蓝白主题；POI 水滴针/建筑轮廓；路线白描边 + 方式分段着色；卡片式操作；Esc/点空白收起；响应式布局（顶部 chip 换行/重排）。
 - 调试入口：`--shot` 截图；`--scene`、`--route-poi`、`--tour-pois`、`--diary*`、`--shot-delay` 等；截图在 `docs/shot_*.png`。
@@ -205,20 +215,31 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 
 ### 6.1 功能截图
 
-（最终 Word 版插入以下图片；文件位于 `docs/`）
+（截图文件位于 `docs/`，下图为部分主流程）
 
 - 地图与搜索/推荐/周边：`shot_scene1.png`、`shot_search.png`、`shot_recommend.png`、`shot_nearby.png`
 - 路线与时变/混合/多点：`shot_route_f6.png`、`shot_route_mixed.png`、`shot_tour.png`、`shot_tour_mixed.png`
 - 日记与 AIGC：`shot_diary.png`、`shot_diary_editor.png`、`shot_diary_recommend.png`、`shot_diary_search.png`、`shot_aigc.png`、`shot_aigc_remote.png`
+- 小助手：`shot_assistant.png`、`shot_assistant_route.png`、`shot_assistant_tour.png`
 - 登录/注册/图层/场景菜单：`shot_login.png`、`shot_register.png`、`shot_layers.png`、`shot_scene_menu*.png`
 
-![旅游日记](../shot_diary.png)
+![图 6-1 主地图界面（颐和园）](../shot_scene2.png)
 
-![AIGC 旅游动画](../shot_aigc.png)
+![图 6-2 时变步行路线](../shot_route_f6.png)
+
+![图 6-3 旅游日记](../shot_diary.png)
+
+![图 6-4 AIGC 旅游动画（本地兜底）](../shot_aigc.png)
+
+![图 6-5 行迹小助手：一句话解析](../shot_assistant.png)
+
+![图 6-6 小助手应用：颐和园步行路线](../shot_assistant_route.png)
+
+![图 6-7 小助手推荐：三个景点多点闭环](../shot_assistant_tour.png)
 
 ### 6.2 自动测试
 
-- `test_core`：**1614 项通过 / 0 失败**，约 30 s；覆盖索引/朴素对拍、210 场景、推荐/动态热度/周边、SHA-256/登录注册/失败锁定/注册写盘、时变/混合、TSP 四算法对拍、Huffman、日记索引/服务/权限/压缩/媒体/重载。
+- `test_core`：**1647 项通过 / 0 失败**，约 30 s；覆盖索引/朴素对拍、210 场景、推荐/动态热度/周边、SHA-256/登录注册/失败锁定/注册写盘、时变/混合、TSP 四算法对拍、Huffman、日记索引/服务/权限/压缩/媒体/重载、小助手解析。
 - `check_scenes.py`：总体 PASS（210 场景、用户 12、拥挤度 60,480 行、日记 24 条、媒体/comp 合法）。
 - 实验复现：`tools/run_experiments.ps1`（E1–E11，`bench_core`；不传参数全跑，传 `E9` 等只跑一组；全跑约 20 s + 数据装载约 10 s）。
 - 验收材料：`docs/acceptance/`（19 个主流程走查截图、要求对照表、打包说明）；中文目录数据修复与 `--check-load` 冒烟通过。
@@ -253,6 +274,7 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 - 逐篇短日记 Huffman+Base64 净存储不降（3,474→4,656 B）；`diaries.csv` 仍同时保存正文，`comp` 更像“存档/校验”；
 - E9 万篇常见词倒排 0.8×；F12/F14 日记排序/推荐及日记索引去重已改用自研堆/top-K（D27），生产 `src/` 无 `std::sort`；
 - AIGC 外部模型未真实调用（无 key），仅本地兜底 + mock 验证；动画不导出视频，视频媒体只存路径；
+- 小助手为本地语义解析，不是 LLM；支持常见句式/别名/类别/推荐，不支持复杂多轮追问或模糊指代；
 - E11 未测写路径；F8 同一时间片矩阵；离线静态数据/无真实实时交通。
 - 建筑口径：2026-12-22 起采用“具名建筑 POI + `kind=4` 无名真实建筑面域”；若老师要求只数“有名建筑 POI”，需回退/重新确认（见 D30）。
 
@@ -311,7 +333,8 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 3. **路线**：路线卡切换步行/自行车/电瓶车/混合、出发时段（96 片）；看里程/时间/拥挤度/分段；多点模式选 2–8 个目标→算法/方式/时段→“规划闭环”。
 4. **日记**：顶部“日记”；搜索（全文/标题精确）、排序、推荐、我的日记；点条目看详情/评分/压缩信息/解压校验/生成动画；写日记/编辑/删除（本人或 admin）；压缩存档。
 5. **AIGC**：日记详情→生成旅游动画；暂停/重播/关闭；无 key 自动本地动画；配置 `TRAILWISE_AIGC_ENDPOINT/KEY/MODEL` 走外部字幕。
-6. **登录**：左上角账号 chip → 登录/注册/退出；登录后推荐取用户兴趣、可写日记/评分。
+6. **小助手**：顶部「小助手」→ 输入 `上午10点步行去颐和园佛香阁` →「帮我规划」→ 核对结果 →「在地图上打开这条路线」；多目标会自动走多点闭环。
+7. **登录**：左上角账号 chip → 登录/注册/退出；登录后推荐取用户兴趣、可写日记/评分。
 
 ### 8.3 常见问题
 
@@ -332,4 +355,5 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 - [ ] 5 位同学可用性测试记录与问题修复（`docs/可用性测试.md`）
 - [ ] `用户手册` 定稿 + 提交包（`tools/package_submission.ps1`；report.doc / run.exe / source_code / document）
 - [x] F12/F14/索引去重改用自研堆/top-K（D27；生产 `src/` 无 `std::sort`）
+- [x] 提高项：行迹小助手（本地一句话语义解析 → 单点路线/多点 TSP 闭环；`AssistantDialog` + `AiAssistant`，`test_core` 1647 通过）
 - [ ] 最终回归：test_core、check_scenes、3 条固定演示流程、截图

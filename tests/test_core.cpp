@@ -21,6 +21,7 @@
 #include "index/DiaryIndex.h"
 #include "index/SceneIndex.h"
 #include "service/AppService.h"
+#include "service/AiAssistant.h"
 
 using namespace ds;
 
@@ -1408,6 +1409,82 @@ static void testDiaryService() {
     fs::remove_all(dir, ec);
 }
 
+static void testAssistant() {
+    AppService svc;
+    std::string err;
+    if (!svc.load("data", &err)) {
+        CHECK(false);
+        return;
+    }
+    const int yhy = svc.sceneIndexById(1);
+    CHECK(yhy >= 0);
+    if (yhy < 0) return;
+
+    // 场景 + 时间 + 交通方式 + 点名 POI
+    const AssistantPlan p1 =
+        planRouteFromSentence(svc, yhy, "上午10点步行去颐和园佛香阁");
+    CHECK(p1.ok);
+    CHECK(p1.sceneIndex == yhy);
+    CHECK(p1.mode == 0);
+    CHECK(p1.departSlice == 40);
+    CHECK(!p1.tour);
+    CHECK(p1.targets.size() == 1);
+    if (p1.targets.size() == 1) {
+        CHECK(svc.scene(p1.sceneIndex).pois[static_cast<std::size_t>(p1.targets[0])].name == "佛香阁");
+    }
+
+    // 两个点名 POI → 多点闭环（F8）
+    const AssistantPlan p2 =
+        planRouteFromSentence(svc, yhy, "在颐和园先去排云殿，再去佛香阁");
+    CHECK(p2.ok);
+    CHECK(p2.tour);
+    CHECK(p2.targets.size() == 2);
+    if (p2.targets.size() == 2) {
+        CHECK(svc.scene(p2.sceneIndex).pois[static_cast<std::size_t>(p2.targets[0])].name == "排云殿");
+        CHECK(svc.scene(p2.sceneIndex).pois[static_cast<std::size_t>(p2.targets[1])].name == "佛香阁");
+    }
+
+    // 常用简称 + 自行车 + 类别检索（不点名具体 POI）
+    const AssistantPlan p3 =
+        planRouteFromSentence(svc, yhy, "骑车逛清华，找一家咖啡馆");
+    CHECK(p3.ok);
+    CHECK(p3.sceneName == "清华大学");
+    CHECK(p3.mode == 1);
+    CHECK(p3.category == 7);
+    CHECK(!p3.tour);
+    CHECK(p3.targets.size() == 1);
+    if (p3.targets.size() == 1) {
+        CHECK(svc.scene(p3.sceneIndex).pois[static_cast<std::size_t>(p3.targets[0])].cat == 7);
+    }
+
+    // 推荐意图 + 数量 → 三个必去景点
+    const AssistantPlan p4 =
+        planRouteFromSentence(svc, yhy, "颐和园半日游，推荐三个必去景点");
+    CHECK(p4.ok);
+    CHECK(p4.sceneIndex == yhy);
+    CHECK(p4.tour);
+    CHECK(p4.recommended);
+    CHECK(p4.targets.size() == 3);
+
+    // 电瓶车 + 没有写场景名时沿用当前场景
+    const AssistantPlan p5 = planRouteFromSentence(svc, yhy, "坐电瓶车去佛香阁");
+    CHECK(p5.ok);
+    CHECK(p5.sceneIndex == yhy);
+    CHECK(p5.mode == 2);
+    CHECK(p5.targets.size() == 1);
+
+    // 混合交通关键词 + 无场景（用当前场景）
+    const AssistantPlan p6 = planRouteFromSentence(svc, yhy, "换乘去佛香阁");
+    CHECK(p6.ok);
+    CHECK(p6.mode == 3);
+
+    // 空输入要给出明确错误，而不是生成一个空计划
+    const AssistantPlan p7 = planRouteFromSentence(svc, yhy, "   ");
+    CHECK(!p7.ok);
+    CHECK(!p7.error.empty());
+    std::printf("  assistant: 场景/时间/方式/点名/推荐/错误 OK\n");
+}
+
 int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     testVector();
@@ -1428,6 +1505,7 @@ int main() {
     testHuffman();
     testDiaryIndex();
     testDiaryService();
+    testAssistant();
     std::printf("pass=%d fail=%d\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

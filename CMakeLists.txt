@@ -22,6 +22,7 @@ add_library(ds_core STATIC
   src/index/DiaryIndex.cpp
   src/index/SceneIndex.cpp
   src/service/AppService.cpp
+  src/service/AiAssistant.cpp
 )
 target_include_directories(ds_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -35,12 +36,14 @@ qt_add_executable(travel WIN32
   src/ui/MainWindow.cpp
   src/ui/DiaryDialog.cpp
   src/ui/AigcDialog.cpp
+  src/ui/AssistantDialog.cpp
   include/ui/LoginDialog.h
   include/ui/MainWindow.h
   include/ui/MapCanvas.h
   include/ui/Widgets.h
   include/ui/DiaryDialog.h
   include/ui/AigcDialog.h
+  include/ui/AssistantDialog.h
 )
 target_link_libraries(travel PRIVATE ds_core Qt6::Widgets Qt6::Network)
 
