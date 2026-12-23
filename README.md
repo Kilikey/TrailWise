@@ -151,7 +151,8 @@ travel/
     ├── 用户手册.md             用户手册（document/报告第 8 章）
     ├── 小论文.md               ≥2 页 A4 小论文草稿
     ├── weekly/                 周报（2026-12-16.md）
-    ├── 可用性测试.md           5 人可用性测试任务卡与记录表（待执行）
+├── 可用性测试.md           5 人真人可用性测试任务卡与记录表（待执行）
+├── 可用性测试-AI启发式.md  5 个 AI 画像的启发式走查（高 7/中 9/低 3；非真人）
     └── 三方AI约束守则*.md      三方 AI 协作守则 v1.1 + 微信速记版
 ```
 
@@ -419,7 +420,7 @@ ui  →  service  →  algo  →  core
 - 报告最终文档：[docs/report/report.doc](docs/report/report.doc)（封面 + 目录 + 8 章 + 7 张截图，Word 统计 22 页；可编辑 `report.docx`、预览 `report.pdf`，生成脚本 `tools/build_report_doc.py` / `build_report_word.ps1`）。内容底稿见 [report-draft.md](docs/report/report-draft.md)。学校官方模板未提供，当前用自制封面；真实姓名/学号提交前核对。
 - 用户手册：[docs/用户手册.md](docs/用户手册.md)（可作 `document/` 与报告第 8 章）。
 - 小论文草稿：[docs/小论文.md](docs/小论文.md)（≥2 页 A4，待排版定稿）。
-- 周报：[docs/weekly/2026-12-16.md](docs/weekly/2026-12-16.md)；可用性测试表：[docs/可用性测试.md](docs/可用性测试.md)（待执行）；提交包说明见 [docs/report/README.md](docs/report/README.md)。
+- 周报：[docs/weekly/2026-12-16.md](docs/weekly/2026-12-16.md)；5 人真人可用性测试表：[docs/可用性测试.md](docs/可用性测试.md)（待执行）；**AI 启发式走查**：[docs/可用性测试-AI启发式.md](docs/可用性测试-AI启发式.md)（5 个 AI 画像，19 条候选问题；非真人、不替代 5 人测试）；提交包说明见 [docs/report/README.md](docs/report/README.md)。
 - 协作提醒：三方 AI 守则已升级 **v1.1**（[完整版](docs/三方AI约束守则.md) / [微信速记版](docs/三方AI约束守则-微信版.md)），本次 E9–E11/文档撞车复盘见 `docs/decision-log.md` D26。
 - 仍待办：学校官方模板/真实姓名学号确认、5 人可用性测试、真实 AIGC 多模型对比、最终提交包。
 
