@@ -587,11 +587,11 @@ void MapCanvas::drawLabels(QPainter& p) const {
         return true;
     };
 
-    // “我的位置”标注
+    // “默认入口”标注（场景固定起点，不是实时定位）
     const int startNode = scene_->meta.startNode;
     if (startNode >= 0 && startNode < scene_->graph.nodeCount()) {
         const QPointF c = toScreen(scene_->graph.x(startNode), scene_->graph.y(startNode));
-        tryPlace(c, QStringLiteral("我的位置"), theme::accent(), true, 22.0, true);
+        tryPlace(c, QStringLiteral("默认入口"), theme::accent(), true, 22.0, true);
     }
 
     // 选中的 POI 标注始终优先

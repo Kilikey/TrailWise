@@ -40,8 +40,11 @@ private:
     QLineEdit* input_ = nullptr;
     QLabel* result_ = nullptr;
     QCheckBox* onlineBox_ = nullptr;
+    QPushButton* alternateBtn_ = nullptr;
     QPushButton* applyBtn_ = nullptr;
     QPushButton* planBtn_ = nullptr;
+    bool onlineBusy_ = false;
+    bool cancelRequested_ = false;
 };
 
 }  // namespace ui

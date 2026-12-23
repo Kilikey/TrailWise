@@ -365,16 +365,6 @@ Vector<int> pickCandidates(const SceneData& sc, int cat, int k) {
     return out;
 }
 
-std::string joinTargetNames(const SceneData& sc, const Vector<int>& ids) {
-    std::string out;
-    for (int id : ids) {
-        if (id < 0 || id >= static_cast<int>(sc.pois.size())) continue;
-        if (!out.empty()) out += "、";
-        out += sc.pois[static_cast<std::size_t>(id)].name;
-    }
-    return out;
-}
-
 }  // namespace
 
 AssistantPlan planRouteFromSentence(const AppService& svc, int currentSceneIndex,
@@ -499,8 +489,7 @@ AssistantPlan planRouteFromSentence(const AppService& svc, int currentSceneIndex
     plan.summary = "在" + plan.sceneName + " · " + AppService::modeName(plan.mode) + " · " +
                    timeText(plan.departSlice) + " 出发";
     if (plan.tour) {
-        plan.summary += " · 游览 " + std::to_string(plan.targets.size()) + " 个地点：" +
-                        joinTargetNames(sc, plan.targets);
+        plan.summary += " · 游览 " + std::to_string(plan.targets.size()) + " 个地点";
     } else {
         const int id = plan.targets[0];
         plan.summary += " · 前往 " + sc.pois[static_cast<std::size_t>(id)].name;

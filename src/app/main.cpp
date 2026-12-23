@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFont>
+#include <QLabel>
 #include <QStringList>
 #include <QTimer>
 
@@ -34,8 +35,20 @@ int main(int argc, char** argv) {
     app.setApplicationDisplayName(QStringLiteral("行迹 · 个性化旅游系统"));
 
     ui::MainWindow window;
-    const bool dataOk = window.loadData(findDataDir());
     window.show();
+    QApplication::processEvents();
+    auto* loading = new QLabel(
+        QStringLiteral("正在加载 210 个场景，请稍候…\n首次启动约需 10–20 秒"), window.centralWidget());
+    loading->setAlignment(Qt::AlignCenter);
+    loading->setStyleSheet(
+        "QLabel{background:#F4F6F9;color:#1D2129;font-size:21px;font-weight:bold;}");
+    loading->setGeometry(window.centralWidget()->rect());
+    loading->raise();
+    loading->show();
+    QApplication::processEvents();
+    const bool dataOk = window.loadData(findDataDir());
+    loading->hide();
+    loading->deleteLater();
 
     // 调试/文档用：--shot <png> [--demo] [--scene N]
     const QStringList args = app.arguments();
