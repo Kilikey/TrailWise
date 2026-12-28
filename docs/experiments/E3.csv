@@ -1,29 +1,29 @@
 exp,algorithm,dataset,n,seed,ms,mem_mb,correct,note
-E3,顺序查找(精确),清华大学(948 POI),948,42,0.0017,0.0000,1,build_ms=0.00;queries=20;reps=100;range=exact;no_index
-E3,顺序前缀,清华大学(948 POI),948,42,0.0074,0.0000,1,build_ms=0.00;queries=20;reps=100;range=prefix;no_index
-E3,顺序子串,清华大学(948 POI),948,42,0.0343,0.0000,1,build_ms=0.00;queries=20;reps=100;range=substring;no_index
-E3,二分查找(精确),清华大学(948 POI),948,42,0.0002,0.0036,1,build_ms=0.20;queries=20;reps=100;range=exact;sorted_index
-E3,哈希查找(精确),清华大学(948 POI),948,42,0.0002,0.0843,1,build_ms=0.32;queries=20;reps=100;range=exact;hash_index
-E3,Trie前缀,清华大学(948 POI),948,42,0.0009,0.5082,1,build_ms=2.37;queries=20;reps=100;range=prefix;trie
-E3,bigram倒排子串,清华大学(948 POI),948,42,0.0033,0.1962,1,build_ms=0.87;queries=20;reps=100;range=substring;bigrams=1696;postings=12910;mem_estimated=1
-E3,顺序查找(精确),全库名称池(1000),1000,42,0.0016,0.0000,1,build_ms=0.00;queries=20;reps=100;range=exact;no_index
-E3,顺序前缀,全库名称池(1000),1000,42,0.0066,0.0000,1,build_ms=0.00;queries=20;reps=100;range=prefix;no_index
-E3,顺序子串,全库名称池(1000),1000,42,0.0388,0.0000,1,build_ms=0.00;queries=20;reps=100;range=substring;no_index
-E3,二分查找(精确),全库名称池(1000),1000,42,0.0003,0.0038,1,build_ms=0.24;queries=20;reps=100;range=exact;sorted_index
-E3,哈希查找(精确),全库名称池(1000),1000,42,0.0001,0.0887,1,build_ms=0.36;queries=20;reps=100;range=exact;hash_index
-E3,Trie前缀,全库名称池(1000),1000,42,0.0018,0.5580,1,build_ms=1.96;queries=20;reps=100;range=prefix;trie
-E3,bigram倒排子串,全库名称池(1000),1000,42,0.0022,0.2104,1,build_ms=0.98;queries=20;reps=100;range=substring;bigrams=1834;postings=13866;mem_estimated=1
-E3,顺序查找(精确),全库名称池(10000),10000,42,0.0170,0.0000,1,build_ms=0.00;queries=20;reps=20;range=exact;no_index
-E3,顺序前缀,全库名称池(10000),10000,42,0.0895,0.0000,1,build_ms=0.00;queries=20;reps=20;range=prefix;no_index
-E3,顺序子串,全库名称池(10000),10000,42,0.4388,0.0000,1,build_ms=0.00;queries=20;reps=20;range=substring;no_index
-E3,二分查找(精确),全库名称池(10000),10000,42,0.0005,0.0381,1,build_ms=2.90;queries=20;reps=20;range=exact;sorted_index
-E3,哈希查找(精确),全库名称池(10000),10000,42,0.0002,0.8713,1,build_ms=3.41;queries=20;reps=20;range=exact;hash_index
-E3,Trie前缀,全库名称池(10000),10000,42,0.0121,3.7335,1,build_ms=12.35;queries=20;reps=20;range=prefix;trie
-E3,bigram倒排子串,全库名称池(10000),10000,42,0.0233,1.0423,1,build_ms=6.04;queries=20;reps=20;range=substring;bigrams=3510;postings=138076;mem_estimated=1
-E3,顺序查找(精确),全库名称池(76325),28578,42,0.0699,0.0000,1,build_ms=0.00;queries=20;reps=5;range=exact;no_index
-E3,顺序前缀,全库名称池(76325),28578,42,0.2449,0.0000,1,build_ms=0.00;queries=20;reps=5;range=prefix;no_index
-E3,顺序子串,全库名称池(76325),28578,42,1.6276,0.0000,1,build_ms=0.00;queries=20;reps=5;range=substring;no_index
-E3,二分查找(精确),全库名称池(76325),28578,42,0.0007,0.1090,1,build_ms=11.42;queries=20;reps=5;range=exact;sorted_index
-E3,哈希查找(精确),全库名称池(76325),28578,42,0.0002,2.5640,1,build_ms=6.86;queries=20;reps=5;range=exact;hash_index
-E3,Trie前缀,全库名称池(76325),28578,42,0.0813,7.7025,1,build_ms=34.05;queries=20;reps=5;range=prefix;trie
-E3,bigram倒排子串,全库名称池(76325),28578,42,0.0769,2.5740,1,build_ms=19.03;queries=20;reps=5;range=substring;bigrams=4270;postings=397404;mem_estimated=1
+E3,顺序查找(精确),清华大学(948 POI),948,42,0.0005,0.0000,1,build_ms=0.00;queries=20;reps=100;range=exact;no_index
+E3,顺序前缀,清华大学(948 POI),948,42,0.0021,0.0000,1,build_ms=0.00;queries=20;reps=100;range=prefix;no_index
+E3,顺序子串,清华大学(948 POI),948,42,0.0109,0.0000,1,build_ms=0.00;queries=20;reps=100;range=substring;no_index
+E3,二分查找(精确),清华大学(948 POI),948,42,0.0001,0.0036,1,build_ms=0.07;queries=20;reps=100;range=exact;sorted_index
+E3,哈希查找(精确),清华大学(948 POI),948,42,0.0001,0.0843,1,build_ms=0.13;queries=20;reps=100;range=exact;hash_index
+E3,Trie前缀,清华大学(948 POI),948,42,0.0003,0.5082,1,build_ms=0.70;queries=20;reps=100;range=prefix;trie
+E3,bigram倒排子串,清华大学(948 POI),948,42,0.0008,0.1962,1,build_ms=0.27;queries=20;reps=100;range=substring;bigrams=1696;postings=12910;mem_estimated=1
+E3,顺序查找(精确),全库名称池(1000),1000,42,0.0006,0.0000,1,build_ms=0.00;queries=20;reps=100;range=exact;no_index
+E3,顺序前缀,全库名称池(1000),1000,42,0.0024,0.0000,1,build_ms=0.00;queries=20;reps=100;range=prefix;no_index
+E3,顺序子串,全库名称池(1000),1000,42,0.0135,0.0000,1,build_ms=0.00;queries=20;reps=100;range=substring;no_index
+E3,二分查找(精确),全库名称池(1000),1000,42,0.0001,0.0038,1,build_ms=0.09;queries=20;reps=100;range=exact;sorted_index
+E3,哈希查找(精确),全库名称池(1000),1000,42,0.0000,0.0888,1,build_ms=0.10;queries=20;reps=100;range=exact;hash_index
+E3,Trie前缀,全库名称池(1000),1000,42,0.0002,0.5586,1,build_ms=0.56;queries=20;reps=100;range=prefix;trie
+E3,bigram倒排子串,全库名称池(1000),1000,42,0.0007,0.2106,1,build_ms=0.30;queries=20;reps=100;range=substring;bigrams=1830;postings=13936;mem_estimated=1
+E3,顺序查找(精确),全库名称池(10000),10000,42,0.0064,0.0000,1,build_ms=0.00;queries=20;reps=20;range=exact;no_index
+E3,顺序前缀,全库名称池(10000),10000,42,0.0268,0.0000,1,build_ms=0.00;queries=20;reps=20;range=prefix;no_index
+E3,顺序子串,全库名称池(10000),10000,42,0.1927,0.0000,1,build_ms=0.00;queries=20;reps=20;range=substring;no_index
+E3,二分查找(精确),全库名称池(10000),10000,42,0.0001,0.0381,1,build_ms=0.97;queries=20;reps=20;range=exact;sorted_index
+E3,哈希查找(精确),全库名称池(10000),10000,42,0.0001,0.8711,1,build_ms=0.75;queries=20;reps=20;range=exact;hash_index
+E3,Trie前缀,全库名称池(10000),10000,42,0.0003,3.6933,1,build_ms=5.52;queries=20;reps=20;range=prefix;trie
+E3,bigram倒排子串,全库名称池(10000),10000,42,0.0087,1.0376,1,build_ms=2.30;queries=20;reps=20;range=substring;bigrams=3452;postings=137901;mem_estimated=1
+E3,顺序查找(精确),全库名称池(76325),28644,42,0.0353,0.0000,1,build_ms=0.00;queries=20;reps=5;range=exact;no_index
+E3,顺序前缀,全库名称池(76325),28644,42,0.0852,0.0000,1,build_ms=0.00;queries=20;reps=5;range=prefix;no_index
+E3,顺序子串,全库名称池(76325),28644,42,0.5848,0.0000,1,build_ms=0.00;queries=20;reps=5;range=substring;no_index
+E3,二分查找(精确),全库名称池(76325),28644,42,0.0002,0.1093,1,build_ms=3.20;queries=20;reps=5;range=exact;sorted_index
+E3,哈希查找(精确),全库名称池(76325),28644,42,0.0001,2.5696,1,build_ms=2.30;queries=20;reps=5;range=exact;hash_index
+E3,Trie前缀,全库名称池(76325),28644,42,0.0008,7.6732,1,build_ms=15.45;queries=20;reps=5;range=prefix;trie
+E3,bigram倒排子串,全库名称池(76325),28644,42,0.0232,2.5806,1,build_ms=6.15;queries=20;reps=5;range=substring;bigrams=4267;postings=398601;mem_estimated=1

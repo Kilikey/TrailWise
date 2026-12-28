@@ -4,35 +4,35 @@
   "type": "校园",
   "owner": "bi",
   "bbox": [
-    35.371266,
-    119.108268,
-    35.503266,
-    119.240268
+    39.977,
+    116.45,
+    39.99,
+    116.467
   ],
   "start": [
-    35.437266,
-    119.174268
+    39.9835,
+    116.4585
   ],
   "view": [
-    35.371266,
-    119.108268,
-    35.503266,
-    119.240268
+    39.977,
+    116.45,
+    39.99,
+    116.467
   ],
-  "startNode": 5091,
+  "startNode": 875,
   "heat": 25932,
   "rating": 4.1,
   "source": "OpenStreetMap/Overpass",
-  "fetchedAt": "2026-12-22",
+  "fetchedAt": "2026-12-28",
   "qa": {
-    "buildings": 100,
-    "buildings_named": 9,
-    "buildingAreas": 91,
-    "facilities": 50,
-    "facilityTypes": 18,
-    "edges": 50227,
+    "buildings": 290,
+    "buildings_named": 44,
+    "buildingAreas": 246,
+    "facilities": 81,
+    "facilityTypes": 13,
+    "edges": 3220,
     "startScc": true,
-    "reachablePois": 59,
-    "totalPois": 59
+    "reachablePois": 121,
+    "totalPois": 125
   }
 }

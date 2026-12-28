@@ -343,7 +343,7 @@ ui  →  service  →  algo  →  core
 | 奥林匹克森林公园 | 景区 | 9744 | 18785 | 210 | 58 | 152（14 种） |
 | 北海公园 | 景区 | 1222 | 2377 | 122 | 44 | 78（13 种） |
 
-- 210 个场景（`data/`，2026-12-22 起为独立地图版）：**1,056,667 节点、2,115,014 有向边、28,578 POI、69,033 面域、7,583 轮廓**；CSV 约 126 MB（含媒体约 128 MB；congestion.csv 60480 行、diaries.csv 24 行、media 4 张图）。
+- 210 个场景（`data/`，2026-12-22 起为独立地图版）：**1,034,868 节点、2,068,007 有向边、28,644 POI、69,144 面域、7,618 轮廓**；CSV 约 125 MB（含媒体约 127 MB；congestion.csv 60480 行、diaries.csv 24 行、media 4 张图）。
 - 数据由 `maps/<owner>/<id>/`（210 张，每张 5 CSV + meta + qa）经 `python tools/merge_maps.py --out data_new --apply` 合并、`tools/build_congestion.py` 重算拥挤度；合并时剔除 41 条孤立 footprint。
 - `python tools/check_scenes.py` 总体 PASS（210/210、用户 12 ≥ 10、tags 合法、拥挤度 60480 行、日记 24 条）；`test_core` **1647 项通过 / 0 失败**。
 - 210 张独立地图全部通过（新建筑口径：具名建筑 POI + `areas.csv` 的 `kind=4` 无名真实建筑）；无重复 bbox；闭 70/70、王 70/70、石 70/70（含 7 张原模板归档）。
@@ -385,6 +385,15 @@ ui  →  service  →  algo  →  core
 - 合并：`tools/merge_maps.py` 把 210 张本地 id 图映射为全局 id 的 `scenes/nodes/edges/poi/areas/footprints`，保留 `users/diaries/media`，`build_congestion.py` 重算 210 场景拥挤度；旧 `data/` 备份在 `数据结构/map_cache/data_before_independent/`。
 - 规模与验证见上文“数据规模”；进度快照：`work/progress_1222.md`。
 
+## 离线北京大地图与跨场景导航（2026-12-28）
+
+- 入口：主窗口顶部「大地图」；打开 `WorldMapDialog`：离线高德静态底图 + **210 个场景点**（205 个接入路线，5 个远郊展示点：18 司马台、32 松山、101 雾灵山、167 金海湖、168 石林峡；>80 km）。
+- 数据：`data/world_scenes.csv`、`data/world_edges.csv`、`data/world_bg.png`、`data/world_meta.json`。**运行时完全离线**，不调高德；高德 key 只在 `tools/build_world.py` 构建期用（读 `AMAP_WEB_SERVICE_KEY`，不入库）。
+- 路线：205 个核心场景 kNN(k=4)+连通桥接共 513 条场景级边（296 步行 + 217 驾车，构建期高德路线预取，折线精简）；Dijkstra 按距离；>8km 按驾车 30km/h 估算耗时并标注。远郊点只展示、不进路线图。
+- 操作：可搜索下拉选起点/终点、交换、点标记设为终点、滚轮缩放/拖动/重置；显示距离、预计时间、方式、途经场景；可「进入起点/终点场景」回单场景继续用现有 Dijkstra/TSP/多交通导航。
+- 验证：`python tools/check_world.py` → `WORLD CHECK PASS`（210/205/5、连通、5 条路线）；`check_scenes.py` PASS；`test_core` 1647 PASS。截图：`docs/shot_world_route.png`、`shot_world_short.png`、`shot_world_far.png`、`shot_world_main.png`。
+- 43 中央美术学院原 bbox 落在 553km 外，已改回北京望京校区 bbox 并重建内部图（bld 290/20、edges 3220、PASS）；数据统计随 43 修正更新为 1,034,868 节点 / 2,068,007 边 / 28,644 POI / 69,144 面域 / 7,618 轮廓。
+
 ## 对比实验（E1–E11）
 
 实验程序：`tests/bench/bench_core.cpp`（目标 `bench_core`），原始 CSV 与报告在 [`docs/experiments/`](docs/experiments/README.md)。
@@ -393,8 +402,8 @@ ui  →  service  →  algo  →  core
 | 编号 | 问题 | 关键结果 | 报告 |
 | --- | --- | --- | --- |
 | E1 | 排序：冒泡/插入/快排/归并/堆排/std::sort | 20k 时快排 0.94 ms、冒泡 391.9 ms；200k 时快排 10.92 ms、std::sort 9.63 ms；`ds::Vector` 与 `std::vector` 差 2–7% | [E1.md](docs/experiments/E1.md) |
-| E2 | top-K：全排序 vs 小顶堆 | 28,578 个 POI 取前 10：全排序 4.39 ms vs top-K 0.035 ms（**125.8×**）；1M 取前 10 约 130×；K 越大优势越小 | [E2.md](docs/experiments/E2.md) |
-| E3 | 名称查找：顺序/二分/哈希/Trie/bigram | 28,578 名称：精确 0.067→0.0003 ms（哈希，约 224×），前缀 0.207→0.0013 ms，子串 1.38→0.13 ms；索引内存 0.29–6.63 MB | [E3.md](docs/experiments/E3.md) |
+| E2 | top-K：全排序 vs 小顶堆 | 28,644 个 POI 取前 10：全排序 4.39 ms vs top-K 0.035 ms（**125.8×**）；1M 取前 10 约 130×；K 越大优势越小 | [E2.md](docs/experiments/E2.md) |
+| E3 | 名称查找：顺序/二分/哈希/Trie/bigram | 28,644 名称：精确 0.067→0.0003 ms（哈希，约 224×），前缀 0.207→0.0013 ms，子串 1.38→0.13 ms；索引内存 0.29–6.63 MB | [E3.md](docs/experiments/E3.md) |
 | E4 | 线性选择 vs 二叉堆 Dijkstra | 颐和园/清华：堆比线性快 **56.9–88.5×**（2.35→0.041 ms、4.48→0.051 ms） | [E4.md](docs/experiments/E4.md) |
 | E5 | 时间片 8/16/32/96 | 耗时几乎不变（0.037–0.058 ms）；8/16 片到达时间平均误差 5%、最大 12%，32 片 1.6%；96 片仅多 1 KB 表 | [E5.md](docs/experiments/E5.md) |
 | E6 | 单层 V vs 混合 3V 状态 | 状态 3×、转移 2.6×、耗时 2.3–3.0×；混合 25/25 可达（单层常不可达），圆明园 5/25 用上电瓶车 | [E6.md](docs/experiments/E6.md) |

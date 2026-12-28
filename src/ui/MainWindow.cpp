@@ -24,6 +24,7 @@
 #include "ui/MapCanvas.h"
 #include "ui/AigcDialog.h"
 #include "ui/AssistantDialog.h"
+#include "ui/WorldMapDialog.h"
 #include "ui/DiaryDialog.h"
 #include "ui/Theme.h"
 #include "ui/Widgets.h"
@@ -210,6 +211,14 @@ void MainWindow::buildUi() {
     assistantBtn_->setToolTip(QStringLiteral("一句话规划路线：说出去哪儿、怎么去、几点出发"));
     applyShadow(assistantBtn_, 16, 4, 20);
     connect(assistantBtn_, &QAbstractButton::clicked, this, [this] { openAssistantForDemo(); });
+
+    // ---- 离线北京大地图：210 个场景 + 跨场景路线
+    worldBtn_ = new ChipButton(QStringLiteral("大地图"), host_);
+    worldBtn_->setCheckable(false);
+    worldBtn_->setFixedHeight(32);
+    worldBtn_->setToolTip(QStringLiteral("北京大地图：210 个场景，离线跨场景导航"));
+    applyShadow(worldBtn_, 16, 4, 20);
+    connect(worldBtn_, &QAbstractButton::clicked, this, [this] { openWorldMapForDemo(); });
 
     // ---- 搜索结果 / 周边设施面板
     panel_ = new Card(host_);
@@ -647,6 +656,10 @@ void MainWindow::relayout() {
         const int ax = diaryBtn_ ? diaryBtn_->x() + diaryBtn_->width() + 8 : x + 8;
         assistantBtn_->move(ax, chipY);
     }
+    if (worldBtn_) {
+        const int wx = assistantBtn_ ? assistantBtn_->x() + assistantBtn_->width() + 8 : x + 8;
+        worldBtn_->move(wx, chipY);
+    }
 
     const int panelY = chipY + 32 + 10;
     panel_->move(M, panelY);
@@ -854,6 +867,19 @@ void MainWindow::openAssistantForDemo(const QString& query) {
         dlg->setQuery(query);
         dlg->runQuery();
     }
+}
+
+void MainWindow::openWorldMapForDemo(int fromId, int toId) {
+    auto* dlg = new WorldMapDialog(
+        QString::fromStdString(svc_.dataDir()), fromId, toId,
+        [this](int id) {
+            if (id >= 1 && id <= svc_.sceneCount()) switchScene(id - 1);
+        },
+        this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose, true);
+    dlg->show();
+    dlg->raise();
+    dlg->activateWindow();
 }
 
 void MainWindow::applyAssistantPlan(const ds::AssistantPlan& plan) {

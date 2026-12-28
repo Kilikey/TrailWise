@@ -37,6 +37,7 @@ qt_add_executable(travel WIN32
   src/ui/DiaryDialog.cpp
   src/ui/AigcDialog.cpp
   src/ui/AssistantDialog.cpp
+  src/ui/WorldMapDialog.cpp
   include/ui/LoginDialog.h
   include/ui/MainWindow.h
   include/ui/MapCanvas.h
@@ -44,6 +45,7 @@ qt_add_executable(travel WIN32
   include/ui/DiaryDialog.h
   include/ui/AigcDialog.h
   include/ui/AssistantDialog.h
+  include/ui/WorldMapDialog.h
 )
 target_link_libraries(travel PRIVATE ds_core Qt6::Widgets Qt6::Network)
 

@@ -52,6 +52,7 @@ public:
     void openAssistantForDemo(const QString& query = QString());
     void applyAssistantQueryForDemo(const QString& query);
     void applyAssistantPlan(const ds::AssistantPlan& plan);
+    void openWorldMapForDemo(int fromId = 1, int toId = 36);
 
 protected:
     void resizeEvent(QResizeEvent*) override;
@@ -119,6 +120,7 @@ private:
     ChipButton* tourBtn_ = nullptr;
     ChipButton* diaryBtn_ = nullptr;
     ChipButton* assistantBtn_ = nullptr;
+    ChipButton* worldBtn_ = nullptr;
     ChipButton* userBtn_ = nullptr;
 
     Card* panel_ = nullptr;

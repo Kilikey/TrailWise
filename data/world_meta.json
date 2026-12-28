@@ -1,0 +1,38 @@
+{
+  "builtAt": "2026-12-28 12:03:44",
+  "center": {
+    "lat": 39.98,
+    "lon": 116.45
+  },
+  "zoom": 9,
+  "imagePx": 2048,
+  "sceneCount": 210,
+  "coreCount": 205,
+  "farIds": [
+    18,
+    32,
+    101,
+    167,
+    168
+  ],
+  "farKmThreshold": 80.0,
+  "edgeCount": 513,
+  "edgeModes": {
+    "walking": 296,
+    "driving": 217
+  },
+  "k": 4,
+  "fixed43": {
+    "old": [
+      39.98483908373901,
+      116.46466311388929
+    ],
+    "new": [
+      39.983546,
+      116.463893
+    ],
+    "lat": 39.983546,
+    "lon": 116.463893
+  },
+  "note": "AMap only at build time; runtime offline; 远郊点只展示，不进路线图"
+}

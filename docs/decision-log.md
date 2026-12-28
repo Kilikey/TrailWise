@@ -547,3 +547,20 @@ eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 16
 
 - 文档：README/用户手册/report-draft 已加入在线 DeepSeek + 回退说明与 4 张截图；`docs/report/report.docx` 已重新生成（含在线 AI 说明，约 2.87 MB）；`report.doc/pdf` 未能重新生成（Word COM 更新目录时超时/卡住，旧 report.doc 为 11:09 版本，不含在线 AI 段；后续可重跑 `tools\build_report_word.ps1`）。
 - 新软件：`build\travel.exe` 已更新并复制到 `dist\travel.exe`；`dist/data` 仍为新独立地图数据。
+
+
+## D40 离线北京大地图与跨场景导航（12/28）
+
+- 用户与老师确认：除了 210 张场景内独立地图/场景内导航，还需要把 200+ 场景放进一张大地图，支持“从一处导航到另一个场景”；并确认高德 key 只用于构建、运行时必须离线。
+- 调研：高德 JS/Web 服务 key 已读；本机 Qt 6.11.1 无 WebEngine/WebChannel；采用 **离线静态底图 + 本地场景级路线图 + Qt 自绘 WorldMapDialog + Dijkstra**，运行时不联网。
+- 构建 `tools/build_world.py`（高德仅构建时，key 从环境变量读，不写仓库）：
+  - 高德坐标转换配额在 120 个点后报 `CUQPS_HAS_EXCEEDED_THE_LIMIT`，改用本地 WGS84→GCJ-02 公式（约数米误差）；高德仅用于 geocode（43）、路线、静态底图。
+  - 43 中央美术学院原 bbox 中心在 553.9km 外，用高德地址查询改为北京望京校区；同时重抓内部图 `maps/bi/043`（bld 290/20、edges 3220、reach 121/125，PASS），重新 `merge_maps --apply` + `build_congestion`，data 统计更新为 1,034,868 节点 / 2,068,007 边 / 28,644 POI / 69,144 面域 / 7,618 轮廓。
+  - 远郊阈值 80km（天安门直线）：5 个只展示点：18 司马台、32 松山、101 雾灵山、167 金海湖、168 石林峡；205 个核心场景入路线图。
+  - 核心图 kNN(k=4) + 连通分量桥接：513 条边；构建期向高德预取 296 条步行、217 条驾车路线（近的优先步行、远的优先驾车、失败互回退），精简折线；坐标/距离/耗时/折线全部落盘。
+  - 底图：高德静态图 zoom=9, 1024×1024@2x → `data/world_bg.png`（约 821KB）；`world_scenes.csv`（210 锚点）/`world_edges.csv`/`world_meta.json`。
+- UI `WorldMapDialog` + `WorldCanvas`：主窗口顶部新增「大地图」；显示 210 点（景区/校园/远郊灰点）、下拉可搜索起终点、点标记设终点、交换、滚轮缩放/拖动/重置、路线折线/起终点标签/图例；结果卡显示距离、耗时、方式、途经场景；可进入起点/终点场景回到现有单场景导航。
+- 路由显示：Dijkstra 按距离；短路线用高德预取耗时；>8km 的混合步行/驾车耗时按驾车 30km/h 估算并明确标注；场景级图可能经中间场景绕行（如 1→171 龙庆峡 12 节点/143.9km/4h48m 估算），非实时、非逐条道路级导航。
+- 验证：`tools/check_world.py` → `WORLD CHECK PASS`（210/205/5、连通、折线/边、5 条路线）；`check_scenes.py` 总体 PASS；`test_core` 1647 PASS；E1–E3 用修正后 data 重跑，报告 6.3 E1–E3 更新。
+- 文档/截图：README 新章节、用户手册 5.7、report-draft 5.7/数据规模、验收补充；`docs/shot_world_route.png`（1→171）、`shot_world_short.png`（1→36）、`shot_world_far.png`（远郊提示）、`shot_world_main.png`（主窗口入口）。
+- 已知：kNN 图路线可能绕行；未做逐条道路级/实时路况；远郊 5 点只展示；`report.doc/pdf` 未含大地图（Word COM 12/23 卡住旧版）；`report.docx`/report-draft 已更新；key 未入库。

@@ -109,6 +109,13 @@ int main(int argc, char** argv) {
                 ? args.at(assistantIdx + 1) : QString();
         const bool assistant = args.contains("--assistant") || !assistantQuery.isEmpty();
         const bool assistantApply = args.contains("--assistant-apply");
+        const bool world = args.contains("--world");
+        const int worldFromIdx = args.indexOf("--world-from");
+        const int worldFrom = (worldFromIdx >= 0 && worldFromIdx + 1 < args.size())
+                                  ? args.at(worldFromIdx + 1).toInt() : 1;
+        const int worldToIdx = args.indexOf("--world-to");
+        const int worldTo = (worldToIdx >= 0 && worldToIdx + 1 < args.size())
+                                ? args.at(worldToIdx + 1).toInt() : 36;
         const int shotDelayIdx = args.indexOf("--shot-delay");
         const int shotDelay = (shotDelayIdx >= 0 && shotDelayIdx + 1 < args.size())
                                   ? args.at(shotDelayIdx + 1).toInt() : 500;
@@ -116,7 +123,7 @@ int main(int argc, char** argv) {
                                          sortKey, nearby, nearbyPoi, nearbyCat, recommend, demoUser,
                                          routePoi, depart, tour, tourPois, diary, diaryAigc, diaryMode,
                                          diaryQuery, diaryId, diaryShot, diaryNew, shotDelay, assistant,
-                                         assistantQuery, assistantApply]() {
+                                         assistantQuery, assistantApply, world, worldFrom, worldTo]() {
             if (demoUser > 0) window.loginUserForDemo(demoUser);
             if (demo) window.runDemo();
             if (routePoi >= 0) window.routeToForDemo(routePoi);
@@ -141,10 +148,11 @@ int main(int argc, char** argv) {
             if (assistantApply && !assistantQuery.isEmpty()) {
                 window.applyAssistantQueryForDemo(assistantQuery);
             }
+            if (world) window.openWorldMapForDemo(worldFrom, worldTo);
             QTimer::singleShot(shotDelay > 0 ? shotDelay : 500, &window,
-                               [&window, path, diaryShot, assistant]() {
+                               [&window, path, diaryShot, assistant, world]() {
                 QWidget* target = &window;
-                if (diaryShot || assistant) {
+                if (diaryShot || assistant || world) {
                     QWidget* aw = QApplication::activeWindow();
                     if (aw && aw != &window && qobject_cast<QDialog*>(aw)) {
                         target = aw;

@@ -14,7 +14,7 @@
 > 报告 8 章草稿、用户手册、小论文、周报、可用性测试模板已产出；E9–E11/文档撞车已合并（详见 decision-log D26）。
 > 下一步：报告套学校模板成 `report.doc` + 5 人可用性测试 + 最终提交包；AIGC 真实外部模型/多模型对比（有 API key 时）。
 > 另：**210 张独立真实地图**已分配（闭 001–070、石 071–140、王 141–210）；工作表 `work/README.md`，存图/防冲突规则 `maps/README.md`；当前 `data/` 仍为 7 模板版本，merge 前不影响构建。
-> 地图进度（2026-12-22 完成）：**210/210 独立地图通过/归档并已合并进 `data/`**；`merge_maps.py`、`check_scenes.py` PASS、`test_core` 1614 PASS、E1–E11 重跑；`data/` 已是独立地图版（D36）。
+> 地图进度（12/28）：**210/210 独立地图已并入 data/**；新增**离线北京大地图/跨场景导航**（205 个场景入路线图 + 5 个远郊展示点；`WorldMapDialog` + `tools/build_world.py`/`check_world.py`）；`check_scenes` PASS、`test_core` 1647 PASS；详见 D40。
 >
 > 三方 AI 协作细则见 `docs/三方AI约束守则.md`（**v1.1**，2026-12-16；微信速记版：`docs/三方AI约束守则-微信版.md`）。**先认领、分支+PR、共享文件唯一写者、2 小时内推送。**
 
