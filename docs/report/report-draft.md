@@ -212,7 +212,7 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 ### 5.6.x Apple 风格界面（2026-12-28）
 
 - 暖白/暖灰/白卡片配色（`#FAFAF9` / `#F3F3F1` / `#FFFFFF`），主色 `#3478F6`、鼠尾草绿 `#68A68D`、柔和橙 `#F2A65A`；卡片圆角 18、细边框 `#E8E8E6`、轻阴影；Qt `Fusion` + 暖白 Palette。
-- 主窗口左侧新增「探索北京」目的地栏（8 个推荐目的地、全部 210 场景入口、小助手入口）；地图水/绿/路网改为低饱和暖调；所有对话框沿用统一主题色；截图 `docs/shot_apple_main.png`、`shot_apple_scene.png`、`shot_apple_world.png`、`shot_apple_assistant.png`。
+- 主窗口不再加左侧栏（试做后按用户反馈移除，地图全宽）；保留暖白/暖灰/白卡片与低饱和配色；地图水/绿/路网改为低饱和暖调；所有对话框沿用统一主题色；截图 `docs/shot_apple_main.png`、`shot_apple_scene.png`、`shot_apple_world.png`、`shot_apple_assistant.png`。
 
 ### 5.7 北京大地图（离线跨场景导航）
 

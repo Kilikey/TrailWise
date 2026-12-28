@@ -242,59 +242,6 @@ void MainWindow::buildUi() {
     applyShadow(worldBtn_, 16, 4, 20);
     connect(worldBtn_, &QAbstractButton::clicked, this, [this] { openWorldMapForDemo(); });
 
-    // ---- 左侧探索栏（Apple Maps / Codex 式目的地列表 + 快捷入口）
-    exploreCard_ = new Card(host_);
-    exploreCard_->setFixedWidth(232);
-    exploreCard_->setStyleSheet(
-        "#Card{background:rgba(243,243,241,0.96);border:1px solid #E8E8E6;border-radius:20px;}");
-    auto* ex = new QVBoxLayout(exploreCard_);
-    ex->setContentsMargins(14, 15, 12, 12);
-    ex->setSpacing(4);
-    ex->addWidget(makeLabel(QStringLiteral("探索北京"), 19, theme::ink(), true));
-    ex->addWidget(makeLabel(QStringLiteral("210 个真实场景 · 离线可用"), 11, theme::muted(), false));
-    ex->addSpacing(8);
-    ex->addWidget(makeLabel(QStringLiteral("推荐目的地"), 11, theme::ink2(), true));
-    const QString destQss = QStringLiteral(
-        "QPushButton{background:transparent;border:none;border-radius:10px;padding:8px 11px;"
-        "text-align:left;font-size:13px;color:#242424;}"
-        "QPushButton:hover{background:#EAF2FF;color:#3478F6;}"
-        "QPushButton:pressed{background:#DCE9FF;}");
-    const struct { int id; const char* name; const char* type; } kDest[] = {
-        {1, "颐和园", "景区"}, {36, "北京大学", "校园"}, {71, "天坛公园", "景区"},
-        {106, "清华大学", "校园"}, {3, "奥林匹克森林公园", "景区"},
-        {141, "北海公园", "景区"}, {2, "景山公园", "景区"}, {142, "圆明园", "景区"},
-    };
-    for (const auto& d : kDest) {
-        auto* b = new QPushButton(QStringLiteral("%1  ·  %2")
-                                      .arg(QString::fromUtf8(d.name), QString::fromUtf8(d.type)), exploreCard_);
-        b->setCursor(Qt::PointingHandCursor);
-        b->setStyleSheet(destQss);
-        b->setFixedHeight(35);
-        const int id = d.id;
-        connect(b, &QPushButton::clicked, this, [this, id] { switchScene(id - 1); });
-        ex->addWidget(b);
-    }
-    auto* sep = new QFrame(exploreCard_);
-    sep->setFixedHeight(1);
-    sep->setStyleSheet(QStringLiteral("background:#E3E2DE;border:none;margin-top:4px;margin-bottom:4px;"));
-    ex->addWidget(sep);
-    auto* allBtn = new QPushButton(QStringLiteral("全部 210 个场景  →"), exploreCard_);
-    allBtn->setCursor(Qt::PointingHandCursor);
-    allBtn->setStyleSheet(destQss);
-    allBtn->setFixedHeight(35);
-    connect(allBtn, &QPushButton::clicked, this, [this] { showSceneMenu(); });
-    ex->addWidget(allBtn);
-    ex->addStretch(1);
-    auto* aiHint = new QPushButton(QStringLiteral("小助手 · 一句话规划  →"), exploreCard_);
-    aiHint->setCursor(Qt::PointingHandCursor);
-    aiHint->setStyleSheet(
-        "QPushButton{background:#FFFFFF;border:1px solid #E8E8E6;border-radius:12px;padding:9px 11px;"
-        "text-align:left;font-size:12px;color:#3478F6;font-weight:bold;}"
-        "QPushButton:hover{background:#EAF2FF;border-color:#B9D3F5;}");
-    connect(aiHint, &QPushButton::clicked, this, [this] { openAssistantForDemo(); });
-    ex->addWidget(aiHint);
-    ex->addWidget(makeLabel(QStringLiteral("真实 OSM 路网 · 本机离线数据"), 10, theme::muted(), false));
-
     // ---- 搜索结果 / 周边设施面板
     panel_ = new Card(host_);
     panel_->setFixedWidth(440);
@@ -764,13 +711,8 @@ void MainWindow::relayout() {
     }
 
     const int panelY = chipY + 32 + 10;
-    if (exploreCard_) {
-        exploreCard_->move(M, panelY);
-        exploreCard_->setFixedHeight(std::max(320, s.height() - panelY - 24));
-    }
-    const int contentX = M + (exploreCard_ ? exploreCard_->width() + 12 : 0);
-    panel_->move(contentX, panelY);
-    detail_->move(contentX, panelY);
+    panel_->move(M, panelY);
+    detail_->move(M, panelY);
 
     routeCard_->move((s.width() - routeCard_->width()) / 2,
                      s.height() - routeCard_->height() - 22);

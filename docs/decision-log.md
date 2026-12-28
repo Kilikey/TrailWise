@@ -628,3 +628,10 @@ eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 16
 - 改动：`include/ui/Theme.h` 新调色板（accent #3478F6、sage #68A68D、orange #F2A65A、sidebar #F3F3F1、ink #242424、line #E8E8E6）；`src/ui/*.cpp` 全局旧色替换；`Widgets.cpp` 卡片/搜索/logo/阴影重绘；`MapCanvas.cpp` 水/绿地/路网暖调；`main.cpp` Fusion + 暖白 Palette；`MainWindow` 新增左侧「探索北京」栏（8 推荐目的地 + 全部 210 + 小助手入口），品牌改「行迹 TrailWise」双行。
 - 截图：`docs/shot_apple_main.png`（默认入口大地图+侧栏）、`shot_apple_scene.png`（颐和园内部）、`shot_apple_world.png`（跨场景导航）、`shot_apple_assistant.png`（离线小助手）；保留旧截图。
 - 验证：`build/travel.exe` 编译成功；`test_core` **1671 pass / 0 fail**；`check_scenes` PASS、`check_world` PASS（数据/算法未改）。未做重型毛玻璃/完整动效；小助手在线 DeepSeek 与侧栏/大地图功能不变。
+
+
+## D48 移除左侧「探索北京」侧栏（12/28）
+
+- 用户反馈侧栏挡地图、碍事；移除 `MainWindow` 的 `exploreCard_` 创建与布局偏移，地图恢复全宽；顶部大类/排序/推荐/多点/日记/小助手/跨场景导航与场景切换入口保留。
+- 苹果风配色、圆角卡片、暖白 Fusion、低饱和地图与对话框主题保留；重拍 `docs/shot_apple_main.png` / `shot_apple_scene.png`，`docs/shot_world_main.png` 同步为无侧栏版。
+- 验证：`build/travel.exe` 编译成功；`test_core` 1671 pass / 0 fail。

@@ -110,7 +110,6 @@ private:
     MapCanvas* canvas_ = nullptr;
 
     Card* brand_ = nullptr;
-    Card* exploreCard_ = nullptr;
     ChipButton* sceneBtn_ = nullptr;
     SearchBox* search_ = nullptr;
     QVector<ChipButton*> chips_;
