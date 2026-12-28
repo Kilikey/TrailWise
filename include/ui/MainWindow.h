@@ -84,6 +84,7 @@ private:
     void updateTourHint();
     void removeSelectedTourTarget();
     void clearTourPlan();
+    void markTourStale();
     void planTour();
 
     void showSceneMenu();
