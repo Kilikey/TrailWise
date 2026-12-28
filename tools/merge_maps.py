@@ -4,6 +4,7 @@
 
 输入（每张图）：nodes.csv, edges.csv, poi.csv, areas.csv, footprints.csv, meta.json
 输出：scenes.csv, nodes.csv, edges.csv, poi.csv, areas.csv, footprints.csv
+      + world_origins.csv（210 个入口经纬度，供运行时派生一张大地图）
       + 沿用旧的 users.csv / diaries.csv（场景 id 不变，1..210）
       + 旧 congestion.csv 先占位，合并后运行 tools/build_congestion.py 重算
 
@@ -195,6 +196,14 @@ def main():
     for f in (f_sc, f_n, f_e, f_p, f_a, f_f):
         f.close()
 
+    # 一张大地图：只输出 210 个入口经纬度，运行时由 AppService::buildWorldScene 投影 + Kruskal 连通。
+    with open(out_dir / "world_origins.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "lat", "lon"])
+        for sid in range(1, 211):
+            lat, lon = metas[sid]["start"][:2]
+            w.writerow([sid, lat, lon])
+
     # users / diaries 原样保留；congestion 旧文件先拷一份占位（可被 build_congestion 重写）
     for name in ("users.csv", "diaries.csv", "congestion.csv"):
         src = old_dir / name
@@ -221,7 +230,8 @@ def main():
             print(f"backup old data -> {backup}")
         # 替换 data/ 中的 6 个地图 CSV + users/diaries（保留旧目录中其它文件）
         for name in ("scenes.csv", "nodes.csv", "edges.csv", "poi.csv", "areas.csv",
-                     "footprints.csv", "users.csv", "diaries.csv", "congestion.csv"):
+                     "footprints.csv", "users.csv", "diaries.csv", "congestion.csv",
+                     "world_origins.csv"):
             if (out_dir / name).exists():
                 shutil.copy2(out_dir / name, old_dir / name)
         print(f"applied {out_dir} -> {old_dir}; 请运行 tools/build_congestion.py 重算时变拥挤度")

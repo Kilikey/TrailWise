@@ -1281,6 +1281,23 @@ void MainWindow::showRecommend() {
     const ds::SceneData& sc = svc_.scene(sceneIdx_);
 
     clearPanel();
+    if (sc.meta.type == "大地图") {
+        showPanelTitle(QStringLiteral("推荐 · 大地图"));
+        auto* hint = makeLabel(
+            QStringLiteral("大地图只列 210 个景点入口；请点入口 →「进入景点」后再使用兴趣推荐。"), 12,
+            theme::muted());
+        hint->setWordWrap(true);
+        hint->setContentsMargins(12, 8, 12, 10);
+        panelLay_->addWidget(hint);
+        hint->show();
+        panel_->adjustSize();
+        panel_->show();
+        panel_->raise();
+        relayout();
+        scenePanel_->hide();
+        layersPanel_->hide();
+        return;
+    }
     const QString sceneName = qs(sc.meta.name);
     QString title = QStringLiteral("为你推荐 · ") + sceneName;
     if (currentUser_ >= 0 && currentUser_ < svc_.userCount()) {

@@ -586,3 +586,13 @@ eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 16
 - 课程算法：新增自写 `include/algo/AStar.h`（静态距离路线，h=0.85×欧氏距离；实测本地个别边长/direct 0.894，乘 0.85 可采纳），`AppService::route(byTime=false)` 使用；时间/混合路线仍 Dijkstra。补 `testAStar`（合成图 + 12 对真实目的点与 Dijkstra 对拍 0 差异）、`testKruskal`、世界图 210 节点/418 边/POI 可达断言。
 - 验证：`cmake --build build --target travel test_core -j 8` 成功；`test_core` **1664 pass / 0 fail**。`build/world_test4.png` 可见大地图 210 入口和 MST 连线。
 - 文档：`docs/big-map.md`（当前实现/边界/下一步）、`docs/course-algorithm-audit.md`（课程知识点→真实落点/缺口）；README 加链接；`tools/build_world_origins.py` + `data/world_origins.csv`。未伪造课件算法；未声称 AVL/B+树/外部排序等未实现内容。
+
+
+## D45 课程算法二次复核（12/28）
+
+- 复核目标：老师要求核心算法自己写；检查生产核心是否还在借标准库算法。
+- 发现并修复：`Tsp.h` 仍用 `std::next_permutation` / `std::reverse`（全排列枚举、2-opt 反转）→ 改为 `tsp_detail::nextPermutation` / `rangeReverse` 手写；`SceneIndex::contains` 的 `std::string::find` → 新增 `include/algo/Kmp.h` 自写 KMP 并用于候选复核。核心 `include/algo|core, src/core|index|service` 复查 `std::sort / next_permutation / reverse / lower_bound / find_if` 等算法调用为 0。
+- 测试新增：`testKmp`（含中文/重叠/边界）、世界图 POI 顺序与内部场景一一对应断言；当前 `test_core` **1671 pass / 0 fail**（`build/test_audit2.log`）。
+- 交付：`tools/merge_maps.py` 现在也输出/应用 `world_origins.csv`，保证重跑数据合并后大地图入口数据不丢；`docs/shot_world.png` 补入报告图。
+- 报告：`docs/report/report-draft.md` 已加入大地图、A*/KMP/Kruskal 与“手写边界”说明，测试数更新为 1671；重新生成 `report.docx`、`report.pdf`（23 页）和 `report.doc`；`docs/shot_world.png` 已补。
+- 说明：老师给的课件里没有看到 A* 的明确文字，但老师口头点名；A* 已按真实静态距离路由接入并通过对拍。没有伪造 AVL/B+树/外部排序/拓扑排序等未实现内容。

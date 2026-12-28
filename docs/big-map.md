@@ -22,7 +22,7 @@
 
 ## 已验证
 
-- `test_core`：当前 **1664 pass / 0 fail**；新增 `testKruskal`、`testAStar`、世界图连通与可达断言。
+- `test_core`：当前 **1671 pass / 0 fail**；新增 `testKruskal`、`testAStar`、世界图连通与可达断言。
 - `build/world_test3.png`：大地图默认视野（1800×1055）可见 210 个入口标签、MST 连线、默认入口。
 - 世界图 210 节点、418 有向边、210 POI；所有入口从默认起点 `route(..., false)` 可达。
 

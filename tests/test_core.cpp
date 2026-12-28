@@ -9,6 +9,7 @@
 #include "algo/AStar.h"
 #include "algo/Dijkstra.h"
 #include "algo/Kruskal.h"
+#include "algo/Kmp.h"
 #include "algo/Tsp.h"
 #include "algo/TimeRoute.h"
 #include "algo/TopK.h"
@@ -186,6 +187,15 @@ static void testKruskal() {
     CHECK(std::fabs(total - 7.0) < 1e-9);
 }
 
+static void testKmp() {
+    CHECK(kmpContains("ababcabcacbab", "abcac"));
+    CHECK(kmpContains("aaaaab", "aab"));
+    CHECK(!kmpContains("aaaaab", "baa"));
+    CHECK(kmpContains("中文图书馆", "图书"));
+    CHECK(kmpContains("abc", ""));
+    CHECK(!kmpContains("ab", "abc"));
+}
+
 static void testData() {
     AppService svc;
     std::string err;
@@ -248,6 +258,17 @@ static void testData() {
         CHECK(w.graph.nodeCount() == 210);
         CHECK(w.graph.edgeCount() == 418);  // 209 条无向连通边 × 2
         CHECK(w.pois.size() == 210u);
+        bool orderMatches = w.pois.size() == 210u;
+        if (orderMatches) {
+            for (int i = 0; i < 210; ++i) {
+                if (w.pois[static_cast<std::size_t>(i)].name !=
+                    svc.scene(i).meta.name) {
+                    orderMatches = false;
+                    break;
+                }
+            }
+        }
+        CHECK(orderMatches);  // UI 的「进入景点」用世界图 POI 下标直接打开同号内部场景
         int unreachable = 0;
         for (const Poi& p : w.pois) {
             if (!svc.route(worldIdx, w.meta.startNode, p.nodeId, 0, false).ok) ++unreachable;
@@ -1576,6 +1597,7 @@ int main() {
     testDijkstra();
     testAStar();
     testKruskal();
+    testKmp();
     testBitmap();
     testData();
     testIndex();
