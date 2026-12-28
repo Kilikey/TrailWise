@@ -8,6 +8,9 @@
 > 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
 > 多点闭环支持全排列 / Held-Karp / 分支限界 / 最近邻+2-opt 与 gap（F8）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
 > 11 组对比实验 E1–E11 已全部入库（`docs/experiments/`）；`tools/run_experiments.ps1` 可一键复现。
+> **大地图（2026-12-28 新增）**：加载后默认打开「大地图 · 全国景点连通」（派生自 210 个场景入口；自写 Kruskal 连通）；点入口 → 详情卡「进入景点」回到对应内部真实地图。入口在 `data/world_origins.csv`，实现与边界见 [docs/big-map.md](docs/big-map.md)。
+> **跨场景导航（2026-12-28 新增）**：顶部「跨场景导航」打开离线高德底图 + 205 个场景路线图，支持选起终点、真实预取路线、距离/耗时/途经与进入场景；与默认「大地图」入口层互补（详见下文）。
+> **课程算法对照**：A*（静态距离）与 Kruskal（大地图入口连通）已补真实自写实现；逐项对照/缺口/报告口径见 [docs/course-algorithm-audit.md](docs/course-algorithm-audit.md)。
 > 报告已生成 `docs/report/report.doc`（封面 + 目录 + 8 章 + 7 张截图，22 页；另附可编辑 `.docx` 与预览 `.pdf`），用户手册、小论文草稿、周报与可用性测试模板已产出（`docs/report/`、`docs/用户手册.md`、`docs/小论文.md`）。
 > 验收走查、PPT 要求对照与提交包准备见 [`docs/acceptance/`](docs/acceptance/README.md)；教学提交包用 `tools/package_submission.ps1`。
 > 旅游日记 F10–F14（标题精确查找 / 全文检索 / 目的地·热度·评分排序 / Huffman 压缩 / 日记推荐）与 AIGC 旅游动画（外部接口 + 本地 Qt 兜底）已接入。
@@ -64,7 +67,7 @@ cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Releas
       -DCMAKE_PREFIX_PATH=D:/Qt/6.11.1/mingw_64 `
       -DCMAKE_CXX_COMPILER=D:/Qt/Tools/mingw1310_64/bin/g++.exe
 cmake --build D:/dev/travel/build -j 8
-.\build\test_core.exe        # 核心层 1647 项断言（含索引对拍、210 场景、路线、TSP、Huffman、日记索引/服务）
+.\build\test_core.exe        # 核心层 1671 项断言（含索引对拍、210 场景、路线、TSP、Huffman、日记索引/服务）
 .\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
 .\build\bench_core.exe data docs\experiments   # E1–E11 对比实验（或 tools\run_experiments.ps1）
 ```
@@ -125,7 +128,7 @@ travel/
 │   ├── service/                AppService：搜索 / 路线 / 多点闭环 / 周边 / 推荐 / 登录注册 / 日记 F10–F14；Diary 模型；AiAssistant 一句话解析
 │   └── ui/                     Theme / Icons / Widgets / MapCanvas / LoginDialog / MainWindow / DiaryDialog / AigcDialog / AssistantDialog
 ├── src/                        与 include 一一对应的实现
-├── data/                       210 个场景 + users.csv + congestion.csv + diaries.csv + media/（约 122 MB）
+├── data/                       210 个场景 + world_origins.csv（大地图入口 210 行）+ users/congestion/diaries/media
 ├── data_templates/             真实模板（7 套）
 ├── data/users.csv              12 个账号（salt + 口令散列 + 兴趣掩码；见 docs/测试账号.md）
 ├── data/diaries.csv            24 条种子日记（标题/正文/媒体/热度/评分/标签/Huffman 存档）
@@ -142,7 +145,7 @@ travel/
 ├── tools/scene_names_start.csv 210 个场景名单（每人 70，owner 列）
 ├── tools/scenes_meta_*.csv     每个场景的 template/heat/rating
 ├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
-├── tests/test_core.cpp         核心层断言（当前 1647 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
+├── tests/test_core.cpp         核心层断言（当前 1671 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
 ├── tests/bench/bench_core.cpp  E1–E11 对比实验（排序/top-K/查找/路线/范围查询/日记检索/压缩/并发）
 ├── tools/run_experiments.ps1   一键编译并复现 E1–E11，写 docs/experiments/E*.csv
 ├── tools/package_submission.ps1 教学目标提交包：姓名1-姓名2-姓名3/{report.doc,run.exe,source_code,document}
@@ -151,7 +154,8 @@ travel/
     ├── 用户手册.md             用户手册（document/报告第 8 章）
     ├── 小论文.md               ≥2 页 A4 小论文草稿
     ├── weekly/                 周报（2026-12-16.md）
-    ├── 可用性测试.md           5 人可用性测试任务卡与记录表（待执行）
+├── 可用性测试.md           5 人真人可用性测试任务卡与记录表（待执行）
+├── 可用性测试-AI启发式.md  5 个 AI 画像的启发式走查（高 7/中 9/低 3；非真人）
     └── 三方AI约束守则*.md      三方 AI 协作守则 v1.1 + 微信速记版
 ```
 
@@ -204,9 +208,9 @@ ui  →  service  →  algo  →  core
 - 左下：POI 详情卡（评分/热度/步行距离）+「到这里」「周边」「点赞」（周边面板支持类别下拉/输入类别名过滤）
 - 推荐面板：兴趣可多选（登录后默认取当前用户的兴趣，未登录为全部兴趣），候选 = 兴趣 ∩ 当前类别，按评分+热度取 Top 10；点赞 +100 热度后重开面板会按新热度刷新
 - 登录 / 注册对话框：用户名 + 密码；可退出登录/切换账号；注册可选 8 个兴趣并自动登录；当前用户与角色显示在账号 chip / 对话框中
-- 底部：路线卡（步行/自行车/电瓶车/混合切换、出发时段 96 片下拉、里程、总时间、逐段拥挤度、开始导航）；出路线时自动把整条线框进视口
+- 底部：路线卡（步行/自行车/电瓶车/混合切换、出发时段 96 片下拉、里程、路上时间、逐段拥挤度、查看高亮路线；不提供实时定位/逐向导航）；出路线时自动把整条线框进视口
 - 多点闭环卡：地图上多选目标（编号标记）、列表拖动排序/双击或“移除”删除、算法/方式/出发时段选择、规划按钮、访问顺序与总览（里程/时间/最优解或 gap）；可与单目标路线互切
-- 旅游日记窗口（F10–F14）：左侧日记列表 + 右侧详情；支持全文/标题精确检索、目的地/热度/评分排序、“推荐”Top 10、“我的日记”、写日记/编辑/删除（本人或 admin）、1–5 分评分、Huffman 存档比例与解压校验、媒体缩略图
+- 旅游日记窗口（F10–F14）：左侧日记列表 + 右侧详情；支持全文/标题精确检索、目的地/热度/评分排序、“推荐”Top 10、“我的日记”、写日记/编辑/删除（本人或 admin）、1–5 分评分、本机存档比例与校验存档、媒体缩略图
 - 写日记编辑器：标题、210 场景目的地下拉、8 个兴趣标签、图片/视频导入（复制到 `data/media/`）、多行正文
 - AIGC 旅游动画窗口：外部模型可配置生成分镜字幕；无 key/失败时本地兜底——用正文句子 + `data/media/` 图片 + Qt 渐变/Ken Burns 动画播放 4 帧左右的分镜；可暂停/重播
 - 行迹小助手对话框：一句话输入 + 示例 + 解析结果（场景、方式、时间、目标/推荐说明、路线统计）；可一键「在地图上打开这条路线」；多目标自动进入 F8 多点闭环
@@ -223,7 +227,7 @@ ui  →  service  →  algo  →  core
 点顶部「日记」进入旅游日记：未登录可浏览/搜索/看动画；登录后可写日记、评分、管理自己的日记（admin 可管理全部）；
 点顶部「小助手」，输入 `上午10点步行去颐和园佛香阁` 或 `颐和园半日游，推荐三个必去景点`，核对解析结果后点「在地图上打开这条路线」；也支持 `骑车逛清华，找一家咖啡馆`。助手只做本地意图解析与调用现有 `routeTime` / `tour`，不改变路线算法。
 搜索框支持全文/标题精确切换，排序支持目的地/热度/评分，点「推荐」按当前用户兴趣（未登录按热度/评分）出 Top 10；
-日记详情可「生成旅游动画」「解压校验」；「压缩存档」为全部日记补 Huffman 存档；
+日记详情可「预览旅游动画」「校验存档」；「本机存档」为全部日记补压缩备份；
 类别 chip 过滤；场景切换；Esc/点击空白处收起弹层（弹层在点击地图时收起）。
 
 **调试开关**（做文档截图用，不影响正常使用）
@@ -258,7 +262,7 @@ ui  →  service  →  algo  →  core
 
 **AIGC 旅游动画（外部接口 + 本地兜底）**
 
-- 界面入口：日记详情 →「生成旅游动画」；启动后自动播放 4 帧左右分镜（封面 → 日记图片 Ken Burns → 文字摘录 → 结尾），
+- 界面入口：日记详情 →「预览旅游动画」；启动后自动播放 4 帧左右分镜（封面 → 日记图片 Ken Burns → 文字摘录 → 结尾），
   支持暂停/继续、重播、关闭；无媒体时用正文句子生成纯文字分镜。
 - 外部模型配置（环境变量，均可选）：
   - `TRAILWISE_AIGC_ENDPOINT`：HTTP POST 地址；`TRAILWISE_AIGC_KEY`：Bearer token；`TRAILWISE_AIGC_MODEL`：模型名（默认 `trailwise-remote`）。
@@ -345,10 +349,10 @@ ui  →  service  →  algo  →  core
 
 - 210 个场景（`data/`，2026-12-22 起为独立地图版）：**1,034,868 节点、2,068,007 有向边、28,644 POI、69,144 面域、7,618 轮廓**；CSV 约 125 MB（含媒体约 127 MB；congestion.csv 60480 行、diaries.csv 24 行、media 4 张图）。
 - 数据由 `maps/<owner>/<id>/`（210 张，每张 5 CSV + meta + qa）经 `python tools/merge_maps.py --out data_new --apply` 合并、`tools/build_congestion.py` 重算拥挤度；合并时剔除 41 条孤立 footprint。
-- `python tools/check_scenes.py` 总体 PASS（210/210、用户 12 ≥ 10、tags 合法、拥挤度 60480 行、日记 24 条）；`test_core` **1647 项通过 / 0 失败**。
+- `python tools/check_scenes.py` 总体 PASS（210/210、用户 12 ≥ 10、tags 合法、拥挤度 60480 行、日记 24 条）；`test_core` **1671 项通过 / 0 失败**。
 - 210 张独立地图全部通过（新建筑口径：具名建筑 POI + `areas.csv` 的 `kind=4` 无名真实建筑）；无重复 bbox；闭 70/70、王 70/70、石 70/70（含 7 张原模板归档）。
 - 旧的 7 套模板/`data_templates/`/`fetch_osm.py`/`build_scenes.py`/`assign_templates.py` 保留作历史对照与回归；**当前 `data/` 不再由模板实例化生成**。
-- 性能：新数据启动约 14 秒；`test_core`（1647 项）约 30–85 秒（含 5 次全量装载）；E11 单独运行进程工作集约 221.5 MB。
+- 性能：新数据启动约 14 秒；`test_core`（1671 项）约 30–85 秒（含 5 次全量装载）；E11 单独运行进程工作集约 221.5 MB。
 - 只改 `data/` 不改代码时，CMake POST_BUILD 不会触发；跑界面前记得同步 `build/data`、`dist/data`（本次已同步）。
 
 抓取要点（踩过的坑都写进脚本注释和 `docs/decision-log.md`）：
@@ -377,7 +381,7 @@ ui  →  service  →  algo  →  core
 
 ## 210 张独立真实地图（已完成，2026-12-22）
 
-> 已完成：**210/210 张独立地图**已生成并合并进 `main`；`data/` 已切换为独立地图版；`tools/merge_maps.py` 合并，`tools/build_congestion.py` 重算，`check_scenes.py` PASS，`test_core` 1647 PASS。详见 `docs/decision-log.md` D30–D36。
+> 已完成：**210/210 张独立地图**已生成并合并进 `main`；`data/` 已切换为独立地图版；`tools/merge_maps.py` 合并，`tools/build_congestion.py` 重算，`check_scenes.py` PASS，`test_core` 1671 PASS。详见 `docs/decision-log.md` D30–D36。
 
 - 分配：闭 001–070、石 071–140、王 141–210（每人 70；校园 105 / 景区 105；原 7 套模板对应的 7 个场景直接归档）。工作表：`work/assign_{bi,shi,wang}.csv`；总表 `work/scene_work_210.csv`；规则 `maps/README.md`、`work/README.md`。
 - 建筑口径（2026-12-22 更新）：建筑 = 具名建筑 POI（`footprints`）+ `areas.csv` 中 `kind=4` 的无名真实建筑面域（互斥、不重复计），见 D30。
@@ -387,11 +391,11 @@ ui  →  service  →  algo  →  core
 
 ## 离线北京大地图与跨场景导航（2026-12-28）
 
-- 入口：主窗口顶部「大地图」；打开 `WorldMapDialog`：离线高德静态底图 + **210 个场景点**（205 个接入路线，5 个远郊展示点：18 司马台、32 松山、101 雾灵山、167 金海湖、168 石林峡；>80 km）。
+- 入口：主窗口顶部「跨场景导航」；打开 `WorldMapDialog`：离线高德静态底图 + **210 个场景点**（205 个接入路线，5 个远郊展示点：18 司马台、32 松山、101 雾灵山、167 金海湖、168 石林峡；>80 km）。
 - 数据：`data/world_scenes.csv`、`data/world_edges.csv`、`data/world_bg.png`、`data/world_meta.json`。**运行时完全离线**，不调高德；高德 key 只在 `tools/build_world.py` 构建期用（读 `AMAP_WEB_SERVICE_KEY`，不入库）。
 - 路线：205 个核心场景 kNN(k=4)+连通桥接共 513 条场景级边（296 步行 + 217 驾车，构建期高德路线预取，折线精简）；Dijkstra 按距离；>8km 按驾车 30km/h 估算耗时并标注。远郊点只展示、不进路线图。
 - 操作：可搜索下拉选起点/终点、交换、点标记设为终点、滚轮缩放/拖动/重置；显示距离、预计时间、方式、途经场景；可「进入起点/终点场景」回单场景继续用现有 Dijkstra/TSP/多交通导航。
-- 验证：`python tools/check_world.py` → `WORLD CHECK PASS`（210/205/5、连通、5 条路线）；`check_scenes.py` PASS；`test_core` 1647 PASS。截图：`docs/shot_world_route.png`、`shot_world_short.png`、`shot_world_far.png`、`shot_world_main.png`。
+- 验证：`python tools/check_world.py` → `WORLD CHECK PASS`（210/205/5、连通、5 条路线）；`check_scenes.py` PASS；`test_core` 1671 PASS。截图：`docs/shot_world_route.png`、`shot_world_short.png`、`shot_world_far.png`、`shot_world_main.png`。
 - 43 中央美术学院原 bbox 落在 553km 外，已改回北京望京校区 bbox 并重建内部图（bld 290/20、edges 3220、PASS）；数据统计随 43 修正更新为 1,034,868 节点 / 2,068,007 边 / 28,644 POI / 69,144 面域 / 7,618 轮廓。
 
 ## 对比实验（E1–E11）
@@ -428,7 +432,7 @@ ui  →  service  →  algo  →  core
 - 报告最终文档：[docs/report/report.doc](docs/report/report.doc)（封面 + 目录 + 8 章 + 7 张截图，Word 统计 22 页；可编辑 `report.docx`、预览 `report.pdf`，生成脚本 `tools/build_report_doc.py` / `build_report_word.ps1`）。内容底稿见 [report-draft.md](docs/report/report-draft.md)。学校官方模板未提供，当前用自制封面；真实姓名/学号提交前核对。
 - 用户手册：[docs/用户手册.md](docs/用户手册.md)（可作 `document/` 与报告第 8 章）。
 - 小论文草稿：[docs/小论文.md](docs/小论文.md)（≥2 页 A4，待排版定稿）。
-- 周报：[docs/weekly/2026-12-16.md](docs/weekly/2026-12-16.md)；可用性测试表：[docs/可用性测试.md](docs/可用性测试.md)（待执行）；提交包说明见 [docs/report/README.md](docs/report/README.md)。
+- 周报：[docs/weekly/2026-12-16.md](docs/weekly/2026-12-16.md)；5 人真人可用性测试表：[docs/可用性测试.md](docs/可用性测试.md)（待执行）；**AI 启发式走查**：[docs/可用性测试-AI启发式.md](docs/可用性测试-AI启发式.md)（5 个 AI 画像，19 条候选问题；非真人、不替代 5 人测试）；提交包说明见 [docs/report/README.md](docs/report/README.md)。
 - 协作提醒：三方 AI 守则已升级 **v1.1**（[完整版](docs/三方AI约束守则.md) / [微信速记版](docs/三方AI约束守则-微信版.md)），本次 E9–E11/文档撞车复盘见 `docs/decision-log.md` D26。
 - 仍待办：学校官方模板/真实姓名学号确认、5 人可用性测试、真实 AIGC 多模型对比、最终提交包。
 

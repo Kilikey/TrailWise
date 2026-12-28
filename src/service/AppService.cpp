@@ -9,6 +9,8 @@
 #include <random>
 #include <vector>
 
+#include "algo/AStar.h"
+#include "algo/Kruskal.h"
 #include "algo/TopK.h"
 #include "algo/Tsp.h"
 #include "algo/TimeRoute.h"
@@ -215,11 +217,158 @@ bool AppService::load(const std::string& dir, std::string* err) {
     const bool ok = store_.load(dir, err);
     if (ok) {
         dataDir_ = dir;
+        buildWorldScene();
         buildIndexes();
         buildUserIndex();
         loadDiaries();
     }
     return ok;
+}
+
+void AppService::buildWorldScene() {
+    if (store_.scenes().empty()) return;
+    for (const SceneData& scene : store_.scenes()) {
+        if (scene.meta.type == "大地图") return;  // 防止重复构造
+    }
+
+    std::vector<std::string> lines;
+    if (!readDiaryLines(dataDir_ + "/world_origins.csv", lines)) return;
+
+    struct Origin {
+        double lat = 0.0;
+        double lon = 0.0;
+    };
+    const int regularScenes = static_cast<int>(store_.scenes().size());
+    Vector<Origin> origins;
+    origins.resize(static_cast<std::size_t>(regularScenes));
+    Vector<unsigned char> seen;
+    seen.resize(static_cast<std::size_t>(regularScenes), 0);
+    for (const std::string& line : lines) {
+        const std::vector<std::string> c = splitDiaryCsv(line);
+        if (c.size() < 3) continue;
+        const int id = std::atoi(c[0].c_str());
+        if (id < 1 || id > regularScenes) continue;
+        Origin o;
+        o.lat = std::atof(c[1].c_str());
+        o.lon = std::atof(c[2].c_str());
+        if (o.lat == 0.0 && o.lon == 0.0) continue;
+        origins[static_cast<std::size_t>(id - 1)] = o;
+        seen[static_cast<std::size_t>(id - 1)] = 1;
+    }
+    for (int i = 0; i < regularScenes; ++i) {
+        if (!seen[static_cast<std::size_t>(i)]) return;
+    }
+
+    // 统一投影到北京附近的一个平面（米）；不修改各景点的本地道路图。
+    SceneData world;
+    world.meta.id = 211;
+    world.meta.name = "大地图 · 全国景点连通";
+    world.meta.type = "大地图";
+    world.meta.heat = 0.0;
+    world.meta.rating = 0.0;
+    const double lat0 = 39.9;
+    const double lon0 = 116.4;
+    const double kx = 111320.0 * std::cos(lat0 * 3.14159265358979323846 / 180.0);
+    const double ky = 110540.0;
+    double minx = 1e18, miny = 1e18, maxx = -1e18, maxy = -1e18;
+    Vector<double> xs, ys;
+    xs.reserve(static_cast<std::size_t>(regularScenes));
+    ys.reserve(static_cast<std::size_t>(regularScenes));
+    int nextPoiId = 1;
+    for (int i = 0; i < regularScenes; ++i) {
+        const SceneData& src = store_.scenes()[static_cast<std::size_t>(i)];
+        for (const Poi& p : src.pois) {
+            if (p.id >= nextPoiId) nextPoiId = p.id + 1;
+        }
+    }
+    for (int i = 0; i < regularScenes; ++i) {
+        const SceneData& src = store_.scenes()[static_cast<std::size_t>(i)];
+        const Origin& o = origins[static_cast<std::size_t>(i)];
+        const double x = (o.lon - lon0) * kx;
+        const double y = -(o.lat - lat0) * ky;
+        xs.push_back(x);
+        ys.push_back(y);
+        if (x < minx) minx = x;
+        if (x > maxx) maxx = x;
+        if (y < miny) miny = y;
+        if (y > maxy) maxy = y;
+        world.graph.addNode(static_cast<float>(x), static_cast<float>(y), 0);
+
+        Poi p;
+        p.id = nextPoiId + i;
+        p.sceneId = world.meta.id;
+        p.cat = 1;  // 入口作为“景点”点状 POI，世界图不复制景点内部设施
+        p.nodeId = i;
+        p.name = src.meta.name;
+        p.x = static_cast<float>(x);
+        p.y = static_cast<float>(y);
+        p.heat = src.meta.heat;
+        p.rating = src.meta.rating;
+        world.pois.push_back(std::move(p));
+    }
+    world.meta.startNode = 0;  // 颐和园入口（id=1）
+
+    // 全连接边 → Kruskal。边只是“入口连通示意”，不是实测道路；真实内部路线仍用各场景图。
+    Vector<KruskalEdge> pairs;
+    pairs.reserve(static_cast<std::size_t>(regularScenes) * static_cast<std::size_t>(regularScenes - 1) / 2);
+    for (int i = 0; i < regularScenes; ++i) {
+        for (int j = i + 1; j < regularScenes; ++j) {
+            KruskalEdge e;
+            e.u = i;
+            e.v = j;
+            e.w = std::hypot(xs[static_cast<std::size_t>(i)] - xs[static_cast<std::size_t>(j)],
+                             ys[static_cast<std::size_t>(i)] - ys[static_cast<std::size_t>(j)]);
+            pairs.push_back(e);
+        }
+    }
+    Vector<KruskalEdge> mst;
+    kruskalMst(regularScenes, pairs, mst);
+    if (static_cast<int>(mst.size()) != regularScenes - 1) return;
+    for (const KruskalEdge& e : mst) {
+        Edge ed;
+        ed.len = static_cast<float>(e.w);
+        ed.v0 = 1.2f;
+        ed.cong = 1.0f;
+        ed.vehMask = static_cast<std::uint8_t>(kWalk | kBike);
+        ed.roadType = 1;
+        world.graph.addEdge(e.u, e.v, ed);
+        world.graph.addEdge(e.v, e.u, ed);
+    }
+    // 默认视野取 0.5%–99.5% 分位，避免 1 个 490 km 外的远端点把北京主体压成一堆点；
+    // 远端节点仍保留在图和 Kruskal 连通中，滚轮缩小即可看到。
+    Vector<double> sx = xs, sy = ys;
+    for (std::size_t i = 1; i < sx.size(); ++i) {  // 210 个数，手写插入排序即可
+        const double v = sx[i];
+        std::size_t j = i;
+        while (j > 0 && sx[j - 1] > v) {
+            sx[j] = sx[j - 1];
+            --j;
+        }
+        sx[j] = v;
+    }
+    for (std::size_t i = 1; i < sy.size(); ++i) {
+        const double v = sy[i];
+        std::size_t j = i;
+        while (j > 0 && sy[j - 1] > v) {
+            sy[j] = sy[j - 1];
+            --j;
+        }
+        sy[j] = v;
+    }
+    const std::size_t lo = sx.empty() ? 0 : static_cast<std::size_t>(regularScenes * 0.005);
+    const std::size_t hi = sx.empty() ? 0 : static_cast<std::size_t>(regularScenes * 0.995);
+    const std::size_t loY = sy.empty() ? 0 : static_cast<std::size_t>(regularScenes * 0.005);
+    const std::size_t hiY = sy.empty() ? 0 : static_cast<std::size_t>(regularScenes * 0.995);
+    world.meta.viewMinX = static_cast<float>(sx[lo] - 2000.0);
+    world.meta.viewMaxX = static_cast<float>(sx[hi] + 2000.0);
+    world.meta.viewMinY = static_cast<float>(sy[loY] - 2000.0);
+    world.meta.viewMaxY = static_cast<float>(sy[hiY] + 2000.0);
+    world.meta.hasView = true;
+    (void)minx;
+    (void)miny;
+    (void)maxx;
+    (void)maxy;
+    store_.scenes().push_back(std::move(world));
 }
 
 void AppService::buildIndexes() {
@@ -509,6 +658,7 @@ int AppService::categoryForName(const std::string& name) {
 RouteResult AppService::route(int sceneIndex, int fromNode, int toNode, int mode, bool byTime) const {
     if (sceneIndex < 0 || sceneIndex >= sceneCount()) return RouteResult{};
     const SceneData& sc = scene(sceneIndex);
+    if (!byTime) return ds::aStarDistance(sc.graph, fromNode, toNode, maskOfMode(mode));
     return ds::route(sc.graph, fromNode, toNode, maskOfMode(mode), byTime);
 }
 

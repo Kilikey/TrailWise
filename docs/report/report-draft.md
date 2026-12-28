@@ -26,6 +26,7 @@
 - **规模**：1,034,868 节点、2,068,007 条有向边、28,644 个 POI、69,144 个面域、7,618 个建筑轮廓；CSV 约 125 MB（含媒体约 127 MB）；合并时剔除 41 条孤立 footprint。
 - **用户**：12 个账号（含 1 个 admin），salt + SHA-256 口令散列，8 位兴趣掩码；支持登录、注册、失败锁定、按用户兴趣推荐。
 - **日记**：24 条种子日记（12 位作者、8 个目的地场景）+ 4 张示例图；Huffman 存档；8 位兴趣掩码（与 POI 共用同一套标签位）。
+- **大地图（2026-12-28）**：原始 `data/` 仍为 210 张独立底图；运行时由 `AppService::buildWorldScene()` 读取 `data/world_origins.csv`（210 个入口经纬度）派生第 211 个“大地图 · 全国景点连通”场景，含 210 个入口节点/POI 与自写 Kruskal 生成的 209 条入口连通边（418 有向边）。默认先显示大地图；点入口→「进入景点」进入该景点内部真实地图。
 - **数据体检**：`tools/check_scenes.py` 总体 PASS（场景 210/210、POI 标签、用户 12≥10、时变拥挤度 60,480 行、日记 24 条与媒体/存档）。
   建筑口径（2026-12-22 更新）：具名建筑 POI（`footprints`）+ `areas.csv` 中 `kind=4` 的无名真实建筑面域（互斥、不重复计）；独立地图重做与 `check_scenes.py` 均按此口径。
 
@@ -64,11 +65,11 @@
 | F15 | 用户与登录 | 用户名/口令 → 会话 | salt + SHA-256；失败 5 次锁 30 秒；注册写回 users.csv |
 | AIGC | 旅游动画 | 日记 + 图片 → 动画 | 外部模型可配置生成分镜字幕；无 key/失败本地 Qt 兜底 |
 | 提高项 | 行迹小助手 | 一句话 → 场景/方式/时间/路线 | **可选 DeepSeek 在线真 AI + 本地规则回退**；模型只做理解/选点/解释，单点走 `routeTime`，多目标走 F8 多点闭环 |
-| 提高项 | 北京大地图（离线跨场景导航） | 主窗口「大地图」→ 210 个场景点、选起终点、跨场景路线、进入场景 | 离线静态底图 + 构建期高德路线缓存；205 个场景入图，5 个远郊点只展示；不替代场景内导航 |
+| 提高项 | 北京大地图（离线跨场景导航） | 主窗口「跨场景导航」→ 210 个场景点、选起终点、跨场景路线、进入场景 | 离线静态底图 + 构建期高德路线缓存；205 个场景入图，5 个远郊点只展示；不替代场景内导航 |
 
 非功能需求：
 
-- **性能**：新数据启动加载约 14 s；搜索/推荐/路线单次毫秒级；`test_core` 1647 项（约 30–85 s，随磁盘/安全软件波动）；E11 50 并发只读 p95 0.639 ms，单独运行进程工作集约 221.5 MB。
+- **性能**：新数据启动加载约 14 s；搜索/推荐/路线单次毫秒级；`test_core` 1671 项（约 30–85 s，随磁盘/安全软件波动）；E11 50 并发只读 p95 0.639 ms，单独运行进程工作集约 221.5 MB。
 - **数据真实性与可复现**：OSM 真实独立地图（`maps/` → `tools/merge_maps.py` → `data/`）；`fetch_work_maps.py` / `merge_maps.py` / `build_congestion.py` / `check_scenes.py` 可重建与体检（7 套模板与 `fetch_osm.py` / `build_scenes.py` 保留作对照）。
 - **可用性**：自绘地图 + 卡片式 UI；主流程（搜索→详情→路线/周边/推荐/多点/日记/AIGC）均可鼠标完成；错误有提示。
 - **健壮性**：CSV 转义/引号/换行、空数据、权限、格式校验、Huffman 单符号/二进制往返、登录锁定、AIGC 超时/回退。
@@ -170,6 +171,8 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 - F7：状态 `(node, mode)`，3 层（步行/自行车/电瓶车）；换乘：取/还自行车 30/20 s、上/下电瓶车 60/30 s（仅站点 POI 17）；只允许在站点换电瓶车；混合路线按连续同方式分段着色、逐段拥挤度。E6 混合 25/25 可达；单层常不可达。
 - F8：`tspSolve` 四种算法；代价矩阵来自同出发片各段 `routeTime` 时间；输出顺序、完整节点路径、总里程/总时间、gap、是否精确/截断；全排列 ≤8、Held-Karp ≤14、分支限界 ≤18（3M 节点上限）、NN+2-opt 任意规模；界面最多 8 目标，可拖动排序/删除/总览。E7 结果见第 6 章。
 - 已知取舍：F8 以同一出发片的矩阵时间为准，不逐腿推进时间片；分支限界截断时 gap 相对下界。
+- **大地图（D44）**：世界图只作为宏观入口层；210 个入口由 `world_origins.csv` 统一投影到米制平面，`Kruskal.h`（自写并查集 + 自写小顶堆）生成最小生成树连通；连线是入口连通示意，不是实测跨城道路；`MapCanvas` 对大地图入口默认可见，详情卡按钮世界图下改「进入景点」。默认视野取 0.5%–99.5% 分位，避免 1 个 490km 远端场景压扁北京主体，滚轮缩小可见远端。
+- **A\* 与串匹配**：静态距离 `route(byTime=false)` 使用自写 `AStar.h`（h=0.85×欧氏距离，实测边长/直线最低约0.894，可采纳；时间/混合仍走 Dijkstra）；`SceneIndex::contains` 使用自写 KMP（`Kmp.h`）；TSP 的全排列 `nextPermutation` 与 2-opt 的区间反转也手写，不借助 `<algorithm>`。核心 `include/algo、include/core、src/core、src/index、src/service` 已复查 `std::sort / next_permutation / reverse / lower_bound / find_if` 等调用为 0（`std::swap/hypot` 等基础工具不计）。
 
 ### 5.3 旅游日记（F10–F14）
 
@@ -180,7 +183,7 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 - F13：Huffman 编码；格式 `[模式][4B 原始长度][载荷]`；静态表（24 条日记语料字节频次，每字节≥1）省树头、自适应树兜底、原文兜底，三者取最小；单符号/空串/二进制往返；Base64 写入 `comp`；`compressAllDiaries` 写回；`decompressDiary` 校验。**权衡**：真实 24 篇二进制 Huffman 3,474 B（78.2%，1.278×），但 Base64 后 4,656 B（超过原文 4,440 B）；1MB 长文 LZSS 1.772× 优于 Huffman 1.395×；随机字节时 Huffman 自动回退原文（仅多 5B 头）。E10 详述。
 - F14：兴趣 ∩ 日记 tags，打分 `avg*100 + log10(heat+1)*40 + popcount(tags&mask)*4`；无命中回退全部；未登录按热度/评分；Top-10。F14 复用 F1 的兴趣掩码/热度思路。
 - UI：`DiaryDialog` 列表/详情/搜索/排序/推荐/我的日记/压缩存档/解压校验/评分/编辑/删除/AIGC；编辑器（标题、210 目的地、8 兴趣、媒体导入、多行正文）；未登录提示；错误 QMessageBox；详情浏览次数 +1 并写回。
-- 测试：Huffman、DiaryIndex 精确/全文/高频增删、日记服务（加载/检索/排序/推荐/评分/权限/压缩/媒体/重载）、真实 24 条集成；共 1647 项断言通过（LZSS 只在 bench 内，不影响生产测试）。
+- 测试：Huffman、DiaryIndex 精确/全文/高频增删、日记服务（加载/检索/排序/推荐/评分/权限/压缩/媒体/重载）、真实 24 条集成；共 1671 项断言通过（LZSS 只在 bench 内，不影响生产测试）。
 
 ### 5.4 用户与权限（F15）
 
@@ -203,12 +206,14 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
   - 地点：在当前场景 POI 名称中做最长匹配；同名取评分/热度最高；多个 POI 自动走 F8 多点闭环。
   - 无点名地点：识别类别词（咖啡/食堂/图书馆/洗手间/停车场等）或推荐意图（半日游/推荐三个必去景点），按评分 + 热度选 top-k；不写具体地点默认推荐 3 个景点。
 - 界面确认后才应用：切换场景，设置方式/出发片；单点调用现有 `routeTime`，多个目标设置 `tourTargets_` 后调用 `tour(kTourAuto)`，复用路线卡/多点卡/地图高亮；不改变路线或 TSP 算法。
-- 验证：`test_core` 的 `assistant` 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；`test_core` **1647 项通过 / 0 失败**。在线实调截图 `docs/shot_assistant_online.png`（DeepSeek 选 3 点 + 解释）、`shot_assistant_offline.png`（本地）、`shot_assistant_fallback.png`（网络失败回退）、`shot_assistant_one.png`（一个→单点）；本地截图 `shot_assistant.png` 等。
+- 验证：`test_core` 的 `assistant` 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；`test_core` **1671 项通过 / 0 失败**。在线实调截图 `docs/shot_assistant_online.png`（DeepSeek 选 3 点 + 解释）、`shot_assistant_offline.png`（本地）、`shot_assistant_fallback.png`（网络失败回退）、`shot_assistant_one.png`（一个→单点）；本地截图 `shot_assistant.png` 等。
 - 配置：`%APPDATA%\TrailWise\ai_config.json`（apiKey/baseUrl/model）或 `TRAILWISE_AI_KEY`；`TRAILWISE_AI_OFFLINE=1` 强制离线；key 不入库。
 
 ### 5.7 北京大地图（离线跨场景导航）
 
-- 入口：主窗口顶部「大地图」；对话框显示离线北京底图 + **210 个场景点**（205 个接入路线，5 个远郊展示点：18/32/101/167/168）。
+> 本节是顶部「跨场景导航」按钮打开的**离线高德底图 + 真实路线**层；默认启动的「大地图 · 全国景点连通」是 1.2/D44 的入口派生层（MST 入口连通、点入口进入景点），两者互补。
+
+- 入口：主窗口顶部「跨场景导航」；对话框显示离线北京底图 + **210 个场景点**（205 个接入路线，5 个远郊展示点：18/32/101/167/168）。
 - 数据（`data/`，提交到仓库）：`world_scenes.csv`（210 个锚点，GCJ-02；43 中央美术学院原 bbox 定位在 553 km 外，已用高德地址查询修正为望京校区）、`world_edges.csv`（k=4 场景级图 + 连通桥接，513 条边：296 步行、217 驾车，均由高德路线在构建期预取并精简折线）、`world_bg.png`（高德静态底图，构建期下载）、`world_meta.json`。
 - 构建脚本 `tools/build_world.py`：高德 Web 服务 key 只从本机环境变量读，**不写入仓库**；运行时不联网。构建期坐标转换配额不足时改用本地 WGS84→GCJ-02 公式；高德仅用于 43 地址查询、路线、静态底图。检查脚本 `tools/check_world.py`：210/205/5、连通性、折线/距离、5 条示例路线全部 PASS。
 - 路线：场景级 Dijkstra（距离最短）；显示总距离/预计耗时/方式/途经场景；>8 km 按驾车 30 km/h 估算耗时（明确标注），短路线保留高德路线耗时；远郊点不参与路线图。地图支持滚轮缩放、拖动、点标记设为终点、下拉搜索起点/终点、交换、重置；可一键「进入起点/终点场景」回单场景继续使用原 Dijkstra/TSP/多交通导航。
@@ -231,6 +236,7 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 - 路线与时变/混合/多点：`shot_route_f6.png`、`shot_route_mixed.png`、`shot_tour.png`、`shot_tour_mixed.png`
 - 日记与 AIGC：`shot_diary.png`、`shot_diary_editor.png`、`shot_diary_recommend.png`、`shot_diary_search.png`、`shot_aigc.png`、`shot_aigc_remote.png`
 - 小助手：`shot_assistant.png`、`shot_assistant_route.png`、`shot_assistant_tour.png`
+- 大地图：`shot_world.png`（默认入口连通层）
 - 登录/注册/图层/场景菜单：`shot_login.png`、`shot_register.png`、`shot_layers.png`、`shot_scene_menu*.png`
 
 ![图 6-1 主地图界面（颐和园）](../shot_scene2.png)
@@ -249,7 +255,7 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 
 ### 6.2 自动测试
 
-- `test_core`：**1647 项通过 / 0 失败**，约 30 s；覆盖索引/朴素对拍、210 场景、推荐/动态热度/周边、SHA-256/登录注册/失败锁定/注册写盘、时变/混合、TSP 四算法对拍、Huffman、日记索引/服务/权限/压缩/媒体/重载、小助手解析。
+- `test_core`：**1671 项通过 / 0 失败**，约 30 s；覆盖索引/朴素对拍、210 场景、推荐/动态热度/周边、SHA-256/登录注册/失败锁定/注册写盘、时变/混合、TSP 四算法对拍、Huffman、日记索引/服务/权限/压缩/媒体/重载、小助手解析。
 - `check_scenes.py`：总体 PASS（210 场景、用户 12、拥挤度 60,480 行、日记 24 条、媒体/comp 合法）。
 - 实验复现：`tools/run_experiments.ps1`（E1–E11，`bench_core`；不传参数全跑，传 `E9` 等只跑一组；全跑约 20 s + 数据装载约 10 s）。
 - 验收材料：`docs/acceptance/`（19 个主流程走查截图、要求对照表、打包说明）；中文目录数据修复与 `--check-load` 冒烟通过。
@@ -308,7 +314,7 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 ### 7.2 优点
 
 - 数据真实、可复现、可体检；210 张独立真实 OSM 地图、真实建筑/路网。
-- 核心数据结构自研并有对拍/边界测试；算法不是“调库”。
+- 核心数据结构自研并有对拍/边界测试；算法不是“调库”（D27 去 `std::sort`；D44 补 A\*/Kruskal/KMP 并去 TSP 的 `next_permutation/reverse` 库调用）。
 - 时变/多交通/TSP 有完整实现、界面与可复现实验；E1–E11 全部入库（同机重跑），并附验收走查与提交包脚本。
 - 日记模块覆盖查找/全文/排序/压缩/推荐/权限/AIGC，且有真实种子数据与截图；UI 完整可用。
 - 对失败/边界有处理：登录锁定、Huffman 单符号/二进制、AIGC 回退、CSV 转义、权限校验。
@@ -332,13 +338,13 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 
 ### 8.1 安装与启动
 
-- 直接运行：`dist\travel.exe`（同目录 `data/` 与 Qt DLL 已打包；Windows 11）。
+- 直接运行：`dist\travel.exe`（同目录 `data/` 与 Qt DLL 已打包；Windows 11）。加载后先显示“大地图 · 全国景点连通”，点入口→「进入景点」进入内部真实地图。
 - 源码构建：Qt 6.11.1 mingw_64 + MinGW 13.1 + CMake/Ninja；`cmake -S . -B build -G Ninja && cmake --build build -j 8`；测试 `build\test_core.exe`。
 - 演示账号：`闭君耀 / TrailWise@2026`（admin）；其他账号见 `docs/测试账号.md`；也可注册新账号。
 
 ### 8.2 基本操作
 
-1. **切场景**：左上角场景名（210 项，可搜索）；地图可拖拽/滚轮缩放。
+1. **切场景**：启动先显示大地图（210 个入口，默认视野北京主体）；点入口→「进入景点」→内部真实地图；左上角场景名（210 个内部场景 + 大地图，可搜索）；地图可拖拽/滚轮缩放。
 2. **搜索/推荐/周边**：顶部搜索框（空格多关键字）；类别 chip；排序按钮；推荐（勾选兴趣）；点 POI 看详情，点“到这里”/“周边”。
 3. **路线**：路线卡切换步行/自行车/电瓶车/混合、出发时段（96 片）；看里程/时间/拥挤度/分段；多点模式选 2–8 个目标→算法/方式/时段→“规划闭环”。
 4. **日记**：顶部“日记”；搜索（全文/标题精确）、排序、推荐、我的日记；点条目看详情/评分/压缩信息/解压校验/生成动画；写日记/编辑/删除（本人或 admin）；压缩存档。
@@ -349,6 +355,7 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 ### 8.3 常见问题
 
 - **打不开/缺 DLL**：用 `dist\travel.exe`（不要单独拷 exe）；或把 Qt 6.11.1 `bin` 与 MinGW `bin` 加入 PATH。
+- **大地图看不到内部设施 / 推荐为空**：大地图只列 210 个景点入口，用于入口连通；点入口→「进入景点」后再搜索/推荐/周边。
 - **日记不能编辑/删除**：只能操作自己的日记；admin 可管理全部；未登录先登录。
 - **AIGC 是本地还是外部**：状态栏会显示“本地兜底 · Qt 动画”或“外部模型 xxx”；无 key 默认本地。
 - **数据重建**：`python tools/make_diaries.py`（保留未改正文的 comp）、`python tools/check_scenes.py`；210 场景重建见 README。
@@ -365,5 +372,5 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 - [ ] 5 位同学可用性测试记录与问题修复（`docs/可用性测试.md`）
 - [ ] `用户手册` 定稿 + 提交包（`tools/package_submission.ps1`；report.doc / run.exe / source_code / document）
 - [x] F12/F14/索引去重改用自研堆/top-K（D27；生产 `src/` 无 `std::sort`）
-- [x] 提高项：行迹小助手（本地一句话语义解析 → 单点路线/多点 TSP 闭环；`AssistantDialog` + `AiAssistant`，`test_core` 1647 通过）
+- [x] 提高项：行迹小助手（本地一句话语义解析 → 单点路线/多点 TSP 闭环；`AssistantDialog` + `AiAssistant`，`test_core` 1671 通过）
 - [ ] 最终回归：test_core、check_scenes、3 条固定演示流程、截图

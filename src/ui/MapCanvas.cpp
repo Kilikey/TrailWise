@@ -223,6 +223,8 @@ bool MapCanvas::facilityVisible(int poiIndex) const {
     if (!showFacilities_) return false;
     const ds::Poi& p = scene_->pois[static_cast<std::size_t>(poiIndex)];
     if (!matchesFilter(p)) return false;
+    // 大地图的 POI 就是 210 个景点入口：它们是这张图的“主内容”，默认视野必须可见。
+    if (scene_->meta.type == "大地图") return true;
     if (filterCat_ != 0) return true;
     if (poiIndex == hoverPoi_ || poiIndex == selectedPoi_) return true;
     return scale_ > fitScale_ * 1.15;
@@ -587,11 +589,11 @@ void MapCanvas::drawLabels(QPainter& p) const {
         return true;
     };
 
-    // “我的位置”标注
+    // “默认入口”标注（场景固定起点，不是实时定位）
     const int startNode = scene_->meta.startNode;
     if (startNode >= 0 && startNode < scene_->graph.nodeCount()) {
         const QPointF c = toScreen(scene_->graph.x(startNode), scene_->graph.y(startNode));
-        tryPlace(c, QStringLiteral("我的位置"), theme::accent(), true, 22.0, true);
+        tryPlace(c, QStringLiteral("默认入口"), theme::accent(), true, 22.0, true);
     }
 
     // 选中的 POI 标注始终优先

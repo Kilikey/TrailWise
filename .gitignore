@@ -22,3 +22,5 @@ data_new/
 # 本地 AI key（绝不入库）
 ai_config.json
 
+# 课件/作业的本地抽取文本（版权资料，不入库）
+work/course_text/

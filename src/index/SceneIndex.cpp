@@ -1,5 +1,7 @@
 #include "index/SceneIndex.h"
 
+#include "algo/Kmp.h"
+
 #include <cmath>
 #include <cstddef>
 
@@ -113,7 +115,7 @@ bool SceneIndex::startsWith(const std::string& s, const std::string& p) {
 }
 
 bool SceneIndex::contains(const std::string& s, const std::string& p) {
-    return s.find(p) != std::string::npos;
+    return kmpContains(s, p);
 }
 
 void SceneIndex::build(const SceneData& scene) {

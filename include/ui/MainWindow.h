@@ -85,6 +85,7 @@ private:
     void updateTourHint();
     void removeSelectedTourTarget();
     void clearTourPlan();
+    void markTourStale();
     void planTour();
 
     void showSceneMenu();
@@ -130,6 +131,7 @@ private:
     QLabel* detailName_ = nullptr;
     QLabel* detailMeta_ = nullptr;
     QLabel* detailDist_ = nullptr;
+    QPushButton* detailGoBtn_ = nullptr;
 
     Card* routeCard_ = nullptr;
     QLabel* routeStat_ = nullptr;

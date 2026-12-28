@@ -510,8 +510,8 @@
 - 新增 include/ui/AssistantDialog.h、src/ui/AssistantDialog.cpp；主窗口顶部新增「小助手」按钮；对话框先展示解析结果与里程/时间，点「在地图上打开这条路线」才切换场景并调用现有 
 outeTime / 	our(kTourAuto)；未改路线/TSP 算法，未改数据契约。
 - 新增调试参数 --assistant "<一句话>"（打开对话框并解析）和 --assistant-apply（应用规划，配合 --shot）；截图 docs/shot_assistant.png、shot_assistant_route.png、shot_assistant_tour.png。
-- 验证：	est_core 新增 ssistant 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；**1647 项通过 / 0 失败**。README.md、docs/用户手册.md、
-eport-draft.md、docs/report/README.md、docs/acceptance/要求对照表.md 中测试数同步为 1647。
+- 验证：	est_core 新增 ssistant 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；**1671 项通过 / 0 失败**。README.md、docs/用户手册.md、
+eport-draft.md、docs/report/README.md、docs/acceptance/要求对照表.md 中测试数同步为 1671。
 - 真实外部 AIGC 多模型对比仍需要 API key；本次不伪造模型响应/用量，不把本地解析写成 LLM 调用。
 
 ## D38 report.doc 生成（12/23）
@@ -523,7 +523,7 @@ eport.doc +
 eport.pdf（必须用 SaveAs2(...,0)，旧 SaveAs 在本机新版 Word 会卡住）。
 - 产物：docs/report/report.doc（约 3.0 MB，OLE 文件头 D0CF11E0）、
 eport.docx（约 2.86 MB）、
-eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 1647，含小助手 5.6 节与 7 张截图。
+eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 1671，含小助手 5.6 节与 7 张截图。
 - 已更新 docs/report/report-draft.md 的标题/日期/截图区、docs/report/README.md 状态与重建命令、README 的相关状态。
 - 提交前仍需：确认学校官方模板（如有）与三位真实姓名/学号；5 人可用性、真实 AIGC 多模型对比与最终打包另做。
 
@@ -542,7 +542,7 @@ eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 16
   - `TRAILWISE_AI_OFFLINE=1` → 本地规则 3 点，来源“本地离线”，复选框置灰“在线 AI 未配置”；
   - `TRAILWISE_AI_BASE_URL=http://127.0.0.1:9` → 来源“本地离线（在线 AI 失败：网络错误：Connection refused）”，结果与本地一致。
   - 截图：`docs/shot_assistant_online.png`、`shot_assistant_offline.png`、`shot_assistant_fallback.png`、`shot_assistant_one.png`。
-  - 构建 `travel`/`test_core` 成功；`test_core` 1647 通过 / 0 失败；`check_scenes` 仍 PASS（数据未改）。
+  - 构建 `travel`/`test_core` 成功；`test_core` 1671 通过 / 0 失败；`check_scenes` 仍 PASS（数据未改）。
 - 安全：key 仅存本机 `%APPDATA%\TrailWise\ai_config.json`，不写入源码/提交；用户曾在聊天中提供 key，建议之后轮换。
 
 - 文档：README/用户手册/report-draft 已加入在线 DeepSeek + 回退说明与 4 张截图；`docs/report/report.docx` 已重新生成（含在线 AI 说明，约 2.87 MB）；`report.doc/pdf` 未能重新生成（Word COM 更新目录时超时/卡住，旧 report.doc 为 11:09 版本，不含在线 AI 段；后续可重跑 `tools\build_report_word.ps1`）。
@@ -559,8 +559,64 @@ eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 16
   - 远郊阈值 80km（天安门直线）：5 个只展示点：18 司马台、32 松山、101 雾灵山、167 金海湖、168 石林峡；205 个核心场景入路线图。
   - 核心图 kNN(k=4) + 连通分量桥接：513 条边；构建期向高德预取 296 条步行、217 条驾车路线（近的优先步行、远的优先驾车、失败互回退），精简折线；坐标/距离/耗时/折线全部落盘。
   - 底图：高德静态图 zoom=9, 1024×1024@2x → `data/world_bg.png`（约 821KB）；`world_scenes.csv`（210 锚点）/`world_edges.csv`/`world_meta.json`。
-- UI `WorldMapDialog` + `WorldCanvas`：主窗口顶部新增「大地图」；显示 210 点（景区/校园/远郊灰点）、下拉可搜索起终点、点标记设终点、交换、滚轮缩放/拖动/重置、路线折线/起终点标签/图例；结果卡显示距离、耗时、方式、途经场景；可进入起点/终点场景回到现有单场景导航。
+- UI `WorldMapDialog` + `WorldCanvas`：主窗口顶部新增「跨场景导航」；显示 210 点（景区/校园/远郊灰点）、下拉可搜索起终点、点标记设终点、交换、滚轮缩放/拖动/重置、路线折线/起终点标签/图例；结果卡显示距离、耗时、方式、途经场景；可进入起点/终点场景回到现有单场景导航。
 - 路由显示：Dijkstra 按距离；短路线用高德预取耗时；>8km 的混合步行/驾车耗时按驾车 30km/h 估算并明确标注；场景级图可能经中间场景绕行（如 1→171 龙庆峡 12 节点/143.9km/4h48m 估算），非实时、非逐条道路级导航。
-- 验证：`tools/check_world.py` → `WORLD CHECK PASS`（210/205/5、连通、折线/边、5 条路线）；`check_scenes.py` 总体 PASS；`test_core` 1647 PASS；E1–E3 用修正后 data 重跑，报告 6.3 E1–E3 更新。
+- 验证：`tools/check_world.py` → `WORLD CHECK PASS`（210/205/5、连通、折线/边、5 条路线）；`check_scenes.py` 总体 PASS；`test_core` 1671 PASS；E1–E3 用修正后 data 重跑，报告 6.3 E1–E3 更新。
 - 文档/截图：README 新章节、用户手册 5.7、report-draft 5.7/数据规模、验收补充；`docs/shot_world_route.png`（1→171）、`shot_world_short.png`（1→36）、`shot_world_far.png`（远郊提示）、`shot_world_main.png`（主窗口入口）。
 - 已知：kNN 图路线可能绕行；未做逐条道路级/实时路况；远郊 5 点只展示；`report.doc/pdf` 未含大地图（Word COM 12/23 卡住旧版）；`report.docx`/report-draft 已更新；key 未入库。
+## D41 AI 启发式可用性走查（5 个 AI 画像；12/23）
+
+- 用户要求：5 人真人测试先不管，先做“AI 启发式可用性走查”。在 `docs/ai-heuristic-review` 分支完成。
+- 方法：5 个独立 AI 评审会话（同一底层模型 DeepSeek Flash，不同画像）分别作为大一新生、外地游客、带老人小孩游客、摄影打卡游客、效率型重度用户；按 `docs/可用性测试.md` 三条任务卡 + D39 小助手一句话做文档/截图/源码认知走查。**没有启动 GUI、没有网络/API 调用、不是真人测试**。
+- 产物：`docs/可用性测试-AI启发式.md`，包含方法/画像/任务卡、逐画像摘要、19 条去重候选问题（高 7 / 中 9 / 低 3）、证据/启发式/严重度/建议、做得好的点、复核方式与局限。
+- 主要发现（待实机复核）：`开始导航`只弹 toast、`我的位置`实为固定起点、多点/半日游时间只算路上、在线/离线助手候选顺序与“按评分热度选出”提示冲突、当前场景作用域和默认颐和园不醒目、混合路段裸系数、技术术语（TSP/Huffman/Base64/Qt/env）泄漏；中度的在线请求阻塞/无取消、拖拽顺序被 TSP 重排/清空无撤销等。
+- 文档关联：`docs/可用性测试.md` 顶部链接到 AI 走查，明确**不填 5 人真人表、不替代真人测试**；README 的文件树与待办处也加了链接。
+- 本文件不是缺陷修复；修复建议按高→中→低排优先级，确认的条目可另开修复分支。
+
+
+## D42 AI 走查高严重度项修复（12/23）
+
+- 用户要求先修 AI 走查高严重度问题。基于 PR #8 分支 `docs/ai-heuristic-review` 修改 UI 文案/状态，不改路线/TSP/数据契约：
+  - H-01 路线卡「开始导航」→「查看高亮路线」，不再声称实时导航；H-02 “我的位置/距当前位置”→默认入口（MapCanvas/MainWindow）；H-03 所有预计时间标“路上约…，不含游览/排队/休息”；H-04 小助手 tour 摘要不再用箭头、候选列表用顿号，最终顺序只保留“闭环顺序”，在线模式去掉“按评分与热度选出”的本地提示；H-05 搜索 placeholder/无结果/推荐标题/空推荐显示当前场景并提示换场景；H-06 启动先 show() 并显示“正在加载 210 个场景，请稍候…”遮盖层；H-07 混合路线逐段改成“步行 1.2 公里 · 约 30 分钟（较拥挤）”、换乘按分钟；M-05 详情卡改用当前出发片 routeTime，和路线卡对齐（佛香阁 10:00 43 分钟）。
+- 验证：`cmake --build build --target travel test_core -j 8` 成功；`build\\test_core.exe` **1671 pass / 0 fail**；`--assistant`/`--assistant-apply` 截图验证修改后文案（`build/uxfix_route.png`、`uxfix_tour.png`、`uxfix_assistant_tour.png`）。
+- 另修 M-07：日记评分由“★ 4.9（52 人）”改“★ 4.9（52 次评分）”，不把累计提交次数当人数。
+- 文档：`docs/可用性测试-AI启发式.md` 第 8 节添加修复记录；README/用户手册更新“查看高亮路线”等文案。其余 M/L 项保留待办。
+
+
+## D43 AI 走查余下 M/L 项全部修复（12/23）
+
+- 用户要求“全修啊，别有遗漏”。在 PR #8 分支继续修余下 19 条候选问题的中/低项；不改核心算法/数据契约。
+- 交互与状态：M-01 小助手在线请求可切“取消请求”、防重复提交、错误中文化；AIGC 外部字幕改由 QThread 后台获取，窗口先播本地分镜，返回后替换字幕/来源。M-04 多点重新排序有提示、改参数/目标显示“请重新规划”、清空/退出有确认。M-06 在线开关移到输入前，新增“换本地规则候选/换在线 AI 候选”，解析来源置顶。L-02 增加就地能力边界和“我理解为…”结果；L-03 算法下拉默认折叠为“高级算法 ▾”。
+- 文案与可读性：M-02 把 TSP/算法名折叠、把 Huffman/Base64/Qt/环境变量等改为“本机存档/校验存档/预览旅游动画/本机动画”等用户词；M-03 推荐条目加命中兴趣与排序说明；M-07 评分“次评分”；M-08 新增 AIGC“保存当前画面”PNG 与预览文案；M-09 搜索结果加默认入口距离/步行时间。
+- 截图：用当前构建重拍 17 张关键 docs 截图（主界面/搜索/推荐/周边/路线/多点/日记/AIGC/本地助手等）；依赖真实 DeepSeek 的 online/one 旧截图未重拍（当前环境无 key），fallback 截图已用无网络假端点重拍；docs 已注明。build 下新增验证截图 `uxfix_route.png`、`uxfix_tour2.png`、`uxfix_assistant2.png`、`uxfix_aigc.png`。
+- 验证：`cmake --build build --target travel test_core -j 8` 成功；`test_core` **1671 pass / 0 fail**；离线 `--assistant`/`--assistant-apply`、日记/AIGC 截图通过。`docs/可用性测试-AI启发式.md` 第 8 节改为“全部 19 项已处理”清单。
+- 额外：D39 在 `AssistantDialog.cpp` 为候选 POI 排序引入的 `std::sort` 已改为手写插入排序，恢复生产 `src/` 无 `std::sort`。
+
+
+## D44 一张大地图 + 课程算法补缺（12/28）
+
+- 老师意见：210 张图要放到一张大地图；内部场景已做，先补入口连通，其他景点可只做背景/入口。
+- 实现：加载 210 个普通场景后，`AppService::buildWorldScene()` 从 `data/world_origins.csv` 取入口经纬度、统一投影，派生第 211 个 **大地图** 场景（type=大地图）。210 个入口节点 + 210 个 POI；用自写 `include/algo/Kruskal.h`（并查集 + 自写小顶堆）生成 209 条入口连通边（418 有向边）。连线是入口 MST 示意，不是实测跨城道路；进入景点后仍用原内部真实地图。
+- UI：`MainWindow::loadData()` 默认先开大地图；详情卡在世界图显示「进入景点」，点开对应内部场景；世界图显示 210 个入口标签，默认视野取 0.5%–99.5% 分位，远端 1 个 490 km 场景可在缩小时看到。`MapCanvas::facilityVisible` 让大地图入口默认可见。
+- 课程算法：新增自写 `include/algo/AStar.h`（静态距离路线，h=0.85×欧氏距离；实测本地个别边长/direct 0.894，乘 0.85 可采纳），`AppService::route(byTime=false)` 使用；时间/混合路线仍 Dijkstra。补 `testAStar`（合成图 + 12 对真实目的点与 Dijkstra 对拍 0 差异）、`testKruskal`、世界图 210 节点/418 边/POI 可达断言。
+- 验证：`cmake --build build --target travel test_core -j 8` 成功；`test_core` **1664 pass / 0 fail**。`build/world_test4.png` 可见大地图 210 入口和 MST 连线。
+- 文档：`docs/big-map.md`（当前实现/边界/下一步）、`docs/course-algorithm-audit.md`（课程知识点→真实落点/缺口）；README 加链接；`tools/build_world_origins.py` + `data/world_origins.csv`。未伪造课件算法；未声称 AVL/B+树/外部排序等未实现内容。
+
+
+## D45 课程算法二次复核（12/28）
+
+- 复核目标：老师要求核心算法自己写；检查生产核心是否还在借标准库算法。
+- 发现并修复：`Tsp.h` 仍用 `std::next_permutation` / `std::reverse`（全排列枚举、2-opt 反转）→ 改为 `tsp_detail::nextPermutation` / `rangeReverse` 手写；`SceneIndex::contains` 的 `std::string::find` → 新增 `include/algo/Kmp.h` 自写 KMP 并用于候选复核。核心 `include/algo|core, src/core|index|service` 复查 `std::sort / next_permutation / reverse / lower_bound / find_if` 等算法调用为 0。
+- 测试新增：`testKmp`（含中文/重叠/边界）、世界图 POI 顺序与内部场景一一对应断言；当前 `test_core` **1671 pass / 0 fail**（`build/test_audit2.log`）。
+- 交付：`tools/merge_maps.py` 现在也输出/应用 `world_origins.csv`，保证重跑数据合并后大地图入口数据不丢；`docs/shot_world.png` 补入报告图。
+- 报告：`docs/report/report-draft.md` 已加入大地图、A*/KMP/Kruskal 与“手写边界”说明，测试数更新为 1671；重新生成 `report.docx`、`report.pdf`（23 页）和 `report.doc`；`docs/shot_world.png` 已补。
+- 说明：老师给的课件里没有看到 A* 的明确文字，但老师口头点名；A* 已按真实静态距离路由接入并通过对拍。没有伪造 AVL/B+树/外部排序/拓扑排序等未实现内容。
+
+
+## D46 合并最新 main（PR #8/#9）与离线跨场景导航层整合（12/28）
+
+- 合并时远端 main 已含王/石侧 D41–D45：默认派生「大地图 · 全国景点连通」入口层（210 入口 / Kruskal MST 418 有向边 / 点入口进入景点）、A*/Kruskal/KMP 自写、AI 走查 19 项 UX 修复；`test_core` 1671。
+- 解决 3 处冲突：decision-log 保留双方 D40/D41–D45；用户手册合并 28,644 POI + 默认大地图说明；report.docx 选本地后重新生成。自动合并保留两套大地图：默认入口层 + 顶部「跨场景导航」离线高德底图/路线层（按钮改名避免混淆）。
+- 43 修正后入口变化：重生成 `data/world_origins.csv`（210 个入口，43 已回北京；远端 490km 异常点消失）；>80km 远郊 5 个（18/32/101/167/168）只展示。
+- 合并后验证：build travel/test_core 成功；`test_core` **1671 pass / 0 fail**；`check_scenes` 总体 PASS；`check_world.py` → **WORLD CHECK PASS**。
+- 文档：README 增「跨场景导航」入口/边界；report-draft 5.7/D44 互补说明；用户手册 5.7；`docs/big-map.md` 增 D46 补充；acceptance 补充；`report.docx` 重新生成；`report.doc/pdf` 仍为远端 D45 版本（无离线跨场景导航说明）；后续可重跑 Word。

@@ -6,7 +6,10 @@
 #include <iterator>
 #include <string>
 
+#include "algo/AStar.h"
 #include "algo/Dijkstra.h"
+#include "algo/Kruskal.h"
+#include "algo/Kmp.h"
 #include "algo/Tsp.h"
 #include "algo/TimeRoute.h"
 #include "algo/TopK.h"
@@ -142,6 +145,57 @@ static void testDijkstra() {
     CHECK(nr.nodes.size() == 2);                // 0 与 1
 }
 
+static void testAStar() {
+    Graph g;
+    for (int i = 0; i < 6; ++i) g.addNode(static_cast<float>(i), 0.f);
+    auto add = [&](int a, int b, float len, std::uint8_t mask) {
+        Edge e;
+        e.len = len;
+        e.vehMask = mask;
+        g.addEdge(a, b, e);
+        g.addEdge(b, a, e);
+    };
+    add(0, 1, 1.f, 3);
+    add(1, 2, 1.f, 3);
+    add(0, 2, 3.f, 3);
+    add(2, 3, 1.f, 1);
+    add(3, 4, 1.f, 3);
+    add(0, 5, 10.f, 3);
+    add(5, 4, 1.f, 3);
+
+    const RouteResult walk = aStarDistance(g, 0, 4, kWalk);
+    CHECK(walk.ok);
+    CHECK(walk.nodes.size() == 5);
+    CHECK(std::fabs(walk.length - 4.0) < 1e-6);
+    const RouteResult bike = aStarDistance(g, 0, 4, kBike);
+    CHECK(bike.ok);
+    CHECK(std::fabs(bike.length - 11.0) < 1e-6);
+    CHECK(!aStarDistance(g, 0, 99, kWalk).ok);
+}
+
+static void testKruskal() {
+    Vector<KruskalEdge> edges;
+    edges.push_back({0, 1, 1.0});
+    edges.push_back({1, 2, 2.0});
+    edges.push_back({0, 2, 3.0});
+    edges.push_back({2, 3, 4.0});
+    Vector<KruskalEdge> mst;
+    kruskalMst(4, edges, mst);
+    CHECK(mst.size() == 3u);
+    double total = 0.0;
+    for (const KruskalEdge& e : mst) total += e.w;
+    CHECK(std::fabs(total - 7.0) < 1e-9);
+}
+
+static void testKmp() {
+    CHECK(kmpContains("ababcabcacbab", "abcac"));
+    CHECK(kmpContains("aaaaab", "aab"));
+    CHECK(!kmpContains("aaaaab", "baa"));
+    CHECK(kmpContains("中文图书馆", "图书"));
+    CHECK(kmpContains("abc", ""));
+    CHECK(!kmpContains("ab", "abc"));
+}
+
 static void testData() {
     AppService svc;
     std::string err;
@@ -168,6 +222,7 @@ static void testData() {
     int badScenes = 0;
     for (int i = 0; i < svc.sceneCount(); ++i) {
         const SceneData& s = svc.scene(i);
+        if (s.meta.type == "大地图") continue;  // 派生世界图只有入口，不是一张独立景点底图
         int named = 0, fac = 0, unnamed = 0;
         bool seenCat[256] = {};
         int kinds = 0;
@@ -188,6 +243,40 @@ static void testData() {
             ++badScenes;
     }
     CHECK(badScenes == 0);
+
+    // 额外的一张“大地图”由 210 个入口 + Kruskal 连通边派生，不当作第 211 张独立底图。
+    int worldIdx = -1;
+    for (int i = 0; i < svc.sceneCount(); ++i) {
+        if (svc.scene(i).meta.type == "大地图") {
+            worldIdx = i;
+            break;
+        }
+    }
+    CHECK(worldIdx >= 0);
+    if (worldIdx >= 0) {
+        const SceneData& w = svc.scene(worldIdx);
+        CHECK(w.graph.nodeCount() == 210);
+        CHECK(w.graph.edgeCount() == 418);  // 209 条无向连通边 × 2
+        CHECK(w.pois.size() == 210u);
+        bool orderMatches = w.pois.size() == 210u;
+        if (orderMatches) {
+            for (int i = 0; i < 210; ++i) {
+                if (w.pois[static_cast<std::size_t>(i)].name !=
+                    svc.scene(i).meta.name) {
+                    orderMatches = false;
+                    break;
+                }
+            }
+        }
+        CHECK(orderMatches);  // UI 的「进入景点」用世界图 POI 下标直接打开同号内部场景
+        int unreachable = 0;
+        for (const Poi& p : w.pois) {
+            if (!svc.route(worldIdx, w.meta.startNode, p.nodeId, 0, false).ok) ++unreachable;
+        }
+        CHECK(unreachable == 0);
+        std::printf("  world: 210 entrances, %d directed links, %d unreachable\n",
+                    w.graph.edgeCount(), unreachable);
+    }
 
     const SceneData& sc = svc.scene(campusIdx);
     CHECK(sc.pois.size() >= 80);
@@ -212,6 +301,19 @@ static void testData() {
     CHECK(reached * 100 >= static_cast<int>(sc.pois.size()) * 85);
     std::printf("  reachable campus pois: %d / %d\n", reached,
                 static_cast<int>(sc.pois.size()));
+
+    // A* 只改变搜索顺序，结果必须与 Dijkstra 逐项一致。
+    int astarChecked = 0, astarMismatch = 0;
+    for (const Poi& p : sc.pois) {
+        if (p.nodeId < 0 || astarChecked >= 12) continue;
+        const RouteResult a = svc.route(campusIdx, sc.meta.startNode, p.nodeId, 0, false);
+        const RouteResult d = ds::route(sc.graph, sc.meta.startNode, p.nodeId, kWalk, false);
+        if (a.ok != d.ok || std::fabs(a.length - d.length) > 1e-4) ++astarMismatch;
+        ++astarChecked;
+    }
+    CHECK(astarChecked > 0);
+    CHECK(astarMismatch == 0);
+    std::printf("  A* vs Dijkstra: %d pairs, mismatch=%d\n", astarChecked, astarMismatch);
 
     // 景区场景同样要求全部可达（startNode 换算成局部下标后才能做到）
     int reachedPark = 0;
@@ -499,6 +601,7 @@ static void testNearbyFilter() {
     Vector<NearbyHit> all;
     for (int si = svc.sceneCount() - 1; si >= 0 && sceneIdx < 0; --si) {
         const SceneData& sc = svc.scene(si);
+        if (sc.meta.type == "大地图") continue;
         svc.nearby(si, sc.meta.startNode, 800.0, 20, 0, all);
         if (!all.empty()) sceneIdx = si;
     }
@@ -1492,6 +1595,9 @@ int main() {
     testTopK();
     testStrMap();
     testDijkstra();
+    testAStar();
+    testKruskal();
+    testKmp();
     testBitmap();
     testData();
     testIndex();
