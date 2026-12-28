@@ -2,10 +2,10 @@
 // 输入为 n×n 代价矩阵（0 = 起点，1..n-1 = 目标点），求从 0 出发访问全部目标并回到 0 的最小代价闭环。
 #pragma once
 
-#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <string>
+#include <utility>
 
 #include "algo/Dijkstra.h"
 #include "core/Vector.h"
@@ -63,6 +63,30 @@ inline double at(const Vector<double>& c, int n, int i, int j) {
 }
 
 constexpr double kInf = 1e18;
+
+// 课程作业要求核心算法自己写：排列的“下一个字典序”和区间反转也手写，
+// 不借用 <algorithm> 的 next_permutation / reverse。
+inline bool nextPermutation(Vector<int>& a) {
+    if (a.size() < 2) return false;
+    int i = static_cast<int>(a.size()) - 2;
+    while (i >= 0 && a[static_cast<std::size_t>(i)] >= a[static_cast<std::size_t>(i + 1)]) --i;
+    if (i < 0) return false;
+    int j = static_cast<int>(a.size()) - 1;
+    while (a[static_cast<std::size_t>(j)] <= a[static_cast<std::size_t>(i)]) --j;
+    std::swap(a[static_cast<std::size_t>(i)], a[static_cast<std::size_t>(j)]);
+    for (int l = i + 1, r = static_cast<int>(a.size()) - 1; l < r; ++l, --r) {
+        std::swap(a[static_cast<std::size_t>(l)], a[static_cast<std::size_t>(r)]);
+    }
+    return true;
+}
+
+inline void reverseRange(Vector<int>& a, int l, int r) {
+    while (l < r) {
+        std::swap(a[static_cast<std::size_t>(l)], a[static_cast<std::size_t>(r)]);
+        ++l;
+        --r;
+    }
+}
 
 // 上下界：所有顶点最小出边和 / 最小入边和，两者都是 ATSP 合法下界
 inline double lowerBound(const Vector<double>& c, int n) {
@@ -123,7 +147,7 @@ inline TspResult solveBrute(const Vector<double>& c, int n) {
             best = s;
             res.order = perm;
         }
-    } while (std::next_permutation(perm.begin(), perm.end()));
+    } while (tsp_detail::nextPermutation(perm));
     res.cost = best;
     res.exact = true;
     return res;
@@ -240,14 +264,14 @@ inline TspResult solveNN2Opt(const Vector<double>& c, int n) {
         improved = false;
         for (int i = 0; i < k && !improved; ++i) {
             for (int j = i + 1; j < k; ++j) {
-                std::reverse(order.begin() + i, order.begin() + j + 1);
+                tsp_detail::reverseRange(order, i, j);
                 const double cc = tourCost(c, n, order);
                 if (cc + 1e-12 < best) {
                     best = cc;
                     improved = true;
                     break;
                 }
-                std::reverse(order.begin() + i, order.begin() + j + 1);
+                tsp_detail::reverseRange(order, i, j);
             }
         }
     }
