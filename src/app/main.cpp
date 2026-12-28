@@ -65,6 +65,12 @@ int main(int argc, char** argv) {
     const bool dataOk = window.loadData(findDataDir());
     loading->hide();
     loading->deleteLater();
+    // 普通双击启动（无参数）直接打开离线「跨场景导航」大地图：
+    // 高德静态底图 + 全部预取道路 + 210 个场景点；不再显示“入口 + MST 直线”的旧大地图。
+    const QStringList startupArgs = app.arguments();
+    if (dataOk && (startupArgs.size() <= 1 || startupArgs.contains(QStringLiteral("--auto-world")))) {
+        QTimer::singleShot(180, &window, [&window] { window.openWorldMapForDemo(1, 36); });
+    }
 
     // 调试/文档用：--shot <png> [--demo] [--scene N]
     const QStringList args = app.arguments();
@@ -138,7 +144,8 @@ int main(int argc, char** argv) {
                 ? args.at(assistantIdx + 1) : QString();
         const bool assistant = args.contains("--assistant") || !assistantQuery.isEmpty();
         const bool assistantApply = args.contains("--assistant-apply");
-        const bool world = args.contains("--world");
+        const bool autoWorld = args.contains("--auto-world");
+        const bool world = args.contains("--world") || autoWorld;
         const int worldFromIdx = args.indexOf("--world-from");
         const int worldFrom = (worldFromIdx >= 0 && worldFromIdx + 1 < args.size())
                                   ? args.at(worldFromIdx + 1).toInt() : 1;
@@ -152,7 +159,7 @@ int main(int argc, char** argv) {
                                          sortKey, nearby, nearbyPoi, nearbyCat, recommend, demoUser,
                                          routePoi, depart, tour, tourPois, diary, diaryAigc, diaryMode,
                                          diaryQuery, diaryId, diaryShot, diaryNew, shotDelay, assistant,
-                                         assistantQuery, assistantApply, world, worldFrom, worldTo]() {
+                                         assistantQuery, assistantApply, world, autoWorld, worldFrom, worldTo]() {
             if (demoUser > 0) window.loginUserForDemo(demoUser);
             if (demo) window.runDemo();
             if (routePoi >= 0) window.routeToForDemo(routePoi);
@@ -177,7 +184,7 @@ int main(int argc, char** argv) {
             if (assistantApply && !assistantQuery.isEmpty()) {
                 window.applyAssistantQueryForDemo(assistantQuery);
             }
-            if (world) window.openWorldMapForDemo(worldFrom, worldTo);
+            if (world && !autoWorld) window.openWorldMapForDemo(worldFrom, worldTo);
             QTimer::singleShot(shotDelay > 0 ? shotDelay : 500, &window,
                                [&window, path, diaryShot, assistant, world]() {
                 QWidget* target = &window;

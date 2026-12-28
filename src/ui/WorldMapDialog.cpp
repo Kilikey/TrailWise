@@ -176,6 +176,19 @@ protected:
         const QRectF target(imgToWidget(QPointF(0, 0)), imgToWidget(QPointF(imgPx_, imgPx_)));
         if (!bg_.isNull()) p.drawImage(target, bg_);
 
+        // 全部离线预取道路（513 段场景级路线，淡蓝）——让大地图不是“骨头”，而是一张有路的城市图。
+        for (const WorldEdge& e : edges_) {
+            if (e.pts.size() < 2) continue;
+            QPainterPath edgePath;
+            for (int i = 0; i < e.pts.size(); ++i) {
+                const QPointF w = imgToWidget(imagePoint(e.pts.at(i).y(), e.pts.at(i).x()));
+                if (i == 0) edgePath.moveTo(w); else edgePath.lineTo(w);
+            }
+            p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(QColor(0x6F, 0x95, 0xC8, 150), 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            p.drawPath(edgePath);
+        }
+
         if (routePts_.size() >= 2) {
             QPainterPath path;
             for (int i = 0; i < routePts_.size(); ++i) {
@@ -230,7 +243,7 @@ protected:
 
         // 图例/说明
         p.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 8));
-        const QRectF lg(12, height() - 90, 410, 78);
+        const QRectF lg(12, height() - 90, 500, 78);
         p.setPen(Qt::NoPen); p.setBrush(QColor(255, 255, 255, 225)); p.drawRoundedRect(lg, 8, 8);
         p.setPen(QColor(QStringLiteral("#5F5F5D")));
         auto dot = [&](int x, const QColor& c) {
@@ -243,7 +256,7 @@ protected:
         dot(x, QColor(QStringLiteral("#9AA5B1"))); p.drawText(x + 10, lg.top() + 22, QStringLiteral("远郊展示点")); x += 110;
         p.setPen(QPen(QColor(QStringLiteral("#3478F6")), 3.0)); p.drawLine(x, lg.top() + 18, x + 20, lg.top() + 18);
         p.setPen(QColor(QStringLiteral("#5F5F5D"))); p.drawText(x + 26, lg.top() + 22, QStringLiteral("跨场景路线"));
-        p.drawText(lg.left() + 14, lg.top() + 48, QStringLiteral("滚轮缩放 · 拖动平移 · 点标记设为终点；起点用上方下拉框"));
+        p.drawText(lg.left() + 14, lg.top() + 48, QStringLiteral("滚轮缩放 · 拖动平移 · 点标记设为终点；淡蓝线=全部预取路网，粗蓝线=本次路线"));
         p.drawText(lg.left() + 14, lg.top() + 68, QStringLiteral("底图 © 高德地图（构建期缓存；运行时完全离线）"));
     }
 
@@ -382,7 +395,7 @@ void WorldMapDialog::buildUi() {
     auto* title = new QLabel(QStringLiteral("北京大地图 · 跨场景导航"), this);
     title->setStyleSheet(QStringLiteral("font-size:21px;font-weight:bold;color:#111827;"));
     titleRow->addWidget(title);
-    auto* sub = new QLabel(QStringLiteral("离线 · 210 个场景（205 个接入路线，5 个远郊点仅展示）· 场景内导航仍用原地图"), this);
+    auto* sub = new QLabel(QStringLiteral("离线 · 210 个场景点 · 513 段预取道路（205 场景入网，5 个远郊点仅展示）· 场景内导航仍用原地图"), this);
     sub->setStyleSheet(QStringLiteral("font-size:12px;color:#747474;"));
     titleRow->addWidget(sub, 1);
     root->addLayout(titleRow);

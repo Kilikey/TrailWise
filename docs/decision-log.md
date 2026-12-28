@@ -635,3 +635,11 @@ eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 16
 - 用户反馈侧栏挡地图、碍事；移除 `MainWindow` 的 `exploreCard_` 创建与布局偏移，地图恢复全宽；顶部大类/排序/推荐/多点/日记/小助手/跨场景导航与场景切换入口保留。
 - 苹果风配色、圆角卡片、暖白 Fusion、低饱和地图与对话框主题保留；重拍 `docs/shot_apple_main.png` / `shot_apple_scene.png`，`docs/shot_world_main.png` 同步为无侧栏版。
 - 验证：`build/travel.exe` 编译成功；`test_core` 1671 pass / 0 fail。
+
+
+## D49 默认大地图改版：真实路网层替代入口 MST（12/28 晚）
+
+- 用户反馈默认「大地图」像“人骨头”：210 个入口只连 MST 直线，没有路。改为默认启动打开离线 `WorldMapDialog`（高德静态底图 + 513 段预取道路折线全部以淡蓝画在底图上 + 210 场景点；本次路线粗蓝高亮）。
+- `MainWindow::loadData` 默认改为 0 号真实场景（关闭大地图后的背景）；`fillSceneMenu` 跳过旧的 type=="大地图" 派生场景；旧入口 MST 层保留在 `AppService`/`test_core`，不默认显示、不进场景菜单。
+- `main.cpp`：普通无参数启动自动 `openWorldMapForDemo(1,36)`；新增 `--auto-world` 供截图/验证；`--world` 仍手动打开。
+- 截图：`docs/shot_world_roads.png`（默认启动：底图+路网+路线）、`docs/shot_apple_main.png`（关闭大地图后的默认颐和园）；验证：build 成功、`--auto-world --shot` 截图、`test_core` 1671 pass / 0 fail、`check_world` PASS。

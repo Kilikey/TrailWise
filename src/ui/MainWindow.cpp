@@ -742,9 +742,11 @@ bool MainWindow::loadData(const QString& dir) {
         showToast(QStringLiteral("数据装载失败：%1").arg(QString::fromStdString(err)));
         return false;
     }
+    // 默认不再打开“入口点 + MST 直线”的派生大地图；启动时由 main 自动打开
+    // 离线高德底图 + 真实预取路线的“跨场景导航”窗口；关闭后落在 0 号真实场景。
     int initial = 0;
     for (int i = 0; i < svc_.sceneCount(); ++i) {
-        if (svc_.scene(i).meta.type == "大地图") {
+        if (svc_.scene(i).meta.type != "大地图") {
             initial = i;
             break;
         }
@@ -1796,6 +1798,7 @@ void MainWindow::fillSceneMenu() {
     int shown = 0;
     for (int i = 0; i < svc_.sceneCount(); ++i) {
         const ds::SceneData& sc = svc_.scene(i);
+        if (sc.meta.type == "大地图") continue;  // 旧的入口 MST 层不再出现在场景菜单
         const QString name = qs(sc.meta.name);
         const QString type = qs(sc.meta.type);
         if (!filter.isEmpty() && !name.contains(filter, Qt::CaseInsensitive) &&

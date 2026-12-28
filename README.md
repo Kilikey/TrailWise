@@ -8,8 +8,8 @@
 > 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
 > 多点闭环支持全排列 / Held-Karp / 分支限界 / 最近邻+2-opt 与 gap（F8）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
 > 11 组对比实验 E1–E11 已全部入库（`docs/experiments/`）；`tools/run_experiments.ps1` 可一键复现。
-> **大地图（2026-12-28 新增）**：加载后默认打开「大地图 · 全国景点连通」（派生自 210 个场景入口；自写 Kruskal 连通）；点入口 → 详情卡「进入景点」回到对应内部真实地图。入口在 `data/world_origins.csv`，实现与边界见 [docs/big-map.md](docs/big-map.md)。
-> **跨场景导航（2026-12-28 新增）**：顶部「跨场景导航」打开离线高德底图 + 205 个场景路线图，支持选起终点、真实预取路线、距离/耗时/途经与进入场景；与默认「大地图」入口层互补（详见下文）。
+> **大地图（2026-12-28 更新）**：普通启动默认打开 **离线「跨场景导航」大地图**（离线高德静态底图 + 513 段预取道路 + 210 个场景点/205 场景入网 + 选起终点路由）；顶部按钮也可再次打开；关闭后回到真实场景。旧「大地图 · 全国景点连通」入口层（Kruskal MST 直线）保留在服务/测试中，但不再出现在场景菜单、也不再默认显示。
+> **入口层与边界**：入口在 `data/world_origins.csv`；离线大地图数据 `data/world_*.csv` + `world_bg.png`；见 [docs/big-map.md](docs/big-map.md)。
 > **课程算法对照**：A*（静态距离）与 Kruskal（大地图入口连通）已补真实自写实现；逐项对照/缺口/报告口径见 [docs/course-algorithm-audit.md](docs/course-algorithm-audit.md)。
 > 报告已生成 `docs/report/report.doc`（封面 + 目录 + 8 章 + 7 张截图，22 页；另附可编辑 `.docx` 与预览 `.pdf`），用户手册、小论文草稿、周报与可用性测试模板已产出（`docs/report/`、`docs/用户手册.md`、`docs/小论文.md`）。
 > 验收走查、PPT 要求对照与提交包准备见 [`docs/acceptance/`](docs/acceptance/README.md)；教学提交包用 `tools/package_submission.ps1`。
@@ -400,9 +400,9 @@ ui  →  service  →  algo  →  core
 
 ## 离线北京大地图与跨场景导航（2026-12-28）
 
-- 入口：主窗口顶部「跨场景导航」；打开 `WorldMapDialog`：离线高德静态底图 + **210 个场景点**（205 个接入路线，5 个远郊展示点：18 司马台、32 松山、101 雾灵山、167 金海湖、168 石林峡；>80 km）。
+- 入口：**普通启动自动打开**，或点顶部「跨场景导航」；`WorldMapDialog`：离线高德静态底图 + **210 个场景点**（205 个接入路线，5 个远郊展示点：18 司马台、32 松山、101 雾灵山、167 金海湖、168 石林峡；>80 km）。旧入口 MST 层不再默认显示/场景菜单不再列出，仅保留在 `AppService` 测试。
 - 数据：`data/world_scenes.csv`、`data/world_edges.csv`、`data/world_bg.png`、`data/world_meta.json`。**运行时完全离线**，不调高德；高德 key 只在 `tools/build_world.py` 构建期用（读 `AMAP_WEB_SERVICE_KEY`，不入库）。
-- 路线：205 个核心场景 kNN(k=4)+连通桥接共 513 条场景级边（296 步行 + 217 驾车，构建期高德路线预取，折线精简）；Dijkstra 按距离；>8km 按驾车 30km/h 估算耗时并标注。远郊点只展示、不进路线图。
+- 路线：205 个核心场景 kNN(k=4)+连通桥接共 513 条场景级边（296 步行 + 217 驾车，构建期高德路线预取，折线精简）；**513 段路网全部以淡蓝线画在底图上**，本次路线粗蓝高亮；Dijkstra 按距离；>8km 按驾车 30km/h 估算耗时并标注。远郊点只展示、不进路线图。
 - 操作：可搜索下拉选起点/终点、交换、点标记设为终点、滚轮缩放/拖动/重置；显示距离、预计时间、方式、途经场景；可「进入起点/终点场景」回单场景继续用现有 Dijkstra/TSP/多交通导航。
 - 验证：`python tools/check_world.py` → `WORLD CHECK PASS`（210/205/5、连通、5 条路线）；`check_scenes.py` PASS；`test_core` 1671 PASS。截图：`docs/shot_world_route.png`、`shot_world_short.png`、`shot_world_far.png`、`shot_world_main.png`。
 - 43 中央美术学院原 bbox 落在 553km 外，已改回北京望京校区 bbox 并重建内部图（bld 290/20、edges 3220、PASS）；数据统计随 43 修正更新为 1,034,868 节点 / 2,068,007 边 / 28,644 POI / 69,144 面域 / 7,618 轮廓。
