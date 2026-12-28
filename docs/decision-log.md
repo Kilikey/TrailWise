@@ -576,3 +576,13 @@ eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 16
 - 截图：用当前构建重拍 17 张关键 docs 截图（主界面/搜索/推荐/周边/路线/多点/日记/AIGC/本地助手等）；依赖真实 DeepSeek 的 online/one 旧截图未重拍（当前环境无 key），fallback 截图已用无网络假端点重拍；docs 已注明。build 下新增验证截图 `uxfix_route.png`、`uxfix_tour2.png`、`uxfix_assistant2.png`、`uxfix_aigc.png`。
 - 验证：`cmake --build build --target travel test_core -j 8` 成功；`test_core` **1647 pass / 0 fail**；离线 `--assistant`/`--assistant-apply`、日记/AIGC 截图通过。`docs/可用性测试-AI启发式.md` 第 8 节改为“全部 19 项已处理”清单。
 - 额外：D39 在 `AssistantDialog.cpp` 为候选 POI 排序引入的 `std::sort` 已改为手写插入排序，恢复生产 `src/` 无 `std::sort`。
+
+
+## D44 一张大地图 + 课程算法补缺（12/28）
+
+- 老师意见：210 张图要放到一张大地图；内部场景已做，先补入口连通，其他景点可只做背景/入口。
+- 实现：加载 210 个普通场景后，`AppService::buildWorldScene()` 从 `data/world_origins.csv` 取入口经纬度、统一投影，派生第 211 个 **大地图** 场景（type=大地图）。210 个入口节点 + 210 个 POI；用自写 `include/algo/Kruskal.h`（并查集 + 自写小顶堆）生成 209 条入口连通边（418 有向边）。连线是入口 MST 示意，不是实测跨城道路；进入景点后仍用原内部真实地图。
+- UI：`MainWindow::loadData()` 默认先开大地图；详情卡在世界图显示「进入景点」，点开对应内部场景；世界图显示 210 个入口标签，默认视野取 0.5%–99.5% 分位，远端 1 个 490 km 场景可在缩小时看到。`MapCanvas::facilityVisible` 让大地图入口默认可见。
+- 课程算法：新增自写 `include/algo/AStar.h`（静态距离路线，h=0.85×欧氏距离；实测本地个别边长/direct 0.894，乘 0.85 可采纳），`AppService::route(byTime=false)` 使用；时间/混合路线仍 Dijkstra。补 `testAStar`（合成图 + 12 对真实目的点与 Dijkstra 对拍 0 差异）、`testKruskal`、世界图 210 节点/418 边/POI 可达断言。
+- 验证：`cmake --build build --target travel test_core -j 8` 成功；`test_core` **1664 pass / 0 fail**。`build/world_test4.png` 可见大地图 210 入口和 MST 连线。
+- 文档：`docs/big-map.md`（当前实现/边界/下一步）、`docs/course-algorithm-audit.md`（课程知识点→真实落点/缺口）；README 加链接；`tools/build_world_origins.py` + `data/world_origins.csv`。未伪造课件算法；未声称 AVL/B+树/外部排序等未实现内容。

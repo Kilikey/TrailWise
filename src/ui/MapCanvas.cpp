@@ -223,6 +223,8 @@ bool MapCanvas::facilityVisible(int poiIndex) const {
     if (!showFacilities_) return false;
     const ds::Poi& p = scene_->pois[static_cast<std::size_t>(poiIndex)];
     if (!matchesFilter(p)) return false;
+    // 大地图的 POI 就是 210 个景点入口：它们是这张图的“主内容”，默认视野必须可见。
+    if (scene_->meta.type == "大地图") return true;
     if (filterCat_ != 0) return true;
     if (poiIndex == hoverPoi_ || poiIndex == selectedPoi_) return true;
     return scale_ > fitScale_ * 1.15;

@@ -114,6 +114,7 @@ public:
 
 private:
     void buildIndexes();
+    void buildWorldScene();
     void buildUserIndex();
     bool appendUserRow(const User& u, std::string* err) const;
     void loadDiaries();

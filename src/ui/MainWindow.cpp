@@ -259,12 +259,18 @@ void MainWindow::buildUi() {
 
     auto* dBtns = new QHBoxLayout();
     dBtns->setSpacing(8);
-    auto* bGo = new QPushButton(QStringLiteral("到这里"), detail_);
-    bGo->setStyleSheet(kPrimaryQss);
-    bGo->setFixedHeight(34);
-    bGo->setCursor(Qt::PointingHandCursor);
-    connect(bGo, &QPushButton::clicked, this, [this] {
-        if (selectedPoi_ >= 0) requestRoute(selectedPoi_);
+    detailGoBtn_ = new QPushButton(QStringLiteral("到这里"), detail_);
+    detailGoBtn_->setStyleSheet(kPrimaryQss);
+    detailGoBtn_->setFixedHeight(34);
+    detailGoBtn_->setCursor(Qt::PointingHandCursor);
+    connect(detailGoBtn_, &QPushButton::clicked, this, [this] {
+        if (selectedPoi_ < 0 || sceneIdx_ < 0) return;
+        if (svc_.scene(sceneIdx_).meta.type == "大地图") {
+            // 大地图 POI 与场景列表一一对应（第 i 个入口就是第 i 个场景）。
+            if (selectedPoi_ < svc_.sceneCount() - 1) applyScene(selectedPoi_);
+            return;
+        }
+        requestRoute(selectedPoi_);
     });
     auto* bNear = new QPushButton(QStringLiteral("周边"), detail_);
     bNear->setStyleSheet(kGhostQss);
@@ -287,7 +293,7 @@ void MainWindow::buildUi() {
         detailMeta_->setText(poiMetaText(p));
         showToast(QStringLiteral("已点赞，热度 +100；推荐会在下次打开时刷新"));
     });
-    dBtns->addWidget(bGo, 1);
+    dBtns->addWidget(detailGoBtn_, 1);
     dBtns->addWidget(bNear, 1);
     dBtns->addWidget(bLike, 0);
     dl->addLayout(dBtns);
@@ -716,7 +722,14 @@ bool MainWindow::loadData(const QString& dir) {
         showToast(QStringLiteral("数据装载失败：%1").arg(QString::fromStdString(err)));
         return false;
     }
-    applyScene(0);
+    int initial = 0;
+    for (int i = 0; i < svc_.sceneCount(); ++i) {
+        if (svc_.scene(i).meta.type == "大地图") {
+            initial = i;
+            break;
+        }
+    }
+    applyScene(initial);
     return true;
 }
 
@@ -879,8 +892,11 @@ void MainWindow::openAigcForDemo(int diaryId) {
 
 void MainWindow::openAssistantForDemo(const QString& query) {
     if (sceneIdx_ < 0) return;
+    // 大地图只包含入口 POI；没有点名场景时，小助手沿用颐和园（第 0 个内部场景）。
+    int baseScene = sceneIdx_;
+    if (svc_.scene(sceneIdx_).meta.type == "大地图") baseScene = 0;
     auto* dlg = new AssistantDialog(
-        svc_, sceneIdx_, departSlice_,
+        svc_, baseScene, departSlice_,
         [this](const ds::AssistantPlan& plan) { applyAssistantPlan(plan); }, this);
     dlg->setAttribute(Qt::WA_DeleteOnClose, true);
     dlg->show();
@@ -1005,8 +1021,12 @@ void MainWindow::applyScene(int index) {
     canvas_->setCategoryFilter(0);
 
     sceneBtn_->setLabelText(qs(sc.meta.name) + QStringLiteral(" ▾"));
-    search_->edit()->setPlaceholderText(
-        QString("只搜「%1」：景点、教学楼、食堂、洗手间…").arg(qs(sc.meta.name)));
+    if (sc.meta.type == "大地图") {
+        search_->edit()->setPlaceholderText(QStringLiteral("大地图只列景点入口：输入景点/大学名；进入景点后搜设施"));
+    } else {
+        search_->edit()->setPlaceholderText(
+            QString("只搜「%1」：景点、教学楼、食堂、洗手间…").arg(qs(sc.meta.name)));
+    }
     for (int i = 0; i < chips_.size(); ++i) chips_[i]->setChecked(i == 0);
 
     detail_->hide();
@@ -1055,8 +1075,12 @@ void MainWindow::hidePopovers() {
         svc_.searchSort(sceneIdx_, q.toStdString(), filterCat_, searchSort_, 6, ids);
         clearPanel();
         if (ids.empty()) {
-            showPanelTitle(QString("在「%1」没有找到匹配；切换场景再搜")
-                               .arg(qs(svc_.scene(sceneIdx_).meta.name)));
+            if (svc_.scene(sceneIdx_).meta.type == "大地图") {
+                showPanelTitle(QStringLiteral("大地图只列景点入口；点“进入景点”后搜内部设施"));
+            } else {
+                showPanelTitle(QString("在「%1」没有找到匹配；切换场景再搜")
+                                   .arg(qs(svc_.scene(sceneIdx_).meta.name)));
+            }
         } else {
             static const char* kSortShort[] = {"综合", "热度", "评分"};
             showPanelTitle(QStringLiteral("搜索 “%1” · %2 · %3")
@@ -1140,14 +1164,23 @@ void MainWindow::selectPoi(int index) {
     detailName_->setText(qs(p.name));
     detailMeta_->setText(poiMetaText(p));
 
-    const ds::RouteResult r =
-        svc_.routeTime(sceneIdx_, sc.meta.startNode, p.nodeId, 0, departSlice_);
-    if (r.ok) {
-        detailDist_->setText(QString("距默认入口 %1 · 当前时段步行约 %2")
-                                 .arg(fmtDist(r.length))
-                                 .arg(fmtMinutes(r.time)));
+    const bool worldView = sc.meta.type == "大地图";
+    if (detailGoBtn_) {
+        detailGoBtn_->setText(worldView ? QStringLiteral("进入景点") : QStringLiteral("到这里"));
+        detailGoBtn_->setToolTip(worldView ? QStringLiteral("打开该景点的内部地图") : QString());
+    }
+    if (worldView) {
+        detailDist_->setText(QStringLiteral("入口连通示意 · 点“进入景点”查看内部道路与路线"));
     } else {
-        detailDist_->setText(QStringLiteral("当前不可达"));
+        const ds::RouteResult r =
+            svc_.routeTime(sceneIdx_, sc.meta.startNode, p.nodeId, 0, departSlice_);
+        if (r.ok) {
+            detailDist_->setText(QString("距默认入口 %1 · 当前时段步行约 %2")
+                                     .arg(fmtDist(r.length))
+                                     .arg(fmtMinutes(r.time)));
+        } else {
+            detailDist_->setText(QStringLiteral("当前不可达"));
+        }
     }
 
     detail_->adjustSize();

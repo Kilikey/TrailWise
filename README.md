@@ -8,6 +8,8 @@
 > 搜索支持综合/热度/评分排序（F4），周边支持类别过滤（F9）；路线支持时变拥挤度（96 时间片）与可混合换乘（F6/F7）；
 > 多点闭环支持全排列 / Held-Karp / 分支限界 / 最近邻+2-opt 与 gap（F8）；多用户登录/注册与按用户兴趣推荐已接入（F15）。
 > 11 组对比实验 E1–E11 已全部入库（`docs/experiments/`）；`tools/run_experiments.ps1` 可一键复现。
+> **大地图（2026-12-28 新增）**：加载后默认打开「大地图 · 全国景点连通」（派生自 210 个场景入口；自写 Kruskal 连通）；点入口 → 详情卡「进入景点」回到对应内部真实地图。入口在 `data/world_origins.csv`，实现与边界见 [docs/big-map.md](docs/big-map.md)。
+> **课程算法对照**：A*（静态距离）与 Kruskal（大地图入口连通）已补真实自写实现；逐项对照/缺口/报告口径见 [docs/course-algorithm-audit.md](docs/course-algorithm-audit.md)。
 > 报告已生成 `docs/report/report.doc`（封面 + 目录 + 8 章 + 7 张截图，22 页；另附可编辑 `.docx` 与预览 `.pdf`），用户手册、小论文草稿、周报与可用性测试模板已产出（`docs/report/`、`docs/用户手册.md`、`docs/小论文.md`）。
 > 验收走查、PPT 要求对照与提交包准备见 [`docs/acceptance/`](docs/acceptance/README.md)；教学提交包用 `tools/package_submission.ps1`。
 > 旅游日记 F10–F14（标题精确查找 / 全文检索 / 目的地·热度·评分排序 / Huffman 压缩 / 日记推荐）与 AIGC 旅游动画（外部接口 + 本地 Qt 兜底）已接入。
@@ -64,7 +66,7 @@ cmake -S D:/dev/travel -B D:/dev/travel/build -G Ninja -DCMAKE_BUILD_TYPE=Releas
       -DCMAKE_PREFIX_PATH=D:/Qt/6.11.1/mingw_64 `
       -DCMAKE_CXX_COMPILER=D:/Qt/Tools/mingw1310_64/bin/g++.exe
 cmake --build D:/dev/travel/build -j 8
-.\build\test_core.exe        # 核心层 1647 项断言（含索引对拍、210 场景、路线、TSP、Huffman、日记索引/服务）
+.\build\test_core.exe        # 核心层 1664 项断言（含索引对拍、210 场景、路线、TSP、Huffman、日记索引/服务）
 .\build\travel.exe           # 启动界面（需要 Qt 的 bin 在 PATH 里）
 .\build\bench_core.exe data docs\experiments   # E1–E11 对比实验（或 tools\run_experiments.ps1）
 ```
@@ -125,7 +127,7 @@ travel/
 │   ├── service/                AppService：搜索 / 路线 / 多点闭环 / 周边 / 推荐 / 登录注册 / 日记 F10–F14；Diary 模型；AiAssistant 一句话解析
 │   └── ui/                     Theme / Icons / Widgets / MapCanvas / LoginDialog / MainWindow / DiaryDialog / AigcDialog / AssistantDialog
 ├── src/                        与 include 一一对应的实现
-├── data/                       210 个场景 + users.csv + congestion.csv + diaries.csv + media/（约 122 MB）
+├── data/                       210 个场景 + world_origins.csv（大地图入口 210 行）+ users/congestion/diaries/media
 ├── data_templates/             真实模板（7 套）
 ├── data/users.csv              12 个账号（salt + 口令散列 + 兴趣掩码；见 docs/测试账号.md）
 ├── data/diaries.csv            24 条种子日记（标题/正文/媒体/热度/评分/标签/Huffman 存档）
@@ -142,7 +144,7 @@ travel/
 ├── tools/scene_names_start.csv 210 个场景名单（每人 70，owner 列）
 ├── tools/scenes_meta_*.csv     每个场景的 template/heat/rating
 ├── tools/gen_demo_scene.py     合成的演示数据（备用，输出到 data_demo/）
-├── tests/test_core.cpp         核心层断言（当前 1647 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
+├── tests/test_core.cpp         核心层断言（当前 1664 项，含索引对拍、TSP 四算法、Huffman、日记索引/服务）
 ├── tests/bench/bench_core.cpp  E1–E11 对比实验（排序/top-K/查找/路线/范围查询/日记检索/压缩/并发）
 ├── tools/run_experiments.ps1   一键编译并复现 E1–E11，写 docs/experiments/E*.csv
 ├── tools/package_submission.ps1 教学目标提交包：姓名1-姓名2-姓名3/{report.doc,run.exe,source_code,document}
@@ -346,10 +348,10 @@ ui  →  service  →  algo  →  core
 
 - 210 个场景（`data/`，2026-12-22 起为独立地图版）：**1,056,667 节点、2,115,014 有向边、28,578 POI、69,033 面域、7,583 轮廓**；CSV 约 126 MB（含媒体约 128 MB；congestion.csv 60480 行、diaries.csv 24 行、media 4 张图）。
 - 数据由 `maps/<owner>/<id>/`（210 张，每张 5 CSV + meta + qa）经 `python tools/merge_maps.py --out data_new --apply` 合并、`tools/build_congestion.py` 重算拥挤度；合并时剔除 41 条孤立 footprint。
-- `python tools/check_scenes.py` 总体 PASS（210/210、用户 12 ≥ 10、tags 合法、拥挤度 60480 行、日记 24 条）；`test_core` **1647 项通过 / 0 失败**。
+- `python tools/check_scenes.py` 总体 PASS（210/210、用户 12 ≥ 10、tags 合法、拥挤度 60480 行、日记 24 条）；`test_core` **1664 项通过 / 0 失败**。
 - 210 张独立地图全部通过（新建筑口径：具名建筑 POI + `areas.csv` 的 `kind=4` 无名真实建筑）；无重复 bbox；闭 70/70、王 70/70、石 70/70（含 7 张原模板归档）。
 - 旧的 7 套模板/`data_templates/`/`fetch_osm.py`/`build_scenes.py`/`assign_templates.py` 保留作历史对照与回归；**当前 `data/` 不再由模板实例化生成**。
-- 性能：新数据启动约 14 秒；`test_core`（1647 项）约 30–85 秒（含 5 次全量装载）；E11 单独运行进程工作集约 221.5 MB。
+- 性能：新数据启动约 14 秒；`test_core`（1664 项）约 30–85 秒（含 5 次全量装载）；E11 单独运行进程工作集约 221.5 MB。
 - 只改 `data/` 不改代码时，CMake POST_BUILD 不会触发；跑界面前记得同步 `build/data`、`dist/data`（本次已同步）。
 
 抓取要点（踩过的坑都写进脚本注释和 `docs/decision-log.md`）：
@@ -378,7 +380,7 @@ ui  →  service  →  algo  →  core
 
 ## 210 张独立真实地图（已完成，2026-12-22）
 
-> 已完成：**210/210 张独立地图**已生成并合并进 `main`；`data/` 已切换为独立地图版；`tools/merge_maps.py` 合并，`tools/build_congestion.py` 重算，`check_scenes.py` PASS，`test_core` 1647 PASS。详见 `docs/decision-log.md` D30–D36。
+> 已完成：**210/210 张独立地图**已生成并合并进 `main`；`data/` 已切换为独立地图版；`tools/merge_maps.py` 合并，`tools/build_congestion.py` 重算，`check_scenes.py` PASS，`test_core` 1664 PASS。详见 `docs/decision-log.md` D30–D36。
 
 - 分配：闭 001–070、石 071–140、王 141–210（每人 70；校园 105 / 景区 105；原 7 套模板对应的 7 个场景直接归档）。工作表：`work/assign_{bi,shi,wang}.csv`；总表 `work/scene_work_210.csv`；规则 `maps/README.md`、`work/README.md`。
 - 建筑口径（2026-12-22 更新）：建筑 = 具名建筑 POI（`footprints`）+ `areas.csv` 中 `kind=4` 的无名真实建筑面域（互斥、不重复计），见 D30。
