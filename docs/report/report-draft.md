@@ -209,6 +209,11 @@ ui（Qt Widgets） → service（AppService / Diary） → algo（Dijkstra / Tim
 - 验证：`test_core` 的 `assistant` 组 33 条断言（场景/时间/方式/单点/多点/别名/类别/推荐/混合/空输入）；`test_core` **1671 项通过 / 0 失败**。在线实调截图 `docs/shot_assistant_online.png`（DeepSeek 选 3 点 + 解释）、`shot_assistant_offline.png`（本地）、`shot_assistant_fallback.png`（网络失败回退）、`shot_assistant_one.png`（一个→单点）；本地截图 `shot_assistant.png` 等。
 - 配置：`%APPDATA%\TrailWise\ai_config.json`（apiKey/baseUrl/model）或 `TRAILWISE_AI_KEY`；`TRAILWISE_AI_OFFLINE=1` 强制离线；key 不入库。
 
+### 5.6.x Apple 风格界面（2026-12-28）
+
+- 暖白/暖灰/白卡片配色（`#FAFAF9` / `#F3F3F1` / `#FFFFFF`），主色 `#3478F6`、鼠尾草绿 `#68A68D`、柔和橙 `#F2A65A`；卡片圆角 18、细边框 `#E8E8E6`、轻阴影；Qt `Fusion` + 暖白 Palette。
+- 主窗口左侧新增「探索北京」目的地栏（8 个推荐目的地、全部 210 场景入口、小助手入口）；地图水/绿/路网改为低饱和暖调；所有对话框沿用统一主题色；截图 `docs/shot_apple_main.png`、`shot_apple_scene.png`、`shot_apple_world.png`、`shot_apple_assistant.png`。
+
 ### 5.7 北京大地图（离线跨场景导航）
 
 > 本节是顶部「跨场景导航」按钮打开的**离线高德底图 + 真实路线**层；默认启动的「大地图 · 全国景点连通」是 1.2/D44 的入口派生层（MST 入口连通、点入口进入景点），两者互补。

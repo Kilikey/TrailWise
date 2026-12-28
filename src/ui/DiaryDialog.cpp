@@ -34,26 +34,26 @@ namespace ui {
 namespace {
 
 const char* kQss = R"QSS(
-QDialog{background:#F4F6F9;}
-QLabel{color:#1D2129;background:transparent;}
-QLineEdit,QComboBox{background:#FFFFFF;border:1px solid #E5E8EF;border-radius:9px;padding:6px 10px;font-size:13px;color:#1D2129;}
-QLineEdit:focus,QComboBox:focus{border:1px solid #1677FF;}
-QPushButton{background:#FFFFFF;border:1px solid #E5E8EF;border-radius:9px;padding:7px 14px;font-size:13px;color:#1D2129;}
-QPushButton:hover{background:#F5F8FD;}
+QDialog{background:#FAFAF9;}
+QLabel{color:#242424;background:transparent;}
+QLineEdit,QComboBox{background:#FFFFFF;border:1px solid #E8E8E6;border-radius:9px;padding:6px 10px;font-size:13px;color:#242424;}
+QLineEdit:focus,QComboBox:focus{border:1px solid #3478F6;}
+QPushButton{background:#FFFFFF;border:1px solid #E8E8E6;border-radius:9px;padding:7px 14px;font-size:13px;color:#242424;}
+QPushButton:hover{background:#FAFAF9;}
 QPushButton:disabled{color:#A8B2C1;background:#F7F8FA;}
-QPushButton#primary{background:#1677FF;color:#FFFFFF;border:none;font-weight:bold;}
-QPushButton#primary:hover{background:#0E6AE8;}
-QPushButton#primary:disabled{background:#B9D3FF;color:#FFFFFF;}
-QPushButton#ghost{background:#F2F4F8;border:none;}
-QPushButton:checked{background:#E8F1FF;color:#1677FF;border:1px solid #B9D3FF;font-weight:bold;}
-QListWidget{background:#FFFFFF;border:1px solid #E5E8EF;border-radius:12px;padding:6px;font-size:13px;color:#1D2129;outline:none;}
+QPushButton#primary{background:#3478F6;color:#FFFFFF;border:none;font-weight:bold;}
+QPushButton#primary:hover{background:#2F6FE8;}
+QPushButton#primary:disabled{background:#B9D3F5;color:#FFFFFF;}
+QPushButton#ghost{background:#F3F3F1;border:none;}
+QPushButton:checked{background:#EAF2FF;color:#3478F6;border:1px solid #B9D3F5;font-weight:bold;}
+QListWidget{background:#FFFFFF;border:1px solid #E8E8E6;border-radius:12px;padding:6px;font-size:13px;color:#242424;outline:none;}
 QListWidget::item{padding:8px 10px;border-radius:8px;margin-bottom:2px;}
-QListWidget::item:hover{background:#F5F8FD;}
-QListWidget::item:selected{background:#E8F1FF;color:#1677FF;}
-QWidget#detailCard{background:#FFFFFF;border:1px solid #E5E8EF;border-radius:14px;}
-QTextBrowser{background:transparent;border:none;font-size:14px;color:#1D2129;}
-QCheckBox{font-size:13px;color:#1D2129;spacing:6px;}
-QPlainTextEdit{background:#FFFFFF;border:1px solid #E5E8EF;border-radius:10px;padding:8px;font-size:14px;color:#1D2129;}
+QListWidget::item:hover{background:#FAFAF9;}
+QListWidget::item:selected{background:#EAF2FF;color:#3478F6;}
+QWidget#detailCard{background:#FFFFFF;border:1px solid #E8E8E6;border-radius:14px;}
+QTextBrowser{background:transparent;border:none;font-size:14px;color:#242424;}
+QCheckBox{font-size:13px;color:#242424;spacing:6px;}
+QPlainTextEdit{background:#FFFFFF;border:1px solid #E8E8E6;border-radius:10px;padding:8px;font-size:14px;color:#242424;}
 )QSS";
 
 QString qs(const std::string& s) { return QString::fromStdString(s); }
@@ -110,11 +110,11 @@ public:
         root->setSpacing(12);
         auto* head = new QHBoxLayout();
         auto* titleLbl = new QLabel(diaryId > 0 ? QStringLiteral("编辑日记") : QStringLiteral("写一篇旅游日记"), this);
-        titleLbl->setStyleSheet("font-size:20px;font-weight:bold;color:#1D2129;");
+        titleLbl->setStyleSheet("font-size:20px;font-weight:bold;color:#242424;");
         head->addWidget(titleLbl);
         head->addStretch();
         auto* who = new QLabel(userIndexName(), this);
-        who->setStyleSheet("font-size:12px;color:#86909C;");
+        who->setStyleSheet("font-size:12px;color:#8A8A88;");
         head->addWidget(who);
         root->addLayout(head);
 
@@ -168,7 +168,7 @@ public:
         root->addLayout(form, 1);
 
         auto* note = new QLabel(QStringLiteral("提示：图片/视频会复制到 data/media/ 并只保存相对路径；正文可写多行。"), this);
-        note->setStyleSheet("font-size:12px;color:#86909C;");
+        note->setStyleSheet("font-size:12px;color:#8A8A88;");
         root->addWidget(note);
 
         auto* btns = new QHBoxLayout();
@@ -301,11 +301,11 @@ void DiaryDialog::buildUi() {
 
     auto* header = new QHBoxLayout();
     auto* titleLbl = new QLabel(QStringLiteral("旅游日记"), this);
-    titleLbl->setStyleSheet("font-size:24px;font-weight:bold;color:#1D2129;");
+    titleLbl->setStyleSheet("font-size:24px;font-weight:bold;color:#242424;");
     auto* sub = new QLabel(QStringLiteral("记录旅途 · 浏览 · 评分 · 搜索 · 推荐 · 旅游动画"), this);
-    sub->setStyleSheet("font-size:12px;color:#86909C;");
+    sub->setStyleSheet("font-size:12px;color:#8A8A88;");
     userLabel_ = new QLabel(this);
-    userLabel_->setStyleSheet("font-size:12px;color:#4E5969;");
+    userLabel_->setStyleSheet("font-size:12px;color:#5F5F5D;");
     auto* closeBtn = new QPushButton(QStringLiteral("关闭"), this);
     closeBtn->setObjectName("ghost");
     connect(closeBtn, &QPushButton::clicked, this, [this] { reject(); });
@@ -357,7 +357,7 @@ void DiaryDialog::buildUi() {
     auto* left = new QVBoxLayout();
     left->setSpacing(6);
     listHint_ = new QLabel(QStringLiteral("共 0 条"), this);
-    listHint_->setStyleSheet("font-size:12px;color:#86909C;");
+    listHint_->setStyleSheet("font-size:12px;color:#8A8A88;");
     left->addWidget(listHint_);
     list_ = new QListWidget(this);
     list_->setMinimumWidth(340);
@@ -373,13 +373,13 @@ void DiaryDialog::buildUi() {
     dl->setSpacing(7);
     title_ = new QLabel(QStringLiteral("选择左侧日记查看"), this);
     title_->setWordWrap(true);
-    title_->setStyleSheet("font-size:21px;font-weight:bold;color:#1D2129;");
+    title_->setStyleSheet("font-size:21px;font-weight:bold;color:#242424;");
     meta_ = new QLabel(this);
     meta_->setWordWrap(true);
-    meta_->setStyleSheet("font-size:12px;color:#86909C;");
+    meta_->setStyleSheet("font-size:12px;color:#8A8A88;");
     tags_ = new QLabel(this);
     tags_->setWordWrap(true);
-    tags_->setStyleSheet("font-size:12px;color:#1677FF;");
+    tags_->setStyleSheet("font-size:12px;color:#3478F6;");
     media_ = new QLabel(this);
     media_->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     media_->setMaximumHeight(150);
@@ -389,7 +389,7 @@ void DiaryDialog::buildUi() {
     text_->setMinimumHeight(150);
     comp_ = new QLabel(this);
     comp_->setWordWrap(true);
-    comp_->setStyleSheet("font-size:12px;color:#86909C;");
+    comp_->setStyleSheet("font-size:12px;color:#8A8A88;");
     dl->addWidget(title_);
     dl->addWidget(meta_);
     dl->addWidget(tags_);
@@ -400,7 +400,7 @@ void DiaryDialog::buildUi() {
     auto* rateRow = new QHBoxLayout();
     rateRow->setSpacing(8);
     auto* rateLbl = new QLabel(QStringLiteral("评分"), this);
-    rateLbl->setStyleSheet("font-size:12px;color:#4E5969;");
+    rateLbl->setStyleSheet("font-size:12px;color:#5F5F5D;");
     rateBox_ = new QComboBox(this);
     for (int s = 5; s >= 1; --s) rateBox_->addItem(QString("%1 分").arg(s), s);
     rateBox_->setFixedWidth(74);

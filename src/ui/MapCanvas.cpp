@@ -380,12 +380,12 @@ void MapCanvas::drawAreas(QPainter& p) const {
 
             QColor fill, stroke;
             switch (a.kind) {
-                case 1: fill = QColor(0xDD, 0xEE, 0xDA); stroke = QColor(0xCB, 0xE3, 0xC7); break;
-                case 2: fill = QColor(0xCE, 0xE3, 0xF8); stroke = QColor(0xBB, 0xD7, 0xF2); break;
-                case 3: fill = QColor(0xDC, 0xE7, 0xF8); stroke = QColor(0xC8, 0xD8, 0xEF); break;
-                case 5: fill = QColor(0xF2, 0xF1, 0xEC); stroke = QColor(0xE8, 0xE6, 0xDF); break;
-                case 6: fill = QColor(0xEF, 0xEB, 0xE3); stroke = QColor(0xE3, 0xDD, 0xD2); break;
-                default: fill = QColor(0xED, 0xF0, 0xF6); stroke = QColor(0xE3, 0xE8, 0xF1); break;
+        case 1: fill = QColor(0xDC, 0xEB, 0xD6); stroke = QColor(0xCB, 0xDF, 0xC4); break;
+        case 2: fill = QColor(0xC8, 0xDF, 0xF4); stroke = QColor(0xB6, 0xD2, 0xEA); break;
+        case 3: fill = QColor(0xE4, 0xE8, 0xDE); stroke = QColor(0xD3, 0xDB, 0xC9); break;
+        case 5: fill = QColor(0xF2, 0xF0, 0xEA); stroke = QColor(0xE7, 0xE4, 0xDC); break;
+        case 6: fill = QColor(0xEF, 0xEA, 0xE1); stroke = QColor(0xE2, 0xDB, 0xCE); break;
+        default: fill = QColor(0xEE, 0xEC, 0xE7); stroke = QColor(0xE4, 0xE1, 0xDA); break;
             }
             p.setPen(QPen(stroke, 1.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             p.setBrush(fill);
@@ -416,7 +416,7 @@ void MapCanvas::drawRoads(QPainter& p) const {
                 const double wpx = qBound(2.4, worldW * scale_, 20.0);
 
                 if (pass == 0) {
-                    p.setPen(QPen(QColor(0xDE, 0xE3, 0xEC), wpx + 3.0, Qt::SolidLine, Qt::RoundCap,
+        p.setPen(QPen(QColor(0xE2, 0xDF, 0xD8), wpx + 3.0, Qt::SolidLine, Qt::RoundCap,
                                   Qt::RoundJoin));
                 } else {
                     p.setPen(QPen(QColor(0xFF, 0xFF, 0xFF), wpx, Qt::SolidLine, Qt::RoundCap,
@@ -444,8 +444,8 @@ void MapCanvas::drawBuildings(QPainter& p) const {
             p.setPen(Qt::NoPen);
             p.setBrush(QColor(0x1F, 0x2D, 0x3D, 18));
             p.drawPolygon(poly.translated(0, 2.0));
-            p.setPen(QPen(sel ? theme::accent() : QColor(0xD5, 0xDD, 0xEA), sel ? 2.2 : 1.0));
-            p.setBrush(QColor(0xE6, 0xEB, 0xF4));
+        p.setPen(QPen(sel ? theme::accent() : QColor(0xDB, 0xD8, 0xD0), sel ? 2.2 : 1.0));
+        p.setBrush(QColor(0xEC, 0xE8, 0xDF));
             p.drawPolygon(poly);
         } else if (poi.w > 0.f) {
             const QPointF c = toScreen(poi.x, poi.y);
@@ -457,8 +457,8 @@ void MapCanvas::drawBuildings(QPainter& p) const {
             p.setPen(Qt::NoPen);
             p.setBrush(QColor(0x1F, 0x2D, 0x3D, 18));
             p.drawRoundedRect(r.translated(0, 2.0), 3.0, 3.0);
-            p.setPen(QPen(sel ? theme::accent() : QColor(0xD8, 0xDF, 0xEA), sel ? 2.2 : 1.0));
-            p.setBrush(QColor(0xE6, 0xEB, 0xF4));
+        p.setPen(QPen(sel ? theme::accent() : QColor(0xDB, 0xD8, 0xD0), sel ? 2.2 : 1.0));
+        p.setBrush(QColor(0xEC, 0xE8, 0xDF));
             p.drawRoundedRect(r, 3.0, 3.0);
         }
     }

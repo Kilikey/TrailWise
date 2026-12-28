@@ -1,10 +1,12 @@
 #include "ui/MainWindow.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include <QAbstractItemView>
 #include <QAbstractItemModel>
 #include <QComboBox>
+#include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIcon>
@@ -81,21 +83,21 @@ QString poiMetaText(const ds::Poi& p) {
 }
 
 const char* kPrimaryQss =
-    "QPushButton{background:#1677FF;color:#FFFFFF;border:none;border-radius:10px;"
+    "QPushButton{background:#3478F6;color:#FFFFFF;border:none;border-radius:10px;"
     "padding:0 16px;font-size:13px;font-weight:bold;}"
-    "QPushButton:hover{background:#0E6AE8;}"
-    "QPushButton:pressed{background:#0B5CD0;}";
+    "QPushButton:hover{background:#2F6FE8;}"
+    "QPushButton:pressed{background:#245CC9;}";
 
 const char* kGhostQss =
-    "QPushButton{background:#F2F4F8;color:#1D2129;border:none;border-radius:10px;"
+    "QPushButton{background:#F3F3F1;color:#242424;border:none;border-radius:10px;"
     "padding:0 16px;font-size:13px;}"
-    "QPushButton:hover{background:#E9EDF4;}";
+    "QPushButton:hover{background:#EEEDEA;}";
 
 const char* kSegQss =
-    "QPushButton{background:#F5F7FA;color:#4E5969;border:none;border-radius:9px;"
+    "QPushButton{background:#FAFAF9;color:#5F5F5D;border:none;border-radius:9px;"
     "padding:0 10px;font-size:12px;}"
-    "QPushButton:hover{background:#EDF2FA;}"
-    "QPushButton:checked{background:#E8F1FF;color:#1677FF;font-weight:bold;}";
+    "QPushButton:hover{background:#EEEDEA;}"
+    "QPushButton:checked{background:#EAF2FF;color:#3478F6;font-weight:bold;}";
 
 }  // namespace
 
@@ -120,15 +122,20 @@ void MainWindow::buildUi() {
 
     // ---- 品牌（左上角）
     brand_ = new Card(host_);
-    brand_->setFixedSize(118, 44);
+    brand_->setFixedSize(146, 44);
     auto* bl = new QHBoxLayout(brand_);
     bl->setContentsMargins(10, 0, 10, 0);
-    bl->setSpacing(6);
+    bl->setSpacing(7);
     auto* logo = new QLabel(brand_);
-    logo->setPixmap(logoPixmap(26));
-    logo->setFixedSize(26, 26);
+    logo->setPixmap(logoPixmap(28));
+    logo->setFixedSize(28, 28);
     bl->addWidget(logo);
-    bl->addWidget(makeLabel(QStringLiteral("行迹"), 15, theme::ink(), true));
+    auto* bt = new QVBoxLayout();
+    bt->setContentsMargins(0, 0, 0, 0);
+    bt->setSpacing(0);
+    bt->addWidget(makeLabel(QStringLiteral("行迹"), 15, theme::ink(), true));
+    bt->addWidget(makeLabel(QStringLiteral("TrailWise"), 9, theme::muted(), false));
+    bl->addLayout(bt);
     bl->addStretch();
 
     // ---- 场景切换
@@ -234,6 +241,59 @@ void MainWindow::buildUi() {
     worldBtn_->setToolTip(QStringLiteral("离线北京大地图：选起终点，跨场景路线（205 个场景入图，5 个远郊点只展示）"));
     applyShadow(worldBtn_, 16, 4, 20);
     connect(worldBtn_, &QAbstractButton::clicked, this, [this] { openWorldMapForDemo(); });
+
+    // ---- 左侧探索栏（Apple Maps / Codex 式目的地列表 + 快捷入口）
+    exploreCard_ = new Card(host_);
+    exploreCard_->setFixedWidth(232);
+    exploreCard_->setStyleSheet(
+        "#Card{background:rgba(243,243,241,0.96);border:1px solid #E8E8E6;border-radius:20px;}");
+    auto* ex = new QVBoxLayout(exploreCard_);
+    ex->setContentsMargins(14, 15, 12, 12);
+    ex->setSpacing(4);
+    ex->addWidget(makeLabel(QStringLiteral("探索北京"), 19, theme::ink(), true));
+    ex->addWidget(makeLabel(QStringLiteral("210 个真实场景 · 离线可用"), 11, theme::muted(), false));
+    ex->addSpacing(8);
+    ex->addWidget(makeLabel(QStringLiteral("推荐目的地"), 11, theme::ink2(), true));
+    const QString destQss = QStringLiteral(
+        "QPushButton{background:transparent;border:none;border-radius:10px;padding:8px 11px;"
+        "text-align:left;font-size:13px;color:#242424;}"
+        "QPushButton:hover{background:#EAF2FF;color:#3478F6;}"
+        "QPushButton:pressed{background:#DCE9FF;}");
+    const struct { int id; const char* name; const char* type; } kDest[] = {
+        {1, "颐和园", "景区"}, {36, "北京大学", "校园"}, {71, "天坛公园", "景区"},
+        {106, "清华大学", "校园"}, {3, "奥林匹克森林公园", "景区"},
+        {141, "北海公园", "景区"}, {2, "景山公园", "景区"}, {142, "圆明园", "景区"},
+    };
+    for (const auto& d : kDest) {
+        auto* b = new QPushButton(QStringLiteral("%1  ·  %2")
+                                      .arg(QString::fromUtf8(d.name), QString::fromUtf8(d.type)), exploreCard_);
+        b->setCursor(Qt::PointingHandCursor);
+        b->setStyleSheet(destQss);
+        b->setFixedHeight(35);
+        const int id = d.id;
+        connect(b, &QPushButton::clicked, this, [this, id] { switchScene(id - 1); });
+        ex->addWidget(b);
+    }
+    auto* sep = new QFrame(exploreCard_);
+    sep->setFixedHeight(1);
+    sep->setStyleSheet(QStringLiteral("background:#E3E2DE;border:none;margin-top:4px;margin-bottom:4px;"));
+    ex->addWidget(sep);
+    auto* allBtn = new QPushButton(QStringLiteral("全部 210 个场景  →"), exploreCard_);
+    allBtn->setCursor(Qt::PointingHandCursor);
+    allBtn->setStyleSheet(destQss);
+    allBtn->setFixedHeight(35);
+    connect(allBtn, &QPushButton::clicked, this, [this] { showSceneMenu(); });
+    ex->addWidget(allBtn);
+    ex->addStretch(1);
+    auto* aiHint = new QPushButton(QStringLiteral("小助手 · 一句话规划  →"), exploreCard_);
+    aiHint->setCursor(Qt::PointingHandCursor);
+    aiHint->setStyleSheet(
+        "QPushButton{background:#FFFFFF;border:1px solid #E8E8E6;border-radius:12px;padding:9px 11px;"
+        "text-align:left;font-size:12px;color:#3478F6;font-weight:bold;}"
+        "QPushButton:hover{background:#EAF2FF;border-color:#B9D3F5;}");
+    connect(aiHint, &QPushButton::clicked, this, [this] { openAssistantForDemo(); });
+    ex->addWidget(aiHint);
+    ex->addWidget(makeLabel(QStringLiteral("真实 OSM 路网 · 本机离线数据"), 10, theme::muted(), false));
 
     // ---- 搜索结果 / 周边设施面板
     panel_ = new Card(host_);
@@ -356,10 +416,10 @@ void MainWindow::buildUi() {
     departBox_->setCurrentIndex(32);  // 默认 08:00
     departBox_->setFixedHeight(30);
     departBox_->setStyleSheet(
-        "QComboBox{background:#F5F7FA;border:1px solid #E5E8EF;border-radius:8px;"
-        "padding:2px 8px;font-size:12px;color:#1D2129;}"
+        "QComboBox{background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;"
+        "padding:2px 8px;font-size:12px;color:#242424;}"
         "QComboBox::drop-down{border:none;}"
-        "QComboBox QAbstractItemView{background:#FFFFFF;selection-background-color:#E8F1FF;}");
+        "QComboBox QAbstractItemView{background:#FFFFFF;selection-background-color:#EAF2FF;}");
     departRow->addWidget(departBox_);
     departRow->addStretch();
     rl->addLayout(departRow);
@@ -433,11 +493,11 @@ void MainWindow::buildUi() {
     tourList_->setDropIndicatorShown(true);
     tourList_->setWordWrap(true);
     tourList_->setStyleSheet(
-        "QListWidget{background:#FFFFFF;border:1px solid #E5E8EF;border-radius:9px;"
-        "padding:4px;font-size:13px;color:#1D2129;}"
+        "QListWidget{background:#FFFFFF;border:1px solid #E8E8E6;border-radius:9px;"
+        "padding:4px;font-size:13px;color:#242424;}"
         "QListWidget::item{padding:6px 8px;border-radius:6px;}"
-        "QListWidget::item:hover{background:#F5F8FD;}"
-        "QListWidget::item:selected{background:#E8F1FF;color:#1677FF;}");
+        "QListWidget::item:hover{background:#FAFAF9;}"
+        "QListWidget::item:selected{background:#EAF2FF;color:#3478F6;}");
     connect(tourList_, &QListWidget::itemDoubleClicked, this,
             [this](QListWidgetItem* item) {
                 if (!item) return;
@@ -456,10 +516,10 @@ void MainWindow::buildUi() {
     tl->addWidget(tourList_);
 
     const char* kComboQss =
-        "QComboBox{background:#F5F7FA;border:1px solid #E5E8EF;border-radius:8px;"
-        "padding:2px 8px;font-size:12px;color:#1D2129;}"
+        "QComboBox{background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;"
+        "padding:2px 8px;font-size:12px;color:#242424;}"
         "QComboBox::drop-down{border:none;}"
-        "QComboBox QAbstractItemView{background:#FFFFFF;selection-background-color:#E8F1FF;}";
+        "QComboBox QAbstractItemView{background:#FFFFFF;selection-background-color:#EAF2FF;}";
 
     auto* tRow1 = new QHBoxLayout();
     tRow1->setSpacing(6);
@@ -614,9 +674,9 @@ void MainWindow::buildUi() {
     sceneSearch_->setClearButtonEnabled(true);
     sceneSearch_->setFixedHeight(32);
     sceneSearch_->setStyleSheet(
-        "QLineEdit{background:#F5F7FA;border:1px solid #E5E8EF;border-radius:8px;"
-        "padding:6px 9px;font-size:12px;color:#1D2129;}"
-        "QLineEdit:focus{border-color:#1677FF;background:#FFFFFF;}");
+        "QLineEdit{background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;"
+        "padding:6px 9px;font-size:12px;color:#242424;}"
+        "QLineEdit:focus{border-color:#3478F6;background:#FFFFFF;}");
     sceneRoot->addWidget(sceneSearch_);
 
     sceneScroll_ = new QScrollArea(scenePanel_);
@@ -704,8 +764,13 @@ void MainWindow::relayout() {
     }
 
     const int panelY = chipY + 32 + 10;
-    panel_->move(M, panelY);
-    detail_->move(M, panelY);
+    if (exploreCard_) {
+        exploreCard_->move(M, panelY);
+        exploreCard_->setFixedHeight(std::max(320, s.height() - panelY - 24));
+    }
+    const int contentX = M + (exploreCard_ ? exploreCard_->width() + 12 : 0);
+    panel_->move(contentX, panelY);
+    detail_->move(contentX, panelY);
 
     routeCard_->move((s.width() - routeCard_->width()) / 2,
                      s.height() - routeCard_->height() - 22);
@@ -1251,10 +1316,10 @@ void MainWindow::showNearby(int centerPoi, int cat) {
     box->setInsertPolicy(QComboBox::NoInsert);
     box->setFixedHeight(30);
     box->setStyleSheet(
-        "QComboBox{background:#F5F7FA;border:1px solid #E5E8EF;border-radius:8px;"
-        "padding:2px 8px;font-size:12px;color:#1D2129;}"
+        "QComboBox{background:#FAFAF9;border:1px solid #E8E8E6;border-radius:8px;"
+        "padding:2px 8px;font-size:12px;color:#242424;}"
         "QComboBox::drop-down{border:none;}"
-        "QComboBox QAbstractItemView{background:#FFFFFF;selection-background-color:#E8F1FF;}");
+        "QComboBox QAbstractItemView{background:#FFFFFF;selection-background-color:#EAF2FF;}");
     box->addItem(QStringLiteral("全部"), 0);
     for (int c = 1; c <= 22; ++c) box->addItem(qs(ds::AppService::catName(c)), c);
     const int initial = box->findData(cat);
@@ -1810,7 +1875,7 @@ void MainWindow::fillSceneMenu() {
         auto* empty = new QLabel(QStringLiteral("没有找到匹配的场景"), sceneList_);
         empty->setAlignment(Qt::AlignCenter);
         empty->setStyleSheet(
-            "QLabel{color:#86909C;font-size:12px;padding:18px 0;background:transparent;}");
+            "QLabel{color:#8A8A88;font-size:12px;padding:18px 0;background:transparent;}");
         sceneLay_->addWidget(empty);
     }
 }

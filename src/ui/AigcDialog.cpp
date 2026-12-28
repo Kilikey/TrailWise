@@ -396,12 +396,12 @@ AigcDialog::AigcDialog(const ds::AppService& svc, int diaryId, QWidget* parent)
     setWindowTitle(QStringLiteral("旅游动画 · 行迹"));
     setMinimumSize(940, 640);
     resize(980, 680);
-    setStyleSheet("QDialog{background:#0B1220;} QLabel{color:#DCE7F7;font-size:12px;}"
-                  "QPushButton{background:#162338;color:#DCE7F7;border:1px solid #2A3D5C;"
+    setStyleSheet("QDialog{background:#0B1220;} QLabel{color:#DCE6F5;font-size:12px;}"
+                  "QPushButton{background:#162338;color:#DCE6F5;border:1px solid #2A3D5C;"
                   "border-radius:9px;padding:8px 18px;font-size:13px;}"
                   "QPushButton:hover{background:#1D2E4A;}"
-                  "QPushButton#primary{background:#1677FF;color:white;border:none;}"
-                  "QPushButton#primary:hover{background:#0E6AE8;}");
+                  "QPushButton#primary{background:#3478F6;color:white;border:none;}"
+                  "QPushButton#primary:hover{background:#2F6FE8;}");
 
     const ds::Diary* diary = svc_.diaryById(diaryId);
     QStringList captions;

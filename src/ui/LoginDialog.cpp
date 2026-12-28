@@ -31,10 +31,10 @@ QLabel* mkLabel(const QString& text, int px, const QColor& color, bool bold = fa
 QPushButton* mkPrimary(const QString& text, QWidget* parent) {
     auto* b = new QPushButton(text, parent);
     b->setStyleSheet(
-        "QPushButton{background:#1677FF;color:#FFFFFF;border:none;border-radius:10px;"
+        "QPushButton{background:#3478F6;color:#FFFFFF;border:none;border-radius:10px;"
         "padding:0 16px;font-size:13px;font-weight:bold;}"
-        "QPushButton:hover{background:#0E6AE8;}"
-        "QPushButton:pressed{background:#0B5CD0;}");
+        "QPushButton:hover{background:#2F6FE8;}"
+        "QPushButton:pressed{background:#245CC9;}");
     b->setFixedHeight(38);
     b->setCursor(Qt::PointingHandCursor);
     return b;
@@ -43,9 +43,9 @@ QPushButton* mkPrimary(const QString& text, QWidget* parent) {
 QPushButton* mkGhost(const QString& text, QWidget* parent) {
     auto* b = new QPushButton(text, parent);
     b->setStyleSheet(
-        "QPushButton{background:#F2F4F8;color:#1D2129;border:none;border-radius:10px;"
+        "QPushButton{background:#F3F3F1;color:#242424;border:none;border-radius:10px;"
         "padding:0 16px;font-size:13px;}"
-        "QPushButton:hover{background:#E9EDF4;}");
+        "QPushButton:hover{background:#EEEDEA;}");
     b->setFixedHeight(38);
     b->setCursor(Qt::PointingHandCursor);
     return b;
@@ -67,9 +67,9 @@ LoginDialog::LoginDialog(ds::AppService* svc, int currentUser, bool startRegiste
     setFixedWidth(470);
     setStyleSheet(
         "QDialog{background:#FFFFFF;}"
-        "QLineEdit{background:#F5F7FA;border:1px solid #E5E8EF;border-radius:9px;"
-        "padding:8px 10px;font-size:13px;color:#1D2129;selection-background-color:#1677FF;}"
-        "QLineEdit:focus{border:1px solid #1677FF;background:#FFFFFF;}");
+        "QLineEdit{background:#FAFAF9;border:1px solid #E8E8E6;border-radius:9px;"
+        "padding:8px 10px;font-size:13px;color:#242424;selection-background-color:#3478F6;}"
+        "QLineEdit:focus{border:1px solid #3478F6;background:#FFFFFF;}");
 
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(28, 24, 28, 22);

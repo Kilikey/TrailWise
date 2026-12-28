@@ -4,7 +4,9 @@
 #include <QFileInfo>
 #include <QFont>
 #include <QLabel>
+#include <QPalette>
 #include <QStringList>
+#include <QStyleFactory>
 #include <QTimer>
 
 #include "ui/MainWindow.h"
@@ -29,6 +31,20 @@ QString findDataDir() {
 
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
+    if (QStyle* fusion = QStyleFactory::create(QStringLiteral("Fusion"))) app.setStyle(fusion);
+    QPalette pal = app.palette();
+    pal.setColor(QPalette::Window, QColor(QStringLiteral("#FAFAF9")));
+    pal.setColor(QPalette::WindowText, QColor(QStringLiteral("#242424")));
+    pal.setColor(QPalette::Base, QColor(QStringLiteral("#FFFFFF")));
+    pal.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#F7F6F3")));
+    pal.setColor(QPalette::Text, QColor(QStringLiteral("#242424")));
+    pal.setColor(QPalette::Button, QColor(QStringLiteral("#F3F3F1")));
+    pal.setColor(QPalette::ButtonText, QColor(QStringLiteral("#242424")));
+    pal.setColor(QPalette::Highlight, QColor(QStringLiteral("#3478F6")));
+    pal.setColor(QPalette::HighlightedText, Qt::white);
+    pal.setColor(QPalette::ToolTipBase, QColor(QStringLiteral("#FFFFFF")));
+    pal.setColor(QPalette::ToolTipText, QColor(QStringLiteral("#242424")));
+    app.setPalette(pal);
     QFont font(QStringLiteral("Microsoft YaHei UI"), 10);
     app.setFont(font);
     app.setApplicationName(QStringLiteral("行迹"));
@@ -41,7 +57,7 @@ int main(int argc, char** argv) {
         QStringLiteral("正在加载 210 个场景，请稍候…\n首次启动约需 10–20 秒"), window.centralWidget());
     loading->setAlignment(Qt::AlignCenter);
     loading->setStyleSheet(
-        "QLabel{background:#F4F6F9;color:#1D2129;font-size:21px;font-weight:bold;}");
+        "QLabel{background:#FAFAF9;color:#242424;font-size:21px;font-weight:bold;}");
     loading->setGeometry(window.centralWidget()->rect());
     loading->raise();
     loading->show();

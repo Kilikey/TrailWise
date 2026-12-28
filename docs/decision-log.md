@@ -620,3 +620,11 @@ eport.pdf（22 页，Word 导出）；Word 统计 22 页。测试数更新为 16
 - 43 修正后入口变化：重生成 `data/world_origins.csv`（210 个入口，43 已回北京；远端 490km 异常点消失）；>80km 远郊 5 个（18/32/101/167/168）只展示。
 - 合并后验证：build travel/test_core 成功；`test_core` **1671 pass / 0 fail**；`check_scenes` 总体 PASS；`check_world.py` → **WORLD CHECK PASS**。
 - 文档：README 增「跨场景导航」入口/边界；report-draft 5.7/D44 互补说明；用户手册 5.7；`docs/big-map.md` 增 D46 补充；acceptance 补充；`report.docx` 重新生成；`report.doc/pdf` 仍为远端 D45 版本（无离线跨场景导航说明）；后续可重跑 Word。
+
+
+## D47 Apple 风格界面改造（12/28，按桌面「苹果风格改造.txt」）
+
+- 用户提供 `C:\Users\Administrator\Desktop\苹果风格改造.txt` 并要求大改造。采用暖白/暖灰/白卡片、低饱和蓝绿橙、18px 卡片、16px 搜索、轻阴影、细边框；不引入 Qlementine（外网拉库/构建风险），沿用 Qt Widgets 自绘 + `Theme.h` 统一 token。
+- 改动：`include/ui/Theme.h` 新调色板（accent #3478F6、sage #68A68D、orange #F2A65A、sidebar #F3F3F1、ink #242424、line #E8E8E6）；`src/ui/*.cpp` 全局旧色替换；`Widgets.cpp` 卡片/搜索/logo/阴影重绘；`MapCanvas.cpp` 水/绿地/路网暖调；`main.cpp` Fusion + 暖白 Palette；`MainWindow` 新增左侧「探索北京」栏（8 推荐目的地 + 全部 210 + 小助手入口），品牌改「行迹 TrailWise」双行。
+- 截图：`docs/shot_apple_main.png`（默认入口大地图+侧栏）、`shot_apple_scene.png`（颐和园内部）、`shot_apple_world.png`（跨场景导航）、`shot_apple_assistant.png`（离线小助手）；保留旧截图。
+- 验证：`build/travel.exe` 编译成功；`test_core` **1671 pass / 0 fail**；`check_scenes` PASS、`check_world` PASS（数据/算法未改）。未做重型毛玻璃/完整动效；小助手在线 DeepSeek 与侧栏/大地图功能不变。

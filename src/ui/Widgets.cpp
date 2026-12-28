@@ -1,5 +1,6 @@
 #include "ui/Widgets.h"
 
+#include <algorithm>
 #include <QEnterEvent>
 #include <QFontMetrics>
 #include <QGraphicsDropShadowEffect>
@@ -16,7 +17,7 @@ void applyShadow(QWidget* w, int blur, int dy, int alpha) {
     auto* fx = new QGraphicsDropShadowEffect(w);
     fx->setBlurRadius(blur);
     fx->setOffset(0, dy);
-    fx->setColor(QColor(0x1F, 0x2D, 0x3D, alpha));
+    fx->setColor(QColor(0x3A, 0x33, 0x28, std::max(10, alpha - 8)));
     w->setGraphicsEffect(fx);
 }
 
@@ -27,8 +28,8 @@ QPixmap logoPixmap(int size) {
     p.setRenderHint(QPainter::Antialiasing, true);
 
     QLinearGradient g(0, 0, size, size);
-    g.setColorAt(0.0, QColor(0x2B, 0x82, 0xFF));
-    g.setColorAt(1.0, QColor(0x10, 0x63, 0xE0));
+    g.setColorAt(0.0, QColor(0x5C, 0x9B, 0xFF));
+    g.setColorAt(1.0, QColor(0x2F, 0x6F, 0xE8));
     p.setPen(Qt::NoPen);
     p.setBrush(g);
     p.drawRoundedRect(QRectF(0, 0, size, size), size * 0.28, size * 0.28);
@@ -44,8 +45,8 @@ Card::Card(QWidget* parent) : QFrame(parent) {
     setObjectName("Card");
     setAttribute(Qt::WA_StyledBackground, true);
     setStyleSheet(
-        "#Card{background:rgba(255,255,255,0.97);border:1px solid #E5E8EF;border-radius:16px;}");
-    applyShadow(this);
+        "#Card{background:rgba(255,255,255,0.96);border:1px solid #E8E8E6;border-radius:18px;}");
+    applyShadow(this, 30, 8, 26);
 }
 
 // ---------------------------------------------------------------- IconButton
@@ -66,9 +67,9 @@ void IconButton::paintEvent(QPaintEvent*) {
     if (accent_) {
         bg = isDown() ? theme::accentDeep() : theme::accent();
     } else if (isDown()) {
-        bg = QColor(0xE9, 0xEF, 0xF8);
+        bg = QColor(0xEC, 0xEB, 0xE7);
     } else if (hover_) {
-        bg = QColor(0xF4, 0xF7, 0xFC);
+        bg = QColor(0xF7, 0xF6, 0xF2);
     }
 
     p.setPen(QPen(accent_ ? theme::accent() : theme::line(), 1));
@@ -149,8 +150,8 @@ SearchBox::SearchBox(QWidget* parent) : QFrame(parent) {
     setObjectName("SearchBox");
     setAttribute(Qt::WA_StyledBackground, true);
     setStyleSheet(
-        "#SearchBox{background:rgba(255,255,255,0.98);border:1px solid #E5E8EF;border-radius:23px;}");
-    setFixedHeight(46);
+        "#SearchBox{background:rgba(255,255,255,0.93);border:1px solid #E8E8E6;border-radius:16px;}");
+    setFixedHeight(48);
     auto* lay = new QHBoxLayout(this);
     lay->setContentsMargins(46, 0, 14, 0);
     lay->setSpacing(0);
@@ -158,8 +159,8 @@ SearchBox::SearchBox(QWidget* parent) : QFrame(parent) {
     edit_ = new QLineEdit(this);
     edit_->setFrame(false);
     edit_->setStyleSheet(
-        "QLineEdit{border:none;background:transparent;color:#1D2129;font-size:14px;}"
-        "QLineEdit{selection-background-color:#CFE3FF;selection-color:#1D2129;}");
+        "QLineEdit{border:none;background:transparent;color:#242424;font-size:14px;}"
+        "QLineEdit{selection-background-color:#CFE3FF;selection-color:#242424;}");
     edit_->setPlaceholderText("搜索景点、教学楼、食堂、洗手间…");
     edit_->setClearButtonEnabled(true);
     QPalette pal = edit_->palette();
@@ -167,7 +168,7 @@ SearchBox::SearchBox(QWidget* parent) : QFrame(parent) {
     edit_->setPalette(pal);
     lay->addWidget(edit_);
 
-    applyShadow(this, 26, 6, 30);
+    applyShadow(this, 28, 6, 24);
 }
 
 void SearchBox::paintEvent(QPaintEvent* e) {

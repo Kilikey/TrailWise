@@ -389,6 +389,15 @@ ui  →  service  →  algo  →  core
 - 合并：`tools/merge_maps.py` 把 210 张本地 id 图映射为全局 id 的 `scenes/nodes/edges/poi/areas/footprints`，保留 `users/diaries/media`，`build_congestion.py` 重算 210 场景拥挤度；旧 `data/` 备份在 `数据结构/map_cache/data_before_independent/`。
 - 规模与验证见上文“数据规模”；进度快照：`work/progress_1222.md`。
 
+## Apple 风格界面改造（2026-12-28，D47）
+
+- 视觉：暖白 `#FAFAF9` 底、暖灰侧栏 `#F3F3F1`、纯白卡片、`#242424` 柔和黑、`#747474` 次级灰、`#E8E8E6` 细分割线；主色 `#3478F6`，鼠尾草绿 `#68A68D`，柔和橙 `#F2A65A`，选中 `#EAF2FF`。
+- 布局：左侧新增 Codex / Apple Maps 式「探索北京」栏（210 场景说明、8 个推荐目的地、全部场景入口、小助手入口）；地图右侧保留原有全部搜索/筛选/路线/推荐/多点/日记/助手/跨场景导航。
+- 控件：卡片圆角 18、阴影更轻；搜索框 16 圆角；按钮/胶囊统一低饱和蓝与暖灰 hover；品牌升级为「行迹 TrailWise」双行；地图水/绿/路网色改暖调低饱和（Apple Maps 感）；主程序启用 Fusion + 暖白 Palette。
+- 对话框：小助手、跨场景导航、日记、AIGC、登录统一暖白/蓝绿橙配色；关键截图：`docs/shot_apple_main.png`（默认入口大地图）、`docs/shot_apple_scene.png`（颐和园）、`docs/shot_apple_world.png`（跨场景导航）、`docs/shot_apple_assistant.png`（小助手离线）。
+- 没有引入 Qlementine（需外网拉库/额外构建风险），沿用 Qt Widgets 自绘 + 集中主题变量；未做重型毛玻璃/完整动效（避免拖慢本已较重的 210 场景启动）。
+- 验证：`build/travel.exe` 编译成功；`test_core` **1671 pass / 0 fail**；`check_scenes` / `check_world` 不受 UI 改动影响。
+
 ## 离线北京大地图与跨场景导航（2026-12-28）
 
 - 入口：主窗口顶部「跨场景导航」；打开 `WorldMapDialog`：离线高德静态底图 + **210 个场景点**（205 个接入路线，5 个远郊展示点：18 司马台、32 松山、101 雾灵山、167 金海湖、168 石林峡；>80 km）。

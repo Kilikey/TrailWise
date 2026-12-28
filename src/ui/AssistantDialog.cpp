@@ -56,9 +56,9 @@ QString joinNames(const ds::SceneData& sc, const ds::Vector<int>& ids,
 }
 
 const char* kExampleQss =
-    "QPushButton{background:#F2F6FF;color:#1D2129;border:1px solid #E5ECFB;border-radius:8px;"
+    "QPushButton{background:#EAF2FF;color:#242424;border:1px solid #E8E8E6;border-radius:8px;"
     "padding:7px 11px;text-align:left;font-size:12px;}"
-    "QPushButton:hover{background:#E8F1FF;border-color:#B9D3FF;color:#0E6AE8;}";
+    "QPushButton:hover{background:#EAF2FF;border-color:#B9D3F5;color:#2F6FE8;}";
 
 struct AiConfig {
     QString key;
@@ -388,30 +388,30 @@ AssistantDialog::AssistantDialog(const ds::AppService& svc, int currentScene, in
 }
 
 void AssistantDialog::buildUi() {
-    setStyleSheet(QStringLiteral("QDialog{background:#F4F6F9;}"));
+    setStyleSheet(QStringLiteral("QDialog{background:#FAFAF9;}"));
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(26, 22, 26, 20);
     root->setSpacing(10);
 
     auto* title = new QLabel(QStringLiteral("行迹小助手"), this);
-    title->setStyleSheet(QStringLiteral("font-size:22px;font-weight:bold;color:#1D2129;"));
+    title->setStyleSheet(QStringLiteral("font-size:22px;font-weight:bold;color:#242424;"));
     root->addWidget(title);
 
     auto* sub = new QLabel(
         QStringLiteral("把想法说成一句话，我来切场景、选交通方式和出发时间，并接上真实路网规划。"), this);
     sub->setWordWrap(true);
-    sub->setStyleSheet(QStringLiteral("font-size:13px;color:#4E5969;"));
+    sub->setStyleSheet(QStringLiteral("font-size:13px;color:#5F5F5D;"));
     root->addWidget(sub);
     auto* limits = new QLabel(
         QStringLiteral("支持：场景 + 方式 + 时间 + POI/类别；未写时间默认 08:00，未写起点从景区默认入口出发。"
                        "“一个上午”暂不按固定时长解析，也暂不支持“从 A 到 B”的路线。"),
         this);
     limits->setWordWrap(true);
-    limits->setStyleSheet(QStringLiteral("font-size:11px;color:#86909C;"));
+    limits->setStyleSheet(QStringLiteral("font-size:11px;color:#8A8A88;"));
     root->addWidget(limits);
 
     auto* tip = new QLabel(QStringLiteral("可以这样说"), this);
-    tip->setStyleSheet(QStringLiteral("font-size:12px;font-weight:bold;color:#86909C;margin-top:4px;"));
+    tip->setStyleSheet(QStringLiteral("font-size:12px;font-weight:bold;color:#8A8A88;margin-top:4px;"));
     root->addWidget(tip);
 
     const QStringList examples = {
@@ -442,14 +442,14 @@ void AssistantDialog::buildUi() {
         onlineBox_->setEnabled(false);
         onlineBox_->setText(QStringLiteral("未连接在线 AI · 使用本地规则"));
     }
-    onlineBox_->setStyleSheet(QStringLiteral("font-size:12px;color:#4E5969;"));
+    onlineBox_->setStyleSheet(QStringLiteral("font-size:12px;color:#5F5F5D;"));
     aiRow->addWidget(onlineBox_, 1);
     alternateBtn_ = new QPushButton(QStringLiteral("换一种解析"), this);
     alternateBtn_->setCursor(Qt::PointingHandCursor);
     alternateBtn_->setFixedHeight(28);
     alternateBtn_->setStyleSheet(
-        "QPushButton{background:#F2F4F8;color:#1D2129;border:none;border-radius:8px;"
-        "padding:0 10px;font-size:11px;} QPushButton:hover{background:#E9EDF4;}");
+        "QPushButton{background:#F3F3F1;color:#242424;border:none;border-radius:8px;"
+        "padding:0 10px;font-size:11px;} QPushButton:hover{background:#EEEDEA;}");
     alternateBtn_->setVisible(aiCfg.available());
     connect(alternateBtn_, &QPushButton::clicked, this, [this] {
         if (!onlineBox_ || !onlineBox_->isEnabled()) return;
@@ -466,18 +466,18 @@ void AssistantDialog::buildUi() {
     input_->setClearButtonEnabled(true);
     input_->setFixedHeight(42);
     input_->setStyleSheet(
-        "QLineEdit{background:#FFFFFF;border:1px solid #D9E2F0;border-radius:11px;"
-        "padding:0 12px;font-size:14px;color:#1D2129;}"
-        "QLineEdit:focus{border-color:#1677FF;}");
+        "QLineEdit{background:#FFFFFF;border:1px solid #E0DFDB;border-radius:11px;"
+        "padding:0 12px;font-size:14px;color:#242424;}"
+        "QLineEdit:focus{border-color:#3478F6;}");
     connect(input_, &QLineEdit::returnPressed, this, [this] { runQuery(); });
     planBtn_ = new QPushButton(QStringLiteral("帮我规划"), this);
     planBtn_->setCursor(Qt::PointingHandCursor);
     planBtn_->setFixedHeight(42);
     planBtn_->setStyleSheet(
-        "QPushButton{background:#1677FF;color:white;border:none;border-radius:11px;"
+        "QPushButton{background:#3478F6;color:white;border:none;border-radius:11px;"
         "padding:0 18px;font-size:14px;font-weight:bold;}"
-        "QPushButton:hover{background:#0E6AE8;}"
-        "QPushButton:pressed{background:#0B7BEC;}");
+        "QPushButton:hover{background:#2F6FE8;}"
+        "QPushButton:pressed{background:#2F6FE8;}");
     connect(planBtn_, &QPushButton::clicked, this, [this] {
         if (onlineBusy_) {
             cancelRequested_ = true;
@@ -494,24 +494,24 @@ void AssistantDialog::buildUi() {
     result_->setWordWrap(true);
     result_->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     result_->setStyleSheet(
-        "QLabel{background:#FFFFFF;border:1px solid #E5E8EF;border-radius:12px;"
-        "padding:14px 16px;font-size:16px;line-height:1.5;color:#1D2129;}");
+        "QLabel{background:#FFFFFF;border:1px solid #E8E8E6;border-radius:12px;"
+        "padding:14px 16px;font-size:16px;line-height:1.5;color:#242424;}");
     result_->setMinimumHeight(220);
     root->addWidget(result_, 1);
 
     auto* footer = new QHBoxLayout();
     footer->setSpacing(8);
     auto* note = new QLabel(QStringLiteral("路线在本机计算；在线 AI 只负责理解与解释"), this);
-    note->setStyleSheet(QStringLiteral("font-size:11px;color:#86909C;"));
+    note->setStyleSheet(QStringLiteral("font-size:11px;color:#8A8A88;"));
     footer->addWidget(note, 1);
     applyBtn_ = new QPushButton(QStringLiteral("在地图上打开这条路线"), this);
     applyBtn_->setCursor(Qt::PointingHandCursor);
     applyBtn_->setFixedHeight(36);
     applyBtn_->setEnabled(false);
     applyBtn_->setStyleSheet(
-        "QPushButton{background:#1677FF;color:#FFFFFF;border:none;border-radius:10px;"
+        "QPushButton{background:#3478F6;color:#FFFFFF;border:none;border-radius:10px;"
         "padding:0 16px;font-size:13px;font-weight:bold;}"
-        "QPushButton:hover{background:#0E6AE8;}"
+        "QPushButton:hover{background:#2F6FE8;}"
         "QPushButton:disabled{background:#DCE3EE;color:#98A2B3;}");
     connect(applyBtn_, &QPushButton::clicked, this, [this] {
         if (!plan_.ok) return;
@@ -523,9 +523,9 @@ void AssistantDialog::buildUi() {
     closeBtn->setCursor(Qt::PointingHandCursor);
     closeBtn->setFixedHeight(36);
     closeBtn->setStyleSheet(
-        "QPushButton{background:#F2F4F8;color:#1D2129;border:none;border-radius:10px;"
+        "QPushButton{background:#F3F3F1;color:#242424;border:none;border-radius:10px;"
         "padding:0 16px;font-size:13px;}"
-        "QPushButton:hover{background:#E9EDF4;}");
+        "QPushButton:hover{background:#EEEDEA;}");
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::reject);
     footer->addWidget(closeBtn, 0);
     footer->addWidget(applyBtn_, 0);

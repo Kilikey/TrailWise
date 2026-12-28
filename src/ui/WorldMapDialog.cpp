@@ -169,7 +169,7 @@ protected:
         p.setRenderHint(QPainter::SmoothPixmapTransform, true);
         p.fillRect(rect(), QColor(QStringLiteral("#EAF0F6")));
         if (imgPx_ <= 0) {
-            p.setPen(QColor(QStringLiteral("#6B7280")));
+            p.setPen(QColor(QStringLiteral("#747474")));
             p.drawText(rect(), Qt::AlignCenter, QStringLiteral("未找到离线大地图数据（world_*.csv / world_bg.png）"));
             return;
         }
@@ -184,7 +184,7 @@ protected:
             }
             p.setPen(QPen(QColor(255, 255, 255, 230), 7.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             p.setBrush(Qt::NoBrush); p.drawPath(path);
-            p.setPen(QPen(QColor(QStringLiteral("#2563EB")), 3.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            p.setPen(QPen(QColor(QStringLiteral("#3478F6")), 3.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             p.drawPath(path);
         }
 
@@ -194,8 +194,8 @@ protected:
             const QPointF w = imgToWidget(imagePoint(s.lat, s.lon));
             if (w.x() < -20 || w.y() < -20 || w.x() > width() + 20 || w.y() > height() + 20) continue;
             QColor c = s.far ? QColor(QStringLiteral("#9AA5B1"))
-                             : (s.type == QStringLiteral("校园") ? QColor(QStringLiteral("#16A34A"))
-                                                                  : QColor(QStringLiteral("#2F80ED")));
+                             : (s.type == QStringLiteral("校园") ? QColor(QStringLiteral("#68A68D"))
+                                                                  : QColor(QStringLiteral("#3478F6")));
             if (!routeNodes_.isEmpty() && routeNodes_.contains(s.id)) c = QColor(QStringLiteral("#7C3AED"));
             const double r = s.far ? 3.0 : 4.2;
             p.setPen(QPen(Qt::white, 1.4));
@@ -225,24 +225,24 @@ protected:
             p.drawText(box, Qt::AlignCenter, text);
             p.setPen(QPen(Qt::white, 1.8)); p.setBrush(c); p.drawEllipse(w, 5.5, 5.5);
         };
-        drawEndpoint(fromId_, QColor(QStringLiteral("#16A34A")), QStringLiteral("起点"), true);
-        drawEndpoint(toId_, QColor(QStringLiteral("#DC2626")), QStringLiteral("终点"), false);
+        drawEndpoint(fromId_, QColor(QStringLiteral("#68A68D")), QStringLiteral("起点"), true);
+        drawEndpoint(toId_, QColor(QStringLiteral("#D95F57")), QStringLiteral("终点"), false);
 
         // 图例/说明
         p.setFont(QFont(QStringLiteral("Microsoft YaHei UI"), 8));
         const QRectF lg(12, height() - 90, 410, 78);
         p.setPen(Qt::NoPen); p.setBrush(QColor(255, 255, 255, 225)); p.drawRoundedRect(lg, 8, 8);
-        p.setPen(QColor(QStringLiteral("#4B5563")));
+        p.setPen(QColor(QStringLiteral("#5F5F5D")));
         auto dot = [&](int x, const QColor& c) {
             p.setPen(QPen(Qt::white, 1.0)); p.setBrush(c); p.drawEllipse(QPointF(x, lg.top() + 18), 4, 4);
-            p.setPen(QColor(QStringLiteral("#4B5563")));
+            p.setPen(QColor(QStringLiteral("#5F5F5D")));
         };
         int x = 26;
-        dot(x, QColor(QStringLiteral("#2F80ED"))); p.drawText(x + 10, lg.top() + 22, QStringLiteral("景区")); x += 68;
-        dot(x, QColor(QStringLiteral("#16A34A"))); p.drawText(x + 10, lg.top() + 22, QStringLiteral("校园")); x += 68;
+        dot(x, QColor(QStringLiteral("#3478F6"))); p.drawText(x + 10, lg.top() + 22, QStringLiteral("景区")); x += 68;
+        dot(x, QColor(QStringLiteral("#68A68D"))); p.drawText(x + 10, lg.top() + 22, QStringLiteral("校园")); x += 68;
         dot(x, QColor(QStringLiteral("#9AA5B1"))); p.drawText(x + 10, lg.top() + 22, QStringLiteral("远郊展示点")); x += 110;
-        p.setPen(QPen(QColor(QStringLiteral("#2563EB")), 3.0)); p.drawLine(x, lg.top() + 18, x + 20, lg.top() + 18);
-        p.setPen(QColor(QStringLiteral("#4B5563"))); p.drawText(x + 26, lg.top() + 22, QStringLiteral("跨场景路线"));
+        p.setPen(QPen(QColor(QStringLiteral("#3478F6")), 3.0)); p.drawLine(x, lg.top() + 18, x + 20, lg.top() + 18);
+        p.setPen(QColor(QStringLiteral("#5F5F5D"))); p.drawText(x + 26, lg.top() + 22, QStringLiteral("跨场景路线"));
         p.drawText(lg.left() + 14, lg.top() + 48, QStringLiteral("滚轮缩放 · 拖动平移 · 点标记设为终点；起点用上方下拉框"));
         p.drawText(lg.left() + 14, lg.top() + 68, QStringLiteral("底图 © 高德地图（构建期缓存；运行时完全离线）"));
     }
@@ -383,7 +383,7 @@ void WorldMapDialog::buildUi() {
     title->setStyleSheet(QStringLiteral("font-size:21px;font-weight:bold;color:#111827;"));
     titleRow->addWidget(title);
     auto* sub = new QLabel(QStringLiteral("离线 · 210 个场景（205 个接入路线，5 个远郊点仅展示）· 场景内导航仍用原地图"), this);
-    sub->setStyleSheet(QStringLiteral("font-size:12px;color:#6B7280;"));
+    sub->setStyleSheet(QStringLiteral("font-size:12px;color:#747474;"));
     titleRow->addWidget(sub, 1);
     root->addLayout(titleRow);
 
@@ -398,7 +398,7 @@ void WorldMapDialog::buildUi() {
         box->setInsertPolicy(QComboBox::NoInsert);
         box->setMinimumWidth(250);
         box->setMaxVisibleItems(18);
-        box->setStyleSheet(QStringLiteral("QComboBox{background:white;border:1px solid #D7E0EC;border-radius:8px;padding:5px 8px;font-size:13px;}"));
+        box->setStyleSheet(QStringLiteral("QComboBox{background:white;border:1px solid #E0DFDB;border-radius:8px;padding:5px 8px;font-size:13px;}"));
         box->completer()->setCompletionMode(QCompleter::PopupCompletion);
         box->completer()->setFilterMode(Qt::MatchContains);
     }
@@ -409,8 +409,8 @@ void WorldMapDialog::buildUi() {
     }
     swapBtn_ = new QPushButton(QStringLiteral("⇄ 交换"), this);
     planBtn_ = new QPushButton(QStringLiteral("规划跨场景路线"), this);
-    planBtn_->setStyleSheet(QStringLiteral("QPushButton{background:#2563EB;color:white;border:none;border-radius:8px;padding:7px 16px;font-weight:bold;} QPushButton:hover{background:#1D4ED8;}"));
-    swapBtn_->setStyleSheet(QStringLiteral("QPushButton{background:white;border:1px solid #D7E0EC;border-radius:8px;padding:7px 10px;}"));
+    planBtn_->setStyleSheet(QStringLiteral("QPushButton{background:#3478F6;color:white;border:none;border-radius:8px;padding:7px 16px;font-weight:bold;} QPushButton:hover{background:#1D4ED8;}"));
+    swapBtn_->setStyleSheet(QStringLiteral("QPushButton{background:white;border:1px solid #E0DFDB;border-radius:8px;padding:7px 10px;}"));
     ctl->addWidget(fromLab); ctl->addWidget(fromBox_, 1);
     ctl->addWidget(toLab); ctl->addWidget(toBox_, 1);
     ctl->addWidget(swapBtn_); ctl->addWidget(planBtn_);
@@ -421,18 +421,18 @@ void WorldMapDialog::buildUi() {
     auto* bottom = new QHBoxLayout();
     result_ = new QLabel(this);
     result_->setWordWrap(true); result_->setTextFormat(Qt::PlainText); result_->setMinimumHeight(66);
-    result_->setStyleSheet(QStringLiteral("QLabel{background:white;border:1px solid #E5EAF1;border-radius:9px;padding:8px 12px;font-size:13px;color:#1F2937;}"));
+    result_->setStyleSheet(QStringLiteral("QLabel{background:white;border:1px solid #E8E8E6;border-radius:9px;padding:8px 12px;font-size:13px;color:#242424;}"));
     bottom->addWidget(result_, 1);
     enterFromBtn_ = new QPushButton(QStringLiteral("进入起点场景"), this);
     enterToBtn_ = new QPushButton(QStringLiteral("进入终点场景"), this);
     for (QPushButton* b : {enterFromBtn_, enterToBtn_}) {
-        b->setStyleSheet(QStringLiteral("QPushButton{background:white;border:1px solid #D7E0EC;border-radius:8px;padding:8px 12px;} QPushButton:disabled{color:#9CA3AF;}"));
+        b->setStyleSheet(QStringLiteral("QPushButton{background:white;border:1px solid #E0DFDB;border-radius:8px;padding:8px 12px;} QPushButton:disabled{color:#9CA3AF;}"));
         b->setEnabled(false);
     }
     auto* closeBtn = new QPushButton(QStringLiteral("关闭"), this);
-    closeBtn->setStyleSheet(QStringLiteral("QPushButton{background:#EEF2F7;border:none;border-radius:8px;padding:8px 18px;}"));
+    closeBtn->setStyleSheet(QStringLiteral("QPushButton{background:#F3F3F1;border:none;border-radius:8px;padding:8px 18px;}"));
     auto* resetBtn = new QPushButton(QStringLiteral("重置视图"), this);
-    resetBtn->setStyleSheet(QStringLiteral("QPushButton{background:white;border:1px solid #D7E0EC;border-radius:8px;padding:8px 10px;}"));
+    resetBtn->setStyleSheet(QStringLiteral("QPushButton{background:white;border:1px solid #E0DFDB;border-radius:8px;padding:8px 10px;}"));
     bottom->addWidget(resetBtn); bottom->addWidget(enterFromBtn_); bottom->addWidget(enterToBtn_); bottom->addWidget(closeBtn);
     root->addLayout(bottom);
 
@@ -576,7 +576,7 @@ void WorldMapDialog::updateResult() {
     result_->setText(QStringLiteral("跨场景路线：%1 → %2\n总距离 %3 · 预计 %4 · 方式：%5 · 约 %6 个场景节点\n途经：%7\n数据：离线缓存的高德路线（构建期预取，非实时；不含路况；>8km 的耗时按驾车 30km/h 估算）；场景内继续用原地图。")
                          .arg(a).arg(b).arg(fmtDistance(routeDistanceM_)).arg(fmtDuration(routeDurationS_))
                          .arg(modeLabel(routeMode_)).arg(routeNodes_.size()).arg(names.join(QStringLiteral(" → "))));
-    result_->setStyleSheet(QStringLiteral("QLabel{background:white;border:1px solid #E5EAF1;border-radius:9px;padding:8px 12px;font-size:13px;color:#1F2937;}"));
+    result_->setStyleSheet(QStringLiteral("QLabel{background:white;border:1px solid #E8E8E6;border-radius:9px;padding:8px 12px;font-size:13px;color:#242424;}"));
     if (enterFromBtn_) enterFromBtn_->setEnabled(true);
     if (enterToBtn_) enterToBtn_->setEnabled(true);
 }
